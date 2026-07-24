@@ -16,4 +16,8 @@ public class PropertyManager {
         }
         return null;
     }
+
+    public ArrayList<Property<?>> getPropertiesFromModule(Module module) {
+        return properties.getOrDefault(module.getClass(), new ArrayList<>());
+    }
 }

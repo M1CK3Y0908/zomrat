@@ -5,7 +5,6 @@ import myau.init.Initializer;
 import myau.event.EventManager;
 import myau.event.types.EventType;
 import myau.events.*;
-import myau.module.modules.NoHitDelay;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.gui.GuiScreen;
@@ -94,9 +93,6 @@ public abstract class MixinMinecraft {
             cancellable = true
     )
     private void clickMouse(CallbackInfo callbackInfo) {
-        if (Myau.moduleManager != null && Myau.moduleManager.modules.get(NoHitDelay.class).isEnabled()) {
-            this.leftClickCounter = 0;
-        }
         LeftClickMouseEvent event = new LeftClickMouseEvent();
         EventManager.call(event);
         if (event.isCancelled()) {

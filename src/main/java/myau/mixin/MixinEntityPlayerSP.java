@@ -8,8 +8,6 @@ import myau.events.MoveInputEvent;
 import myau.events.PlayerUpdateEvent;
 import myau.events.UpdateEvent;
 import myau.management.RotationState;
-
-import myau.module.modules.NoSlow;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.potion.Potion;
 import net.minecraft.util.BlockPos;
@@ -136,17 +134,7 @@ public abstract class MixinEntityPlayerSP extends MixinEntityLivingBase {
         EventManager.call(new MoveInputEvent());
     }
 
-    @Redirect(
-            method = {"onLivingUpdate"},
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/entity/EntityPlayerSP;isUsingItem()Z"
-            )
-    )
-    private boolean isUsing(EntityPlayerSP entityPlayerSP) {
-        NoSlow noSlow = (NoSlow) Myau.moduleManager.modules.get(NoSlow.class);
-        return (!noSlow.isEnabled() || !noSlow.isAnyActive()) && entityPlayerSP.isUsingItem();
-    }
+
 
     @Redirect(
             method = {"onLivingUpdate"},

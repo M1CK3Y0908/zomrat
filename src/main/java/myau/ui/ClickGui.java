@@ -29,14 +29,8 @@ public class ClickGui extends GuiScreen {
 
         List<Module> combatModules = new ArrayList<>();
         combatModules.add(Myau.moduleManager.getModule(RageBot.class));
-        combatModules.add(Myau.moduleManager.getModule(AutoClicker.class));
-        combatModules.add(Myau.moduleManager.getModule(Reach.class));
-        combatModules.add(Myau.moduleManager.getModule(NoHitDelay.class));
-        combatModules.add(Myau.moduleManager.getModule(AntiBot.class));
 
         List<Module> movementModules = new ArrayList<>();
-        movementModules.add(Myau.moduleManager.getModule(NoSlow.class));
-        movementModules.add(Myau.moduleManager.getModule(NoJumpDelay.class));
 
         List<Module> renderModules = new ArrayList<>();
         renderModules.add(Myau.moduleManager.getModule(ESP.class));
@@ -53,7 +47,6 @@ public class ClickGui extends GuiScreen {
         renderModules.add(Myau.moduleManager.getModule(NoHurtCam.class));
         renderModules.add(Myau.moduleManager.getModule(HUD.class));
         renderModules.add(Myau.moduleManager.getModule(GuiModule.class));
-        renderModules.add(Myau.moduleManager.getModule(ChestESP.class));
         renderModules.add(Myau.moduleManager.getModule(Radar.class));
 
         List<Module> playerModules = new ArrayList<>();

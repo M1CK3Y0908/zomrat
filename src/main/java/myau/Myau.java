@@ -13,6 +13,7 @@ import myau.module.ModuleManager;
 import myau.module.modules.*;
 import myau.property.Property;
 import myau.property.PropertyManager;
+import myau.webui.WebUIServer;
 
 import java.io.InputStreamReader;
 import java.lang.reflect.Field;
@@ -34,6 +35,7 @@ public class Myau {
     public static PropertyManager propertyManager;
     public static ModuleManager moduleManager;
     public static CommandManager commandManager;
+    public static WebUIServer webUIServer;
 
     public Myau() {
         this.init();
@@ -51,6 +53,8 @@ public class Myau {
         propertyManager = new PropertyManager();
         moduleManager = new ModuleManager();
         commandManager = new CommandManager();
+        webUIServer = new WebUIServer();
+        webUIServer.start();
         EventManager.register(rotationManager);
         EventManager.register(floatManager);
         EventManager.register(blinkManager);
@@ -59,11 +63,8 @@ public class Myau {
         EventManager.register(moduleManager);
         EventManager.register(commandManager);
         moduleManager.modules.put(RageBot.class, new RageBot());
-        moduleManager.modules.put(AutoClicker.class, new AutoClicker());
         moduleManager.modules.put(Chams.class, new Chams());
-        moduleManager.modules.put(ChestESP.class, new ChestESP());
         moduleManager.modules.put(ESP.class, new ESP());
-        moduleManager.modules.put(AntiBot.class, new AntiBot());
         moduleManager.modules.put(TeamESP.class, new TeamESP());
         moduleManager.modules.put(DownedESP.class, new DownedESP());
         moduleManager.modules.put(FullBright.class, new FullBright());
@@ -72,12 +73,8 @@ public class Myau {
         moduleManager.modules.put(AutoRevive.class, new AutoRevive());
         moduleManager.modules.put(ItemESP.class, new ItemESP());
         moduleManager.modules.put(NameTags.class, new NameTags());
-        moduleManager.modules.put(NoHitDelay.class, new NoHitDelay());
         moduleManager.modules.put(NoHurtCam.class, new NoHurtCam());
-        moduleManager.modules.put(NoJumpDelay.class, new NoJumpDelay());
-        moduleManager.modules.put(NoSlow.class, new NoSlow());
         moduleManager.modules.put(Radar.class, new Radar());
-        moduleManager.modules.put(Reach.class, new Reach());
         moduleManager.modules.put(Tracers.class, new Tracers());
         moduleManager.modules.put(ViewClip.class, new ViewClip());
         moduleManager.modules.put(BulletTrails.class, new BulletTrails());

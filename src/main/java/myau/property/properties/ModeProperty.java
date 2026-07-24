@@ -27,6 +27,10 @@ public class ModeProperty extends Property<Integer> {
         return index >= 0 && index < this.modes.length ? this.modes[index] : "";
     }
 
+    public String[] getModes() {
+        return this.modes;
+    }
+
     @Override
     public String formatValue() {
         String index = this.getModeString();
