@@ -149,6 +149,11 @@ public class MoveUtil {
     }
 
     public static void fixStrafe(float targetYaw) {
+        if (MoveUtil.getForwardValue() == 0 && MoveUtil.getLeftValue() == 0) {
+            MoveUtil.mc.thePlayer.movementInput.moveForward = 0.0f;
+            MoveUtil.mc.thePlayer.movementInput.moveStrafe = 0.0f;
+            return;
+        }
         float angle = MathHelper.wrapAngleTo180_float(MoveUtil.adjustYaw(MoveUtil.mc.thePlayer.rotationYaw, MoveUtil.getForwardValue(), MoveUtil.getLeftValue()) - targetYaw + 22.5f);
         switch ((int) (angle + 180.0f) / 45 % 8) {
             case 0: {
