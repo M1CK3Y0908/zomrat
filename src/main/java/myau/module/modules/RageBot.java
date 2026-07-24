@@ -99,6 +99,8 @@ public class RageBot extends Module {
     private float lastSentYaw = Float.NaN;
     private float lastSentPitch = Float.NaN;
     private net.minecraft.util.AxisAlignedBB predictedBB = null;
+    private int pendingSwapSlot = -1;
+    private final TimerUtil swapDelayTimer = new TimerUtil();
 
     // Velocity history for smoothed prediction (stores last 3 ticks of motion per entity)
     private final java.util.Map<Integer, double[][]> velocityHistory = new java.util.HashMap<>();
@@ -114,6 +116,7 @@ public class RageBot extends Module {
         this.lastSentYaw = Float.NaN;
         this.lastSentPitch = Float.NaN;
         this.predictedBB = null;
+        this.pendingSwapSlot = -1;
         this.velocityHistory.clear();
         this.lastTrackedTargetId = -1;
     }
@@ -353,6 +356,15 @@ public class RageBot extends Module {
         if (!this.isEnabled() || !isHoldingWeapon()) return;
 
         if (event.getType() == EventType.PRE) {
+            if (this.pendingSwapSlot != -1) {
+                if (this.swapDelayTimer.hasTimeElapsed(50L + (long)(Math.random() * 100L))) {
+                    int keyCode = mc.gameSettings.keyBindsHotbar[this.pendingSwapSlot].getKeyCode();
+                    myau.util.KeyBindUtil.pressKeyOnce(keyCode);
+                    mc.thePlayer.inventory.currentItem = this.pendingSwapSlot;
+                    this.pendingSwapSlot = -1;
+                }
+            }
+
             EntityLivingBase newTarget = getBestTarget();
             
             if (newTarget != this.lastTarget) {
@@ -661,8 +673,8 @@ public class RageBot extends Module {
             
             ItemStack stack = mc.thePlayer.inventory.mainInventory[nextSlot];
             if (isGun(stack)) {
-                // To fix the "locked to 3rd gun" issue, we might need to simulate KeyBind press or just set currentItem
-                mc.thePlayer.inventory.currentItem = nextSlot;
+                this.pendingSwapSlot = nextSlot;
+                this.swapDelayTimer.reset();
                 break;
             }
         }
