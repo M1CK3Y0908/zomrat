@@ -13,7 +13,7 @@ const translations = {
     'en': {
         'RageBot': 'RageBot', 'Movement': 'Movement', 'Render': 'Render', 'Player': 'Player', 'Misc': 'Misc',
         'Toggle Theme': 'Toggle Theme', 'Connected': 'Connected', 'Global Core': 'Global Core',
-        'SilentAim': 'SilentAim', 'AutoFire': 'AutoFire', 'Swap': 'Swap', 'Prediction': 'Prediction',
+        'SilentAim': 'SilentAim', 'AutoFire': 'AutoFire', 'ForceFire': 'ForceFire', 'Swap': 'Swap', 'Prediction': 'Prediction',
         'SaveOne': 'SaveOne', 'WallCheck': 'WallCheck', 'MovementFix': 'MovementFix', 'QuadraticRandom': 'QuadraticRandom',
         'FireDelay(ms)': 'FireDelay(ms)', 'PredictDelay(ms)': 'PredictDelay(ms)', 'FOV': 'FOV', 'Priority': 'Priority', 'AimJitter': 'AimJitter',
         'Range': 'Range', 'Smooth': 'Smooth', 'Delay': 'Delay',
@@ -28,7 +28,7 @@ const translations = {
     'zh': {
         'RageBot': '自瞄', 'Movement': '移动', 'Render': '渲染', 'Player': '玩家', 'Misc': '杂项',
         'Toggle Theme': '切换主题', 'Connected': '已连接', 'Global Core': '全局核心',
-        'SilentAim': '静默自瞄', 'AutoFire': '自动开火', 'Swap': '自动切枪', 'Prediction': '位置预测',
+        'SilentAim': '静默自瞄', 'AutoFire': '自动开火', 'ForceFire': '强制开火', 'Swap': '自动切枪', 'Prediction': '位置预测',
         'SaveOne': '保留最后一只', 'WallCheck': '隔墙检测', 'MovementFix': '移动修复', 'QuadraticRandom': '二次随机化',
         'FireDelay(ms)': '开火延迟(ms)', 'PredictDelay(ms)': '预测延迟(ms)', 'FOV': '视野范围', 'Priority': '优先目标', 'AimJitter': '瞄准抖动',
         'Range': '范围', 'Smooth': '平滑度', 'Delay': '延迟',
@@ -285,7 +285,7 @@ function renderRageBot(mod) {
     globalHeader.appendChild(switchDiv);
     globalPanel.appendChild(globalHeader);
     
-    const globalKeys = ["SilentAim", "AutoFire", "Swap", "Prediction", "SaveOne", "WallCheck", "MovementFix", "QuadraticRandom", "FireDelay(ms)", "PredictDelay(ms)", "FOV", "Priority", "AimJitter"];
+    const globalKeys = ["SilentAim", "AutoFire", "ForceFire", "Swap", "Prediction", "SaveOne", "WallCheck", "MovementFix", "QuadraticRandom", "FireDelay(ms)", "PredictDelay(ms)", "FOV", "Priority", "AimJitter"];
     
     globalKeys.forEach(k => {
         const prop = mod.properties.find(p => p.name === k);

@@ -48,6 +48,7 @@ public class RageBot extends Module {
     
     public final BooleanProperty silentAim = new BooleanProperty("SilentAim", true);
     public final BooleanProperty autoFire = new BooleanProperty("AutoFire", true);
+    public final BooleanProperty forceFire = new BooleanProperty("ForceFire", false);
     public final FloatProperty fireDelay = new FloatProperty("FireDelay(ms)", 100.0f, 0.0f, 1000.0f);
     public final BooleanProperty swap = new BooleanProperty("Swap", false);
     public final BooleanProperty predict = new BooleanProperty("Prediction", true);
@@ -596,18 +597,20 @@ public class RageBot extends Module {
 
                 if (Float.isNaN(currentYaw) || Float.isNaN(currentPitch)) return;
 
-                // 1. Raytrace to check if our CURRENT rotation intersects the predicted bounding box
-                MovingObjectPosition hit = myau.util.RotationUtil.rayTrace(this.predictedBB, currentYaw, currentPitch, getActiveRange());
-                
-                // 2. If it hits, also verify no blocks are in the way (wallbang logic applies)
-                if (hit != null && canTraceReach(mc.thePlayer.getPositionEyes(1.0f), hit.hitVec)) {
+                boolean shouldFire = false;
+                if (this.forceFire.getValue()) {
+                    shouldFire = true;
+                } else {
+                    MovingObjectPosition hit = myau.util.RotationUtil.rayTrace(this.predictedBB, currentYaw, currentPitch, getActiveRange());
+                    if (hit != null && canTraceReach(mc.thePlayer.getPositionEyes(1.0f), hit.hitVec)) {
+                        shouldFire = true;
+                    }
+                }
+
+                if (shouldFire) {
                     if (clickTimer.hasTimeElapsed(this.fireDelay.getValue().longValue())) {
                         
-                        net.minecraft.item.ItemStack heldItem = mc.thePlayer.getHeldItem();
-                        if (heldItem != null) {
-                            ((myau.mixin.IAccessorPlayerControllerMP) mc.playerController).callSyncCurrentPlayItem();
-                            myau.util.PacketUtil.sendPacket(new net.minecraft.network.play.client.C08PacketPlayerBlockPlacement(heldItem));
-                        }
+                        ((myau.mixin.IAccessorMinecraft) mc).callRightClickMouse();
                         
                         clickTimer.reset();
                         
@@ -617,6 +620,15 @@ public class RageBot extends Module {
                     }
                 }
             }
+        }
+    }
+
+    @EventTarget
+    public void onMove(MoveInputEvent event) {
+        if (!this.isEnabled() || !this.movementFix.getValue() || !this.silentAim.getValue() || this.target == null) return;
+        if (Float.isNaN(this.lastSentYaw)) return;
+        if (myau.management.RotationState.isActived()) {
+            MoveUtil.fixStrafe(this.lastSentYaw);
         }
     }
 
