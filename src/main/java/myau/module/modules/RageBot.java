@@ -96,6 +96,8 @@ public class RageBot extends Module {
     private final TimerUtil clickTimer = new TimerUtil();
     private final TimerUtil switchTimer = new TimerUtil();
     private float lastSentYaw = Float.NaN;
+    private float lastSentPitch = Float.NaN;
+    private net.minecraft.util.AxisAlignedBB predictedBB = null;
 
     // Velocity history for smoothed prediction (stores last 3 ticks of motion per entity)
     private final java.util.Map<Integer, double[][]> velocityHistory = new java.util.HashMap<>();
@@ -109,6 +111,8 @@ public class RageBot extends Module {
         this.target = null;
         this.lastTarget = null;
         this.lastSentYaw = Float.NaN;
+        this.lastSentPitch = Float.NaN;
+        this.predictedBB = null;
         this.velocityHistory.clear();
         this.lastTrackedTargetId = -1;
     }
@@ -447,6 +451,15 @@ public class RageBot extends Module {
 
                 double targetX, targetY, targetZ;
 
+                // === Predicted Bounding Box ===
+                double pbMinX = bb.minX + predX;
+                double pbMaxX = bb.maxX + predX;
+                double pbMinZ = bb.minZ + predZ;
+                double pbMaxZ = bb.maxZ + predZ;
+                double pbMinY = bb.minY + predY;
+                double pbMaxY = bb.maxY + predY;
+                this.predictedBB = new net.minecraft.util.AxisAlignedBB(pbMinX, pbMinY, pbMinZ, pbMaxX, pbMaxY, pbMaxZ);
+
                 if (isBaby || isHighSpeed) {
                     // Nearest-Point-on-Bounding-Box aiming:
                     // Instead of aiming at center, aim at the point on the hitbox
@@ -454,14 +467,6 @@ public class RageBot extends Module {
                     double playerEyeX = mc.thePlayer.posX;
                     double playerEyeY = mc.thePlayer.posY + mc.thePlayer.getEyeHeight();
                     double playerEyeZ = mc.thePlayer.posZ;
-
-                    // Predicted bounding box
-                    double pbMinX = bb.minX + predX;
-                    double pbMaxX = bb.maxX + predX;
-                    double pbMinZ = bb.minZ + predZ;
-                    double pbMaxZ = bb.maxZ + predZ;
-                    double pbMinY = bb.minY + predY;
-                    double pbMaxY = bb.maxY + predY;
 
                     // Clamp player eye position to the predicted BB to find nearest point
                     targetX = Math.max(pbMinX, Math.min(playerEyeX, pbMaxX));
@@ -544,9 +549,12 @@ public class RageBot extends Module {
                 float pitch = rotations[1];
 
                 if (this.silentAim.getValue()) {
-                    // Initialize lastSentYaw on first use
+                    // Initialize lastSentYaw and lastSentPitch on first use
                     if (Float.isNaN(this.lastSentYaw)) {
                         this.lastSentYaw = mc.thePlayer.rotationYaw;
+                    }
+                    if (Float.isNaN(this.lastSentPitch)) {
+                        this.lastSentPitch = mc.thePlayer.rotationPitch;
                     }
 
                     if (this.movementFix.getValue()) {
@@ -563,6 +571,7 @@ public class RageBot extends Module {
                     }
 
                     this.lastSentYaw = yaw;
+                    this.lastSentPitch = pitch;
                     event.setRotation(yaw, pitch, 1);
                     if (this.movementFix.getValue()) {
                         event.setPervRotation(yaw, 1);
@@ -570,25 +579,41 @@ public class RageBot extends Module {
                 } else {
                     mc.thePlayer.rotationYaw = yaw;
                     mc.thePlayer.rotationPitch = pitch;
+                    this.lastSentYaw = yaw;
+                    this.lastSentPitch = pitch;
                 }
             } else {
                 // No target - track real camera yaw for smooth transition when target appears
                 this.lastSentYaw = mc.thePlayer.rotationYaw;
+                this.lastSentPitch = mc.thePlayer.rotationPitch;
+                this.predictedBB = null;
             }
         } else if (event.getType() == EventType.POST) {
-            if (this.target != null && this.autoFire.getValue()) {
-                if (clickTimer.hasTimeElapsed(this.fireDelay.getValue().longValue())) {
-                    
-                    net.minecraft.item.ItemStack heldItem = mc.thePlayer.getHeldItem();
-                    if (heldItem != null) {
-                        ((myau.mixin.IAccessorPlayerControllerMP) mc.playerController).callSyncCurrentPlayItem();
-                        myau.util.PacketUtil.sendPacket(new net.minecraft.network.play.client.C08PacketPlayerBlockPlacement(heldItem));
-                    }
-                    
-                    clickTimer.reset();
-                    
-                    if (this.swap.getValue()) {
-                        doSwapLogic();
+            if (this.target != null && this.autoFire.getValue() && this.predictedBB != null) {
+                // Use the rotations we just calculated/sent
+                float currentYaw = this.lastSentYaw;
+                float currentPitch = this.lastSentPitch;
+
+                if (Float.isNaN(currentYaw) || Float.isNaN(currentPitch)) return;
+
+                // 1. Raytrace to check if our CURRENT rotation intersects the predicted bounding box
+                MovingObjectPosition hit = myau.util.RotationUtil.rayTrace(this.predictedBB, currentYaw, currentPitch, getActiveRange());
+                
+                // 2. If it hits, also verify no blocks are in the way (wallbang logic applies)
+                if (hit != null && canTraceReach(mc.thePlayer.getPositionEyes(1.0f), hit.hitVec)) {
+                    if (clickTimer.hasTimeElapsed(this.fireDelay.getValue().longValue())) {
+                        
+                        net.minecraft.item.ItemStack heldItem = mc.thePlayer.getHeldItem();
+                        if (heldItem != null) {
+                            ((myau.mixin.IAccessorPlayerControllerMP) mc.playerController).callSyncCurrentPlayItem();
+                            myau.util.PacketUtil.sendPacket(new net.minecraft.network.play.client.C08PacketPlayerBlockPlacement(heldItem));
+                        }
+                        
+                        clickTimer.reset();
+                        
+                        if (this.swap.getValue()) {
+                            doSwapLogic();
+                        }
                     }
                 }
             }
