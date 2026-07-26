@@ -152,6 +152,10 @@ public class RageBot extends Module {
         this.lastTrackedTargetId = -1;
     }
 
+    public EntityLivingBase getTarget() {
+        return this.target;
+    }
+
     private float getActiveRange() {
         net.minecraft.item.ItemStack heldItem = mc.thePlayer.getHeldItem();
         if (heldItem == null) return defaultRange.getValue();

@@ -11,6 +11,7 @@ import myau.management.*;
 import myau.module.Module;
 import myau.module.ModuleManager;
 import myau.module.modules.*;
+import myau.module.modules.TargetHUD;
 import myau.property.Property;
 import myau.property.PropertyManager;
 import myau.webui.WebUIServer;
@@ -70,6 +71,7 @@ public class Myau {
         moduleManager.modules.put(FullBright.class, new FullBright());
         moduleManager.modules.put(GuiModule.class, new GuiModule());
         moduleManager.modules.put(HUD.class, new HUD());
+        moduleManager.modules.put(TargetHUD.class, new TargetHUD());
         moduleManager.modules.put(AutoRevive.class, new AutoRevive());
         moduleManager.modules.put(ItemESP.class, new ItemESP());
         moduleManager.modules.put(NameTags.class, new NameTags());

@@ -20,7 +20,7 @@ const translations = {
         'Default': 'Default', 'Pistol': 'Pistol', 'Rifle': 'Rifle', 'Shotgun': 'Shotgun',
         'Flame': 'Flame', 'Rainbow': 'Rainbow', 'Electric': 'Electric', 'DBarrel': 'DBarrel',
         'Chams': 'Chams', 'ESP': 'ESP', 'TeamESP': 'TeamESP', 'DownedESP': 'DownedESP',
-        'FullBright': 'FullBright', 'GuiModule': 'GuiModule', 'HUD': 'HUD',
+        'FullBright': 'FullBright', 'GuiModule': 'GuiModule', 'HUD': 'HUD', 'TargetHUD': 'TargetHUD',
         'AutoRevive': 'AutoRevive', 'ItemESP': 'ItemESP', 'NameTags': 'NameTags',
         'NoHurtCam': 'NoHurtCam', 'Radar': 'Radar', 'Tracers': 'Tracers',
         'ViewClip': 'ViewClip', 'BulletTrails': 'BulletTrails'
@@ -35,7 +35,7 @@ const translations = {
         'Default': '默认', 'Pistol': '手枪', 'Rifle': '步枪', 'Shotgun': '霰弹枪',
         'Flame': '火焰枪', 'Rainbow': '彩虹枪', 'Electric': '电击枪', 'DBarrel': '双管猎枪',
         'Chams': '玩家透视', 'ESP': '盒子透视', 'TeamESP': '团队透视', 'DownedESP': '倒地透视',
-        'FullBright': '夜视', 'GuiModule': '界面模块', 'HUD': '抬头显示',
+        'FullBright': '夜视', 'GuiModule': '界面模块', 'HUD': '抬头显示', 'TargetHUD': '目标信息',
         'AutoRevive': '自动复活', 'ItemESP': '物品透视', 'NameTags': '玩家标签',
         'NoHurtCam': '无受击晃动', 'Radar': '雷达', 'Tracers': '玩家连线',
         'ViewClip': '视角穿墙', 'BulletTrails': '子弹轨迹'
