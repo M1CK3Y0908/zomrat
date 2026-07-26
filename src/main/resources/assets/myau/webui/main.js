@@ -13,12 +13,12 @@ const translations = {
     'en': {
         'RageBot': 'RageBot', 'Movement': 'Movement', 'Render': 'Render', 'Player': 'Player', 'Misc': 'Misc',
         'Toggle Theme': 'Toggle Theme', 'Connected': 'Connected', 'Global Core': 'Global Core',
-        'SilentAim': 'SilentAim', 'AutoFire': 'AutoFire', 'ForceFire': 'ForceFire', 'Swap': 'Swap', 'Prediction': 'Prediction',
+        'SilentAim': 'SilentAim', 'AutoFire': 'AutoFire', 'ForceFire': 'ForceFire', 'Humanized': 'Humanized', 'Swap': 'Swap',
         'SaveOne': 'SaveOne', 'WallCheck': 'WallCheck', 'MovementFix': 'MovementFix', 'QuadraticRandom': 'QuadraticRandom',
-        'FireDelay(ms)': 'FireDelay(ms)', 'PredictDelay(ms)': 'PredictDelay(ms)', 'FOV': 'FOV', 'Priority': 'Priority', 'AimJitter': 'AimJitter',
-        'Range': 'Range', 'Smooth': 'Smooth', 'Delay': 'Delay',
+        'FireDelay(ms)': 'FireDelay(ms)', 'SwapDelay(ms)': 'SwapDelay(ms)', 'PredictDelay(ms)': 'PredictDelay(ms)', 'FOV': 'FOV', 'Priority': 'Priority', 'AimJitter': 'AimJitter',
+        'Range': 'Range', 'Smooth': 'Smooth', 'Delay': 'Delay', 'AimPos': 'AimPos', 'Predict': 'Predict',
         'Default': 'Default', 'Pistol': 'Pistol', 'Rifle': 'Rifle', 'Shotgun': 'Shotgun',
-        'Flame': 'Flame', 'Rainbow': 'Rainbow', 'Electric': 'Electric',
+        'Flame': 'Flame', 'Rainbow': 'Rainbow', 'Electric': 'Electric', 'DBarrel': 'DBarrel',
         'Chams': 'Chams', 'ESP': 'ESP', 'TeamESP': 'TeamESP', 'DownedESP': 'DownedESP',
         'FullBright': 'FullBright', 'GuiModule': 'GuiModule', 'HUD': 'HUD',
         'AutoRevive': 'AutoRevive', 'ItemESP': 'ItemESP', 'NameTags': 'NameTags',
@@ -28,12 +28,12 @@ const translations = {
     'zh': {
         'RageBot': '自瞄', 'Movement': '移动', 'Render': '渲染', 'Player': '玩家', 'Misc': '杂项',
         'Toggle Theme': '切换主题', 'Connected': '已连接', 'Global Core': '全局核心',
-        'SilentAim': '静默自瞄', 'AutoFire': '自动开火', 'ForceFire': '强制开火', 'Swap': '自动切枪', 'Prediction': '位置预测',
+        'SilentAim': '静默自瞄', 'AutoFire': '自动开火', 'ForceFire': '强制开火', 'Humanized': '人性化转头', 'Swap': '自动切枪',
         'SaveOne': '保留最后一只', 'WallCheck': '隔墙检测', 'MovementFix': '移动修复', 'QuadraticRandom': '二次随机化',
-        'FireDelay(ms)': '开火延迟(ms)', 'PredictDelay(ms)': '预测延迟(ms)', 'FOV': '视野范围', 'Priority': '优先目标', 'AimJitter': '瞄准抖动',
-        'Range': '范围', 'Smooth': '平滑度', 'Delay': '延迟',
+        'FireDelay(ms)': '开火延迟(ms)', 'SwapDelay(ms)': '切枪延迟(ms)', 'PredictDelay(ms)': '预测延迟(ms)', 'FOV': '视野范围', 'Priority': '优先目标', 'AimJitter': '瞄准抖动',
+        'Range': '范围', 'Smooth': '平滑度', 'Delay': '延迟', 'AimPos': '瞄准部位', 'Predict': '预测',
         'Default': '默认', 'Pistol': '手枪', 'Rifle': '步枪', 'Shotgun': '霰弹枪',
-        'Flame': '火焰枪', 'Rainbow': '彩虹枪', 'Electric': '电击枪',
+        'Flame': '火焰枪', 'Rainbow': '彩虹枪', 'Electric': '电击枪', 'DBarrel': '双管猎枪',
         'Chams': '玩家透视', 'ESP': '盒子透视', 'TeamESP': '团队透视', 'DownedESP': '倒地透视',
         'FullBright': '夜视', 'GuiModule': '界面模块', 'HUD': '抬头显示',
         'AutoRevive': '自动复活', 'ItemESP': '物品透视', 'NameTags': '玩家标签',
@@ -54,7 +54,8 @@ const weaponIcons = {
     'Shotgun': '<circle cx="12" cy="12" r="2"/><circle cx="18" cy="8" r="1.5"/><circle cx="6" cy="16" r="1.5"/><circle cx="8" cy="6" r="1.5"/><circle cx="16" cy="18" r="1.5"/>',
     'Flame': '<path d="M12 2c0 0-4 4-4 9 0 2.2 1.8 4 4 4s4-1.8 4-4c0-5-4-9-4-9z"/><path d="M12 11c-1.1 0-2 1.3-2 3 0 1.1.9 2 2 2s2-.9 2-2c0-1.7-.9-3-2-3z"/>',
     'Rainbow': '<path d="M22 12c0-5.5-4.5-10-10-10S2 6.5 2 12"/><path d="M18 12c0-3.3-2.7-6-6-6s-6 2.7-6 6"/><path d="M14 12c0-1.1-.9-2-2-2s-2 .9-2 2"/>',
-    'Electric': '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'
+    'Electric': '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    'DBarrel': '<rect x="3" y="9" width="18" height="3" rx="1"/><rect x="3" y="12" width="18" height="3" rx="1"/><circle cx="21" cy="10.5" r="1.5"/><circle cx="21" cy="13.5" r="1.5"/><path d="M3 10l-1 4"/>'
 };
 
 // Theme setup
@@ -285,7 +286,7 @@ function renderRageBot(mod) {
     globalHeader.appendChild(switchDiv);
     globalPanel.appendChild(globalHeader);
     
-    const globalKeys = ["SilentAim", "AutoFire", "ForceFire", "Swap", "Prediction", "SaveOne", "WallCheck", "MovementFix", "QuadraticRandom", "FireDelay(ms)", "PredictDelay(ms)", "FOV", "Priority", "AimJitter"];
+    const globalKeys = ["SilentAim", "AutoFire", "ForceFire", "Humanized", "Swap", "SaveOne", "WallCheck", "MovementFix", "QuadraticRandom", "FireDelay(ms)", "SwapDelay(ms)", "PredictDelay(ms)", "FOV", "Priority", "AimJitter"];
     
     globalKeys.forEach(k => {
         const prop = mod.properties.find(p => p.name === k);
@@ -298,7 +299,7 @@ function renderRageBot(mod) {
     const weaponsPanel = document.createElement('div');
     weaponsPanel.className = 'dashboard-weapons';
     
-    const weapons = ['Default', 'Pistol', 'Rifle', 'Shotgun', 'Flame', 'Rainbow', 'Electric'];
+    const weapons = ['Default', 'Pistol', 'Rifle', 'Shotgun', 'Flame', 'Rainbow', 'Electric', 'DBarrel'];
     
     weapons.forEach((w, idx) => {
         const card = document.createElement('div');
@@ -318,7 +319,7 @@ function renderRageBot(mod) {
         const settingsDiv = card.querySelector(`#ws-${w}`);
         const prefix = w === 'Default' ? 'Default' : w;
         
-        ['Range', 'Smooth', 'Delay'].forEach(suffix => {
+        ['Range', 'Smooth', 'Delay', 'AimPos', 'Predict'].forEach(suffix => {
             const propName = prefix + suffix;
             const prop = mod.properties.find(p => p.name === propName);
             if (prop) {
@@ -389,6 +390,12 @@ function renderRageBot(mod) {
                         if (isDragging) updateSlider(e); 
                         if (isTextDragging) updateSlider(e, initialDragX, initialDragVal);
                     });
+                } else if (prop.type === 'mode') {
+                    ctrl.onclick = () => {
+                        prop.value = (prop.value + 1) % prop.modes.length;
+                        ctrl.querySelector('.mode-val').innerText = prop.modes[prop.value];
+                        updateSetting(mod.name, prop.name, prop.value);
+                    };
                 }
                 settingsDiv.appendChild(ctrl);
             }

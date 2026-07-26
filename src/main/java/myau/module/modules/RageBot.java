@@ -63,6 +63,10 @@ public class RageBot extends Module {
     public final myau.property.properties.ModeProperty priorityMode = new myau.property.properties.ModeProperty("Priority", 0, new String[]{"Health", "Distance", "Crosshair"});
     public final FloatProperty aimJitter = new FloatProperty("AimJitter", 0.1f, 0.0f, 1.0f);
 
+    // Humanized Mode
+    public final BooleanProperty humanized = new BooleanProperty("Humanized", false);
+    public final FloatProperty swapSpeed = new FloatProperty("SwapDelay(ms)", 80.0f, 20.0f, 500.0f);
+
     // Weapon Profiles
     public final FloatProperty defaultRange = new FloatProperty("DefaultRange", 30.0f, 1.0f, 50.0f);
     public final FloatProperty defaultSmooth = new FloatProperty("DefaultSmooth", 0.0f, 0.0f, 1.0f);
@@ -91,6 +95,30 @@ public class RageBot extends Module {
     public final FloatProperty electricRange = new FloatProperty("ElectricRange", 30.0f, 1.0f, 50.0f);
     public final FloatProperty electricSmooth = new FloatProperty("ElectricSmooth", 0.0f, 0.0f, 1.0f);
     public final FloatProperty electricDelay = new FloatProperty("ElectricDelay", 0.0f, 0.0f, 1000.0f);
+    
+    public final FloatProperty dbarrelRange = new FloatProperty("DBarrelRange", 8.0f, 1.0f, 20.0f);
+    public final FloatProperty dbarrelSmooth = new FloatProperty("DBarrelSmooth", 0.0f, 0.0f, 1.0f);
+    public final FloatProperty dbarrelDelay = new FloatProperty("DBarrelDelay", 0.0f, 0.0f, 1000.0f);
+    
+    // Per-weapon aim position: 0=Head, 1=Body, 2=Legs
+    public final myau.property.properties.ModeProperty defaultAimPos = new myau.property.properties.ModeProperty("DefaultAimPos", 0, new String[]{"Head", "Body", "Legs"});
+    public final myau.property.properties.ModeProperty pistolAimPos = new myau.property.properties.ModeProperty("PistolAimPos", 0, new String[]{"Head", "Body", "Legs"});
+    public final myau.property.properties.ModeProperty rifleAimPos = new myau.property.properties.ModeProperty("RifleAimPos", 0, new String[]{"Head", "Body", "Legs"});
+    public final myau.property.properties.ModeProperty shotgunAimPos = new myau.property.properties.ModeProperty("ShotgunAimPos", 1, new String[]{"Head", "Body", "Legs"});
+    public final myau.property.properties.ModeProperty flameAimPos = new myau.property.properties.ModeProperty("FlameAimPos", 1, new String[]{"Head", "Body", "Legs"});
+    public final myau.property.properties.ModeProperty rainbowAimPos = new myau.property.properties.ModeProperty("RainbowAimPos", 0, new String[]{"Head", "Body", "Legs"});
+    public final myau.property.properties.ModeProperty electricAimPos = new myau.property.properties.ModeProperty("ElectricAimPos", 0, new String[]{"Head", "Body", "Legs"});
+    public final myau.property.properties.ModeProperty dbarrelAimPos = new myau.property.properties.ModeProperty("DBarrelAimPos", 1, new String[]{"Head", "Body", "Legs"});
+    
+    // Per-weapon prediction toggle
+    public final BooleanProperty defaultPredict = new BooleanProperty("DefaultPredict", true);
+    public final BooleanProperty pistolPredict = new BooleanProperty("PistolPredict", true);
+    public final BooleanProperty riflePredict = new BooleanProperty("RiflePredict", true);
+    public final BooleanProperty shotgunPredict = new BooleanProperty("ShotgunPredict", true);
+    public final BooleanProperty flamePredict = new BooleanProperty("FlamePredict", true);
+    public final BooleanProperty rainbowPredict = new BooleanProperty("RainbowPredict", true);
+    public final BooleanProperty electricPredict = new BooleanProperty("ElectricPredict", true);
+    public final BooleanProperty dbarrelPredict = new BooleanProperty("DBarrelPredict", true);
     
     private EntityLivingBase target = null;
     private EntityLivingBase lastTarget = null;
@@ -134,10 +162,12 @@ public class RageBot extends Module {
         if (item == net.minecraft.init.Items.golden_hoe) return flameRange.getValue();
         if (item == net.minecraft.init.Items.golden_shovel) return rainbowRange.getValue();
         if (item == net.minecraft.init.Items.diamond_pickaxe) return electricRange.getValue();
+        if (item == net.minecraft.init.Items.flint_and_steel) return dbarrelRange.getValue();
         return defaultRange.getValue();
     }
 
     private float getActiveSmooth() {
+        if (!this.humanized.getValue()) return 0.0f;
         net.minecraft.item.ItemStack heldItem = mc.thePlayer.getHeldItem();
         if (heldItem == null) return defaultSmooth.getValue();
         net.minecraft.item.Item item = heldItem.getItem();
@@ -147,6 +177,7 @@ public class RageBot extends Module {
         if (item == net.minecraft.init.Items.golden_hoe) return flameSmooth.getValue();
         if (item == net.minecraft.init.Items.golden_shovel) return rainbowSmooth.getValue();
         if (item == net.minecraft.init.Items.diamond_pickaxe) return electricSmooth.getValue();
+        if (item == net.minecraft.init.Items.flint_and_steel) return dbarrelSmooth.getValue();
         return defaultSmooth.getValue();
     }
 
@@ -160,7 +191,43 @@ public class RageBot extends Module {
         if (item == net.minecraft.init.Items.golden_hoe) return flameDelay.getValue();
         if (item == net.minecraft.init.Items.golden_shovel) return rainbowDelay.getValue();
         if (item == net.minecraft.init.Items.diamond_pickaxe) return electricDelay.getValue();
+        if (item == net.minecraft.init.Items.flint_and_steel) return dbarrelDelay.getValue();
         return defaultDelay.getValue();
+    }
+
+    private double getActiveAimHeight() {
+        String aimPos = getActiveAimPosString();
+        if (aimPos.equalsIgnoreCase("Head")) return 0.85;
+        if (aimPos.equalsIgnoreCase("Legs")) return 0.2;
+        return 0.5; // Body
+    }
+
+    private String getActiveAimPosString() {
+        net.minecraft.item.ItemStack heldItem = mc.thePlayer.getHeldItem();
+        if (heldItem == null) return defaultAimPos.getModeString();
+        net.minecraft.item.Item item = heldItem.getItem();
+        if (item == net.minecraft.init.Items.wooden_hoe) return pistolAimPos.getModeString();
+        if (item == net.minecraft.init.Items.stone_hoe) return rifleAimPos.getModeString();
+        if (item == net.minecraft.init.Items.iron_hoe) return shotgunAimPos.getModeString();
+        if (item == net.minecraft.init.Items.golden_hoe) return flameAimPos.getModeString();
+        if (item == net.minecraft.init.Items.golden_shovel) return rainbowAimPos.getModeString();
+        if (item == net.minecraft.init.Items.diamond_pickaxe) return electricAimPos.getModeString();
+        if (item == net.minecraft.init.Items.flint_and_steel) return dbarrelAimPos.getModeString();
+        return defaultAimPos.getModeString();
+    }
+
+    private boolean getActivePredict() {
+        net.minecraft.item.ItemStack heldItem = mc.thePlayer.getHeldItem();
+        if (heldItem == null) return defaultPredict.getValue();
+        net.minecraft.item.Item item = heldItem.getItem();
+        if (item == net.minecraft.init.Items.wooden_hoe) return pistolPredict.getValue();
+        if (item == net.minecraft.init.Items.stone_hoe) return riflePredict.getValue();
+        if (item == net.minecraft.init.Items.iron_hoe) return shotgunPredict.getValue();
+        if (item == net.minecraft.init.Items.golden_hoe) return flamePredict.getValue();
+        if (item == net.minecraft.init.Items.golden_shovel) return rainbowPredict.getValue();
+        if (item == net.minecraft.init.Items.diamond_pickaxe) return electricPredict.getValue();
+        if (item == net.minecraft.init.Items.flint_and_steel) return dbarrelPredict.getValue();
+        return defaultPredict.getValue();
     }
 
     private boolean isValidTarget(EntityLivingBase entity) {
@@ -355,7 +422,8 @@ public class RageBot extends Module {
                item == net.minecraft.init.Items.iron_hoe ||
                item == net.minecraft.init.Items.golden_hoe ||
                item == net.minecraft.init.Items.golden_shovel ||
-               item == net.minecraft.init.Items.diamond_pickaxe;
+               item == net.minecraft.init.Items.diamond_pickaxe ||
+               item == net.minecraft.init.Items.flint_and_steel;
     }
 
     @EventTarget
@@ -364,7 +432,7 @@ public class RageBot extends Module {
 
         if (event.getType() == EventType.PRE) {
             if (this.pendingSwapSlot != -1) {
-                if (this.swapDelayTimer.hasTimeElapsed(50L + (long)(Math.random() * 100L))) {
+                if (this.swapDelayTimer.hasTimeElapsed(this.swapSpeed.getValue().longValue())) {
                     int keyCode = mc.gameSettings.keyBindsHotbar[this.pendingSwapSlot].getKeyCode();
                     myau.util.KeyBindUtil.pressKeyOnce(keyCode);
                     mc.thePlayer.inventory.currentItem = this.pendingSwapSlot;
@@ -396,7 +464,7 @@ public class RageBot extends Module {
 
                 // === Advanced Prediction ===
                 double predX = 0, predZ = 0, predY = 0;
-                if (this.predict.getValue()) {
+                if (getActivePredict()) {
                     double predFactor = getManualPredictionFactor();
                     double rawMX = this.target.posX - this.target.lastTickPosX;
                     double rawMZ = this.target.posZ - this.target.lastTickPosZ;
@@ -512,9 +580,9 @@ public class RageBot extends Module {
                         targetZ = targetZ + (centerZ - targetZ) * magnetStrength;
                     }
                 } else {
-                    // Normal targeting: center aim with prediction
+                    // Normal targeting: use per-weapon aim position
                     targetX = bb.minX + width / 2.0 + predX;
-                    targetY = bb.minY + height * 0.85 + predY;
+                    targetY = bb.minY + height * getActiveAimHeight() + predY;
                     targetZ = bb.minZ + depth / 2.0 + predZ;
                 }
 
@@ -676,7 +744,8 @@ public class RageBot extends Module {
         net.minecraft.item.Item item = stack.getItem();
         return item instanceof net.minecraft.item.ItemHoe || 
                item instanceof net.minecraft.item.ItemPickaxe || 
-               item instanceof net.minecraft.item.ItemSpade;
+               item instanceof net.minecraft.item.ItemSpade ||
+               item == net.minecraft.init.Items.flint_and_steel;
     }
     
     private void doSwapLogic() {
