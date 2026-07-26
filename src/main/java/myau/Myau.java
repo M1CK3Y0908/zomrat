@@ -14,7 +14,7 @@ import myau.module.modules.*;
 import myau.module.modules.TargetHUD;
 import myau.property.Property;
 import myau.property.PropertyManager;
-import myau.webui.WebUIServer;
+
 
 import java.io.InputStreamReader;
 import java.lang.reflect.Field;
@@ -36,7 +36,6 @@ public class Myau {
     public static PropertyManager propertyManager;
     public static ModuleManager moduleManager;
     public static CommandManager commandManager;
-    public static WebUIServer webUIServer;
 
     public Myau() {
         this.init();
@@ -54,8 +53,6 @@ public class Myau {
         propertyManager = new PropertyManager();
         moduleManager = new ModuleManager();
         commandManager = new CommandManager();
-        webUIServer = new WebUIServer();
-        webUIServer.start();
         EventManager.register(rotationManager);
         EventManager.register(floatManager);
         EventManager.register(blinkManager);

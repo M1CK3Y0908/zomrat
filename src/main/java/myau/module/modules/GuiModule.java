@@ -11,19 +11,15 @@ public class GuiModule extends Module {
     private static final Minecraft mc = Minecraft.getMinecraft();
 
     public GuiModule() {
-        super("WebUI", false);
+        super("ClickGUI", false);
         setKey(Keyboard.KEY_RSHIFT);
     }
 
     @Override
     public void onEnabled() {
         setEnabled(false);
-        try {
-            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
-                Desktop.getDesktop().browse(new URI("http://localhost:1337"));
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
+        if (mc.currentScreen == null) {
+            mc.displayGuiScreen(new myau.ui.ClickGui());
         }
     }
 }
