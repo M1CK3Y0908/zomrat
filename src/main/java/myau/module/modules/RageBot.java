@@ -101,6 +101,8 @@ public class RageBot extends Module {
     private net.minecraft.util.AxisAlignedBB predictedBB = null;
     private int pendingSwapSlot = -1;
     private final TimerUtil swapDelayTimer = new TimerUtil();
+    private int consecutiveMisses = 0;
+    private final TimerUtil missCheckTimer = new TimerUtil();
 
     // Velocity history for smoothed prediction (stores last 3 ticks of motion per entity)
     private final java.util.Map<Integer, double[][]> velocityHistory = new java.util.HashMap<>();
@@ -117,6 +119,7 @@ public class RageBot extends Module {
         this.lastSentPitch = Float.NaN;
         this.predictedBB = null;
         this.pendingSwapSlot = -1;
+        this.consecutiveMisses = 0;
         this.velocityHistory.clear();
         this.lastTrackedTargetId = -1;
     }
@@ -164,8 +167,12 @@ public class RageBot extends Module {
         if (entity.deathTime > 0 || entity.isDead || entity.getHealth() <= 0) return false;
         if (mc.thePlayer.getDistanceToEntity(entity) > getActiveRange()) return false;
         
-        // Entity checks for Zombies
-        // Allow invisible entities (Alien Arcadium has invisible mobs)
+        // Filter invisible Wither entities
+        if (entity instanceof EntityWither && entity.isInvisible()) {
+            return false;
+        }
+
+        // Entity checks for valid mob types
         if (!(entity instanceof EntityZombie || entity instanceof EntitySkeleton || entity instanceof EntityIronGolem || 
               entity instanceof EntitySlime || entity instanceof EntityMagmaCube || entity instanceof EntityGiantZombie || 
               entity instanceof EntityWolf || entity instanceof EntityPigZombie || entity instanceof EntitySpider || 
@@ -557,7 +564,13 @@ public class RageBot extends Module {
                     currentPitch = myau.management.RotationState.getRotationPitch();
                 }
 
-                float[] rotations = RotationUtil.getRotationsTo(targetX, targetY, targetZ, currentYaw, currentPitch, 180.0f, getActiveSmooth());
+                // After consecutive misses, force instant snap (override smooth to 0)
+                float effectiveSmooth = getActiveSmooth();
+                if (this.consecutiveMisses >= 2) {
+                    effectiveSmooth = 0.0f;
+                }
+
+                float[] rotations = RotationUtil.getRotationsTo(targetX, targetY, targetZ, currentYaw, currentPitch, 180.0f, effectiveSmooth);
                 float yaw = rotations[0];
                 float pitch = rotations[1];
 
@@ -570,17 +583,11 @@ public class RageBot extends Module {
                         this.lastSentPitch = mc.thePlayer.rotationPitch;
                     }
 
-                    if (this.movementFix.getValue()) {
-                        // Clamp per-tick yaw change to prevent Watchdog flagging
-                        float maxTurnRate = 55.0f; // degrees per tick (~1100 deg/s)
-                        float yawDelta = net.minecraft.util.MathHelper.wrapAngleTo180_float(yaw - this.lastSentYaw);
-                        if (Math.abs(yawDelta) > maxTurnRate) {
-                            yaw = this.lastSentYaw + Math.signum(yawDelta) * maxTurnRate;
-                        }
-                        // Break sprint during fast turns to reduce speed flags
-                        if (Math.abs(yawDelta) > 30.0f) {
-                            mc.thePlayer.setSprinting(false);
-                        }
+                    // Sync body rotation on large yaw changes for natural appearance
+                    float yawDelta = net.minecraft.util.MathHelper.wrapAngleTo180_float(yaw - this.lastSentYaw);
+                    if (Math.abs(yawDelta) > 45.0f) {
+                        mc.thePlayer.renderYawOffset = yaw;
+                        mc.thePlayer.prevRenderYawOffset = this.lastSentYaw;
                     }
 
                     this.lastSentYaw = yaw;
@@ -609,12 +616,25 @@ public class RageBot extends Module {
 
                 if (Float.isNaN(currentYaw) || Float.isNaN(currentPitch)) return;
 
+                // Wall check: verify line of sight to target center regardless of mode
+                net.minecraft.util.Vec3 eyePos = mc.thePlayer.getPositionEyes(1.0f);
+                double targetCenterX = (this.predictedBB.minX + this.predictedBB.maxX) / 2.0;
+                double targetCenterY = (this.predictedBB.minY + this.predictedBB.maxY) / 2.0;
+                double targetCenterZ = (this.predictedBB.minZ + this.predictedBB.maxZ) / 2.0;
+                net.minecraft.util.Vec3 targetCenter = new net.minecraft.util.Vec3(targetCenterX, targetCenterY, targetCenterZ);
+                
+                if (this.wallCheck.getValue() && !canTraceReach(eyePos, targetCenter)) {
+                    return; // Wall blocks the shot, don't fire in any mode
+                }
+
                 boolean shouldFire = false;
                 if (this.forceFire.getValue()) {
+                    // ForceFire: ignore hit-rate (rayTrace on BB), just fire if walls are clear
                     shouldFire = true;
                 } else {
+                    // Normal mode: require crosshair to actually intersect the predicted bounding box
                     MovingObjectPosition hit = myau.util.RotationUtil.rayTrace(this.predictedBB, currentYaw, currentPitch, getActiveRange());
-                    if (hit != null && canTraceReach(mc.thePlayer.getPositionEyes(1.0f), hit.hitVec)) {
+                    if (hit != null) {
                         shouldFire = true;
                     }
                 }
@@ -625,10 +645,17 @@ public class RageBot extends Module {
                         ((myau.mixin.IAccessorMinecraft) mc).callRightClickMouse();
                         
                         clickTimer.reset();
+                        this.consecutiveMisses = 0; // Reset miss counter on successful fire
                         
                         if (this.swap.getValue()) {
                             doSwapLogic();
                         }
+                    }
+                } else {
+                    // Miss detection: crosshair not on target, increment miss counter
+                    if (missCheckTimer.hasTimeElapsed(200L)) {
+                        this.consecutiveMisses++;
+                        missCheckTimer.reset();
                     }
                 }
             }
