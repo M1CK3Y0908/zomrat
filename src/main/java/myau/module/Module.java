@@ -60,9 +60,7 @@ public abstract class Module {
         boolean enabled = !this.enabled;
         this.setEnabled(enabled);
         if (this.enabled == enabled) {
-            if (((HUD) Myau.moduleManager.modules.get(HUD.class)).toggleSound.getValue()) {
-                Myau.moduleManager.playSound();
-            }
+            Myau.moduleManager.playSound();
             return true;
         } else {
             return false;

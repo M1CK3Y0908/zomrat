@@ -1,15 +1,12 @@
 package myau.ui.components;
 
 import myau.Myau;
+import myau.font.UFontRenderer;
 import myau.module.modules.GuiModule;
-import myau.module.modules.HUD;
+import myau.module.modules.ClientTheme;
 import myau.ui.Component;
 import myau.ui.dataset.BindStage;
 import myau.util.KeyBindUtil;
-import net.minecraft.client.Minecraft;
-import org.lwjgl.input.Keyboard;
-import org.lwjgl.input.Mouse;
-import org.lwjgl.opengl.GL11;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -17,93 +14,65 @@ public class BindComponent implements Component {
     private boolean isBinding;
     private final ModuleComponent parentModule;
     private int offsetY;
-    private int x;
-    private int y;
 
     public BindComponent(ModuleComponent b, int offsetY) {
         this.parentModule = b;
-        this.x = b.category.getX() + b.category.getWidth();
-        this.y = b.category.getY() + b.offsetY;
         this.offsetY = offsetY;
     }
 
     public void draw(AtomicInteger offset) {
-        GL11.glPushMatrix();
-        GL11.glScaled(0.5D, 0.5D, 0.5D);
-        String displayText = this.isBinding ? BindStage.binding : BindStage.bind + ": " + KeyBindUtil.getKeyName(this.parentModule.mod.getKey());
-        this.renderText(displayText, ((HUD) Myau.moduleManager.modules.get(HUD.class)).getColor(System.currentTimeMillis(), offset.get()).getRGB());
-        GL11.glPopMatrix();
+        int x = parentModule.category.getX() + 10;
+        int y = parentModule.category.getY() + offsetY + 10;
+
+        UFontRenderer font = Myau.fontManager.getFont(16);
+        String text = isBinding ? BindStage.binding : BindStage.bind + ": " + KeyBindUtil.getKeyName(parentModule.mod.getKey());
+        
+        int color = ClientTheme.getInstance().getColor(System.currentTimeMillis(), (parentModule.offsetY + offsetY) * 5L);
+        font.drawString(text, x + 10, y + 4, color);
     }
 
-    @Override
-    public void update(int mousePosX, int mousePosY) {
-        boolean h = this.isHovered(mousePosX, mousePosY);
-        this.y = this.parentModule.category.getY() + this.offsetY;
-        this.x = this.parentModule.category.getX();
-    }
+    public void update(int mousePosX, int mousePosY) {}
 
-    public void mouseDown(int x, int y, int button) {
-        if (this.isHovered(x, y) && button == 0 && this.parentModule.panelExpand) {
-            this.isBinding = !this.isBinding;
-        } else if (this.isBinding && this.parentModule.panelExpand) {
-            int keyIndex = button - 100;
-            
+    public void mouseDown(int mousePosX, int mousePosY, int button) {
+        int x = parentModule.category.getX() + 10;
+        int y = parentModule.category.getY() + offsetY + 10;
+        int width = parentModule.category.getWidth() - 20;
+        
+        boolean hovered = mousePosX > x && mousePosX < x + width && mousePosY > y && mousePosY < y + 18;
+        
+        boolean isExpanded = parentModule.panelExpand || parentModule.hideHeader;
+        
+        if (hovered && button == 0 && isExpanded) {
+            isBinding = !isBinding;
+        } else if (isBinding && isExpanded) {
             if (button == 0) {
-                this.isBinding = false;
+                isBinding = false;
                 return;
             }
-            
-            this.parentModule.mod.setKey(keyIndex);
-            this.isBinding = false;
+            parentModule.mod.setKey(button - 100);
+            isBinding = false;
         }
     }
 
-    @Override
-    public void mouseReleased(int x, int y, int button) {
+    public void mouseReleased(int x, int y, int button) {}
 
-    }
-
-    @Override
     public void keyTyped(char chatTyped, int keyCode) {
-        if (this.isBinding) {
+        if (isBinding) {
             if (keyCode == 1) {
-                this.isBinding = false;
+                isBinding = false;
                 return;
             }
-            
             if (keyCode == 11) { 
-                if (this.parentModule.mod instanceof GuiModule) {
-                    this.parentModule.mod.setKey(54);
-                } else {
-                    this.parentModule.mod.setKey(0);
-                }
+                if (parentModule.mod instanceof GuiModule) parentModule.mod.setKey(54);
+                else parentModule.mod.setKey(0);
             } else {
-                this.parentModule.mod.setKey(keyCode);
+                parentModule.mod.setKey(keyCode);
             }
-
-            this.isBinding = false;
+            isBinding = false;
         }
     }
 
-    @Override
-    public void setComponentStartAt(int newOffsetY) {
-        this.offsetY = newOffsetY;
-    }
-
-    public boolean isHovered(int x, int y) {
-        return x > this.x && x < this.x + this.parentModule.category.getWidth() && y > this.y - 1 && y < this.y + 12;
-    }
-
-    public int getHeight() {
-        return 12;
-    }
-
-    @Override
-    public boolean isVisible() {
-        return true;
-    }
-
-    private void renderText(String s, int color) {
-        Minecraft.getMinecraft().fontRendererObj.drawStringWithShadow(s, (float) ((this.parentModule.category.getX() + 4) * 2), (float) ((this.parentModule.category.getY() + this.offsetY + 3) * 2), color);
-    }
+    public void setComponentStartAt(int newOffsetY) { this.offsetY = newOffsetY; }
+    public int getHeight() { return 18; }
+    public boolean isVisible() { return true; }
 }

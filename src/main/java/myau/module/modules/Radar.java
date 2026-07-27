@@ -71,7 +71,7 @@ public class Radar extends Module {
                     int teamColor = TeamUtil.isSameTeam(entityPlayer) ? ChatColors.BLUE.toAwtColor() : ChatColors.RED.toAwtColor();
                     return new Color(teamColor | 255 << 24, true);
                 case 2:
-                    int color = ((HUD) Myau.moduleManager.modules.get(HUD.class)).getColor(System.currentTimeMillis()).getRGB();
+                    int color = myau.module.modules.ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
                     return new Color(color | 255 << 24, true);
                 default:
                     return Color.WHITE;
@@ -84,7 +84,6 @@ public class Radar extends Module {
         if (!this.isEnabled()) return;
 
         ScaledResolution sr = new ScaledResolution(mc);
-        HUD hud = (HUD) Myau.moduleManager.modules.get(HUD.class);
 
         double centerX, centerY;
         if (position.getValue() == 4) {
@@ -96,7 +95,6 @@ public class Radar extends Module {
         }
 
         GlStateManager.pushMatrix();
-        GlStateManager.scale(hud.scale.getValue(), hud.scale.getValue(), 1.0f);
         GlStateManager.translate(centerX, centerY, 0.0f);
 
         RenderUtil.enableRenderState();
@@ -141,11 +139,11 @@ public class Radar extends Module {
             GlStateManager.enableBlend();
             GlStateManager.enableTexture2D();
             GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-            GlStateManager.scale(hud.scale.getValue() / 2, hud.scale.getValue() / 2, 1.0f);
+            GlStateManager.scale(0.5f, 0.5f, 1.0f);
             mc.fontRendererObj.drawString("PVP",
                     (float) (px - mc.fontRendererObj.getStringWidth("PVP") / 2.0F),
                     (float) (py - mc.fontRendererObj.FONT_HEIGHT / 2.0F),
-                    Color.WHITE.getRGB(), hud.shadow.getValue());
+                    Color.WHITE.getRGB(), true);
             GlStateManager.popMatrix();
         }
         RenderUtil.disableRenderState();
@@ -213,24 +211,23 @@ public class Radar extends Module {
             GlStateManager.enableBlend();
             GlStateManager.enableTexture2D();
             GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-            HUD hud = (HUD) Myau.moduleManager.modules.get(HUD.class);
-            int color = hud.getColor(System.currentTimeMillis()).getRGB();
+            int color = myau.module.modules.ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
             mc.fontRendererObj.drawString("N",
                     (float) (x - dx1 * (radius + 5)) - mc.fontRendererObj.getStringWidth("N") / 2.0F,
                     (float) (y - dy1 * (radius + 5)) - mc.fontRendererObj.FONT_HEIGHT / 2.0F,
-                    color, hud.shadow.getValue());
+                    color, true);
             mc.fontRendererObj.drawString("E",
                     (float) (x + dx2 * (radius + 5)) - mc.fontRendererObj.getStringWidth("E") / 2.0F,
                     (float) (y + dy2 * (radius + 5)) - mc.fontRendererObj.FONT_HEIGHT / 2.0F,
-                    color, hud.shadow.getValue());
+                    color, true);
             mc.fontRendererObj.drawString("S",
                     (float) (x + dx1 * (radius + 5)) - mc.fontRendererObj.getStringWidth("S") / 2.0F,
                     (float) (y + dy1 * (radius + 5)) - mc.fontRendererObj.FONT_HEIGHT / 2.0F,
-                    color, hud.shadow.getValue());
+                    color, true);
             mc.fontRendererObj.drawString("W",
                     (float) (x - dx2 * (radius + 5)) - mc.fontRendererObj.getStringWidth("W") / 2.0F,
                     (float) (y - dy2 * (radius + 5)) - mc.fontRendererObj.FONT_HEIGHT / 2.0F,
-                    color, hud.shadow.getValue());
+                    color, true);
             GlStateManager.disableTexture2D();
             GlStateManager.disableBlend();
             GlStateManager.enableDepth();

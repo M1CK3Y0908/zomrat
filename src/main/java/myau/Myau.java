@@ -11,7 +11,7 @@ import myau.management.*;
 import myau.module.Module;
 import myau.module.ModuleManager;
 import myau.module.modules.*;
-import myau.module.modules.TargetHUD;
+
 import myau.property.Property;
 import myau.property.PropertyManager;
 
@@ -23,7 +23,8 @@ import java.util.ArrayList;
 import java.util.Objects;
 
 public class Myau {
-    public static String clientName = "&7[&cM&6y&ea&au&7]&r ";
+    public static String name = "Arcadium";
+    public static String clientName = "&7[&cArcadium&7]&r ";
     public static String version;
     public static RotationManager rotationManager;
     public static FloatManager floatManager;
@@ -36,6 +37,7 @@ public class Myau {
     public static PropertyManager propertyManager;
     public static ModuleManager moduleManager;
     public static CommandManager commandManager;
+    public static myau.font.FontManager fontManager;
 
     public Myau() {
         this.init();
@@ -53,6 +55,8 @@ public class Myau {
         propertyManager = new PropertyManager();
         moduleManager = new ModuleManager();
         commandManager = new CommandManager();
+        fontManager = new myau.font.FontManager();
+        fontManager.init();
         EventManager.register(rotationManager);
         EventManager.register(floatManager);
         EventManager.register(blinkManager);
@@ -68,7 +72,8 @@ public class Myau {
         moduleManager.modules.put(FullBright.class, new FullBright());
         moduleManager.modules.put(GuiModule.class, new GuiModule());
         moduleManager.modules.put(HUD.class, new HUD());
-        moduleManager.modules.put(TargetHUD.class, new TargetHUD());
+        moduleManager.modules.put(BabyZombieWarning.class, new BabyZombieWarning());
+
         moduleManager.modules.put(AutoRevive.class, new AutoRevive());
         moduleManager.modules.put(ItemESP.class, new ItemESP());
         moduleManager.modules.put(NameTags.class, new NameTags());
@@ -77,6 +82,7 @@ public class Myau {
         moduleManager.modules.put(Tracers.class, new Tracers());
         moduleManager.modules.put(ViewClip.class, new ViewClip());
         moduleManager.modules.put(BulletTrails.class, new BulletTrails());
+        moduleManager.modules.put(ClientTheme.class, new ClientTheme());
         commandManager.commands.add(new BindCommand());
         commandManager.commands.add(new ConfigCommand());
         commandManager.commands.add(new DenickCommand());

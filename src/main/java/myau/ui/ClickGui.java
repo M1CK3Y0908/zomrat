@@ -1,28 +1,35 @@
-
 package myau.ui;
 
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import myau.Myau;
+import myau.font.UFontRenderer;
 import myau.module.Module;
 import myau.module.modules.*;
 import myau.ui.components.CategoryComponent;
+import myau.ui.components.RageBotCategoryComponent;
+import myau.ui.components.ArsenalCategoryComponent;
+import myau.util.Animation;
+import myau.util.RenderUtil;
 import net.minecraft.client.gui.GuiScreen;
 import org.lwjgl.input.Mouse;
+import org.lwjgl.opengl.GL11;
 
-import java.awt.*;
+import java.awt.Color;
 import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
 import java.util.*;
-import java.util.List;
 
 public class ClickGui extends GuiScreen {
     private static ClickGui instance;
     private final File configFile = new File("./config/Myau/", "clickgui.txt");
     private final ArrayList<CategoryComponent> categoryList;
+
+    private int windowX = 100;
+    private int windowY = 100;
+    private final int windowWidth = 450;
+    private final int windowHeight = 320;
+    private boolean dragging = false;
+    private int dragX, dragY;
+    private int selectedCategory = 0;
+    private final Animation openAnimation = new Animation(0, 0, 0.15f);
 
     public ClickGui() {
         instance = this;
@@ -42,229 +49,174 @@ public class ClickGui extends GuiScreen {
         renderModules.add(Myau.moduleManager.getModule(Tracers.class));
         renderModules.add(Myau.moduleManager.getModule(BulletTrails.class));
         renderModules.add(Myau.moduleManager.getModule(NameTags.class));
-        renderModules.add(Myau.moduleManager.getModule(NameTags.class));
         renderModules.add(Myau.moduleManager.getModule(ViewClip.class));
         renderModules.add(Myau.moduleManager.getModule(NoHurtCam.class));
         renderModules.add(Myau.moduleManager.getModule(HUD.class));
-        renderModules.add(Myau.moduleManager.getModule(TargetHUD.class));
         renderModules.add(Myau.moduleManager.getModule(GuiModule.class));
         renderModules.add(Myau.moduleManager.getModule(Radar.class));
+        renderModules.add(Myau.moduleManager.getModule(BabyZombieWarning.class));
 
         List<Module> playerModules = new ArrayList<>();
         playerModules.add(Myau.moduleManager.getModule(AutoRevive.class));
 
-        List<Module> miscModules = new ArrayList<>();
+        List<Module> themeModules = new ArrayList<>();
+        themeModules.add(Myau.moduleManager.getModule(ClientTheme.class));
 
         Comparator<Module> comparator = Comparator.comparing(m -> m.getName().toLowerCase());
         combatModules.sort(comparator);
         movementModules.sort(comparator);
         renderModules.sort(comparator);
         playerModules.sort(comparator);
-        miscModules.sort(comparator);
-
-        Set<Module> registered = new HashSet<>();
-        registered.addAll(combatModules);
-        registered.addAll(movementModules);
-        registered.addAll(renderModules);
-        registered.addAll(playerModules);
-        registered.addAll(miscModules);
-
-        for (Module module : Myau.moduleManager.modules.values()) {
-            if (!registered.contains(module)) {
-                throw new RuntimeException(module.getClass().getName() + " is unregistered to click gui.");
-            }
-        }
 
         this.categoryList = new ArrayList<>();
-        int topOffset = 5;
-
-
-        CategoryComponent combat = new CategoryComponent("Combat", combatModules);
-        combat.setY(topOffset);
-        categoryList.add(combat);
-        topOffset += 20;
-
-        CategoryComponent movement = new CategoryComponent("Movement", movementModules);
-        movement.setY(topOffset);
-        categoryList.add(movement);
-        topOffset += 20;
-
-        CategoryComponent render = new CategoryComponent("Render", renderModules);
-        render.setY(topOffset);
-        categoryList.add(render);
-        topOffset += 20;
-
-        CategoryComponent player = new CategoryComponent("Player", playerModules);
-        player.setY(topOffset);
-        categoryList.add(player);
-        topOffset += 20;
-
-        CategoryComponent misc = new CategoryComponent("Misc", miscModules);
-        misc.setY(topOffset);
-        categoryList.add(misc);
-
-        loadPositions();
+        categoryList.add(new RageBotCategoryComponent("RageBot", combatModules));
+        categoryList.add(new ArsenalCategoryComponent("Arsenal", movementModules));
+        categoryList.add(new CategoryComponent("Render", renderModules));
+        categoryList.add(new CategoryComponent("Player", playerModules));
+        categoryList.add(new CategoryComponent("Theme", themeModules));
     }
 
     public static ClickGui getInstance() {
         return instance;
     }
 
+    @Override
     public void initGui() {
         super.initGui();
+        openAnimation.setValue(0);
+        openAnimation.setTarget(1);
     }
 
-    public void drawScreen(int x, int y, float p) {
-        drawRect(0, 0, this.width, this.height, new Color(0, 0, 0, 100).getRGB());
+    @Override
+    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        openAnimation.update();
+        float anim = openAnimation.getValue();
+        
+        drawRect(0, 0, this.width, this.height, new Color(0, 0, 0, (int)(100 * anim)).getRGB());
 
-        mc.fontRendererObj.drawStringWithShadow("Myau " + Myau.version, 4, this.height - 3 - mc.fontRendererObj.FONT_HEIGHT * 2, new Color(60, 162, 253).getRGB());
-        mc.fontRendererObj.drawStringWithShadow("dev, ksyz", 4, this.height - 3 - mc.fontRendererObj.FONT_HEIGHT, new Color(60, 162, 253).getRGB());
-
-        for (CategoryComponent category : categoryList) {
-            category.render(this.fontRendererObj);
-            category.handleDrag(x, y);
-
-            for (Component module : category.getModules()) {
-                module.update(x, y);
-            }
+        if (dragging) {
+            windowX = mouseX - dragX;
+            windowY = mouseY - dragY;
         }
+
+        GL11.glPushMatrix();
+        GL11.glTranslatef(windowX + windowWidth / 2f, windowY + windowHeight / 2f, 0);
+        GL11.glScalef(anim, anim, 1);
+        GL11.glTranslatef(-(windowX + windowWidth / 2f), -(windowY + windowHeight / 2f), 0);
+
+        int sidebarWidth = 100;
+
+        // Main Window Background (Square)
+        net.minecraft.client.gui.Gui.drawRect(windowX, windowY, windowX + windowWidth, windowY + windowHeight, new Color(20, 20, 20, 240).getRGB());
+        
+        // Sidebar Background (Square)
+        net.minecraft.client.gui.Gui.drawRect(windowX, windowY, windowX + sidebarWidth, windowY + windowHeight, new Color(15, 15, 15, 255).getRGB());
+        
+        // Top edge highlight
+        net.minecraft.client.gui.Gui.drawRect(windowX, windowY, windowX + windowWidth, windowY + 2, ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0));
+
+        UFontRenderer font24 = Myau.fontManager.getFont(24);
+        UFontRenderer font18 = Myau.fontManager.getFont(18);
+
+        font24.drawString("Arcadium", windowX + 15, windowY + 15, ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0));
+        
+        int catY = windowY + 50;
+        for (int i = 0; i < categoryList.size(); i++) {
+            CategoryComponent cat = categoryList.get(i);
+            boolean selected = (i == selectedCategory);
+            
+            if (selected) {
+                int catColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), i * 30L);
+                net.minecraft.client.gui.Gui.drawRect(windowX + 5, catY, windowX + sidebarWidth - 5, catY + 25, new Color(40, 40, 40, 200).getRGB());
+                net.minecraft.client.gui.Gui.drawRect(windowX + 5, catY + 5, windowX + 7, catY + 20, catColor);
+            }
+            
+            font18.drawString(cat.getName(), windowX + 15, catY + 5, selected ? -1 : new Color(170, 170, 170).getRGB());
+            catY += 30;
+        }
+
+        // Draw Edit HUD Button
+        int btnWidth = 100;
+        int btnHeight = 25;
+        int btnX = windowX;
+        int btnY = windowY + windowHeight - btnHeight;
+        
+        boolean btnHovered = mouseX >= btnX && mouseX <= btnX + btnWidth && mouseY >= btnY && mouseY <= btnY + btnHeight;
+        net.minecraft.client.gui.Gui.drawRect(btnX, btnY, btnX + btnWidth, btnY + btnHeight, new Color(30, 30, 30, 255).getRGB());
+        if (btnHovered) {
+            net.minecraft.client.gui.Gui.drawRect(btnX, btnY, btnX + btnWidth, btnY + btnHeight, new Color(50, 50, 50, 255).getRGB());
+        }
+        net.minecraft.client.gui.Gui.drawRect(btnX, btnY, btnX + btnWidth, btnY + 1, new Color(15, 15, 15, 255).getRGB()); // Separator
+        font18.drawString("Edit HUD", btnX + 25, btnY + 7, -1);
+
+        // Draw Content
+        CategoryComponent current = categoryList.get(selectedCategory);
+        current.setLocation(windowX + sidebarWidth, windowY);
+        current.setSize(windowWidth - sidebarWidth, windowHeight);
+        
+        current.update(mouseX, mouseY);
+        current.render(mouseX, mouseY);
+
+        GL11.glPopMatrix();
 
         int wheel = Mouse.getDWheel();
         if (wheel != 0) {
-            int scrollDir = wheel > 0 ? 1 : -1;
-            for (CategoryComponent category : categoryList) {
-                category.onScroll(x, y, scrollDir);
-            }
+            current.onScroll(mouseX, mouseY, wheel > 0 ? 1 : -1);
         }
     }
 
-    public void mouseClicked(int x, int y, int mouseButton) {
-        Iterator<CategoryComponent> btnCat = categoryList.iterator();
-        while (true) {
-            CategoryComponent category;
-            do {
-                do {
-                    if (!btnCat.hasNext()) {
-                        return;
-                    }
-
-                    category = btnCat.next();
-                    if (category.insideArea(x, y) && !category.isHovered(x, y) && !category.mousePressed(x, y) && mouseButton == 0) {
-                        category.mousePressed(true);
-                        category.xx = x - category.getX();
-                        category.yy = y - category.getY();
-                    }
-
-                    if (category.mousePressed(x, y) && mouseButton == 0) {
-                        category.setOpened(!category.isOpened());
-                    }
-
-                    if (category.isHovered(x, y) && mouseButton == 0) {
-                        category.setPin(!category.isPin());
-                    }
-                } while (!category.isOpened());
-            } while (category.getModules().isEmpty());
-
-            for (Component c : category.getModules()) {
-                c.mouseDown(x, y, mouseButton);
-            }
+    @Override
+    public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
+        if (mouseButton == 0 && mouseX >= windowX && mouseX <= windowX + windowWidth && mouseY >= windowY && mouseY <= windowY + 20) {
+            dragging = true;
+            dragX = mouseX - windowX;
+            dragY = mouseY - windowY;
         }
 
-    }
-
-    public void mouseReleased(int x, int y, int mouseButton) {
-        Iterator<CategoryComponent> iterator = categoryList.iterator();
-
-        CategoryComponent categoryComponent;
-        while (iterator.hasNext()) {
-            categoryComponent = iterator.next();
+        int btnWidth = 100;
+        int btnHeight = 25;
+        int btnX = windowX;
+        int btnY = windowY + windowHeight - btnHeight;
+        if (mouseX >= btnX && mouseX <= btnX + btnWidth && mouseY >= btnY && mouseY <= btnY + btnHeight) {
             if (mouseButton == 0) {
-                categoryComponent.mousePressed(false);
+                this.mc.displayGuiScreen(new GuiEditHUD());
+                return;
             }
         }
 
-        iterator = categoryList.iterator();
-
-        while (true) {
-            do {
-                do {
-                    if (!iterator.hasNext()) {
-                        return;
-                    }
-
-                    categoryComponent = iterator.next();
-                } while (!categoryComponent.isOpened());
-            } while (categoryComponent.getModules().isEmpty());
-
-            for (Component component : categoryComponent.getModules()) {
-                component.mouseReleased(x, y, mouseButton);
+        int catY = windowY + 50;
+        for (int i = 0; i < categoryList.size(); i++) {
+            if (mouseX >= windowX && mouseX <= windowX + 100 && mouseY >= catY && mouseY <= catY + 25) {
+                selectedCategory = i;
+                return;
             }
+            catY += 30;
         }
+
+        CategoryComponent current = categoryList.get(selectedCategory);
+        current.mousePressed(mouseX, mouseY, mouseButton);
     }
 
-    public void keyTyped(char typedChar, int key) {
-        if (key == 1) {
+    @Override
+    public void mouseReleased(int mouseX, int mouseY, int mouseButton) {
+        if (mouseButton == 0) {
+            dragging = false;
+        }
+        categoryList.get(selectedCategory).mouseReleased(mouseX, mouseY, mouseButton);
+    }
+
+    @Override
+    public void keyTyped(char typedChar, int keyCode) {
+        if (keyCode == 1) {
+            openAnimation.setTarget(0);
             this.mc.displayGuiScreen(null);
         } else {
-            Iterator<CategoryComponent> btnCat = categoryList.iterator();
-
-            while (true) {
-                CategoryComponent cat;
-                do {
-                    do {
-                        if (!btnCat.hasNext()) {
-                            return;
-                        }
-
-                        cat = btnCat.next();
-                    } while (!cat.isOpened());
-                } while (cat.getModules().isEmpty());
-
-                for (Component component : cat.getModules()) {
-                    component.keyTyped(typedChar, key);
-                }
-            }
+            categoryList.get(selectedCategory).keyTyped(typedChar, keyCode);
         }
     }
 
-    public void onGuiClosed() {
-        savePositions();
-    }
-
+    @Override
     public boolean doesGuiPauseGame() {
         return false;
-    }
-
-    private void savePositions() {
-        JsonObject json = new JsonObject();
-        for (CategoryComponent cat : categoryList) {
-            JsonObject pos = new JsonObject();
-            pos.addProperty("x", cat.getX());
-            pos.addProperty("y", cat.getY());
-            pos.addProperty("open", cat.isOpened());
-            json.add(cat.getName(), pos);
-        }
-        try (FileWriter writer = new FileWriter(configFile)) {
-            new GsonBuilder().setPrettyPrinting().create().toJson(json, writer);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    private void loadPositions() {
-        if (!configFile.exists()) return;
-        try (FileReader reader = new FileReader(configFile)) {
-            JsonObject json = new JsonParser().parse(reader).getAsJsonObject();
-            for (CategoryComponent cat : categoryList) {
-                if (json.has(cat.getName())) {
-                    JsonObject pos = json.getAsJsonObject(cat.getName());
-                    cat.setX(pos.get("x").getAsInt());
-                    cat.setY(pos.get("y").getAsInt());
-                    cat.setOpened(pos.get("open").getAsBoolean());
-                }
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
     }
 }

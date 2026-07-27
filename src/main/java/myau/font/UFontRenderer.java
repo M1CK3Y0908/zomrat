@@ -18,7 +18,7 @@ public class UFontRenderer extends FontRenderer {
         boolean antiAlias = true;
         Font font;
         try {
-            InputStream is = getClass().getResourceAsStream("/assets/myau/font/" + name + ".ttf");
+            InputStream is = getClass().getResourceAsStream(name);
             font = Font.createFont(Font.TRUETYPE_FONT, is);
             font = font.deriveFont(Font.PLAIN, size);
         } catch (Exception ex) {

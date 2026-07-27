@@ -69,7 +69,7 @@ public class Tracers extends Module {
                     int teamColor = TeamUtil.isSameTeam(entityPlayer) ? ChatColors.BLUE.toAwtColor() : ChatColors.RED.toAwtColor();
                     return new Color(teamColor & Color.WHITE.getRGB() | (int) (alpha * 255.0F) << 24, true);
                 case 2:
-                    int color = ((HUD) Myau.moduleManager.modules.get(HUD.class)).getColor(System.currentTimeMillis()).getRGB();
+                    int color = myau.module.modules.ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
                     return new Color(color & Color.WHITE.getRGB() | (int) (alpha * 255.0F) << 24, true);
                 default:
                     return new Color(1.0F, 1.0F, 1.0F, alpha);
@@ -173,12 +173,10 @@ public class Tracers extends Module {
                 } else if (yawBetween < 60.0F) {
                     opacity *= (yawBetween - 30.0F) / 30.0F;
                 }
-                HUD hud = (HUD) Myau.moduleManager.modules.get(HUD.class);
                 GlStateManager.pushMatrix();
-                GlStateManager.scale(hud.scale.getValue(), hud.scale.getValue(), 0.0F);
                 GlStateManager.translate(
-                        (float) new ScaledResolution(mc).getScaledWidth() / 2.0F / hud.scale.getValue(),
-                        (float) new ScaledResolution(mc).getScaledHeight() / 2.0F / hud.scale.getValue(),
+                        (float) new ScaledResolution(mc).getScaledWidth() / 2.0F,
+                        (float) new ScaledResolution(mc).getScaledHeight() / 2.0F,
                         0.0F
                 );
                 GlStateManager.pushMatrix();

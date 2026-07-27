@@ -1,293 +1,461 @@
 package myau.module.modules;
 
 import myau.Myau;
-import myau.enums.BlinkModules;
-import myau.enums.ChatColors;
 import myau.event.EventTarget;
-import myau.event.types.EventType;
+import myau.events.PacketEvent;
 import myau.events.Render2DEvent;
-import myau.events.TickEvent;
-import myau.mixin.IAccessorGuiChat;
 import myau.module.Module;
-import myau.util.ColorUtil;
-import myau.util.RenderUtil;
-import myau.property.properties.*;
+import myau.property.properties.BooleanProperty;
+import myau.property.properties.IntProperty;
+import myau.util.Animation;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiChat;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
-import org.lwjgl.opengl.GL11;
+import net.minecraft.network.play.server.S02PacketChat;
 
-import java.awt.*;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Locale;
-import java.util.stream.Collectors;
+import java.awt.Color;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class HUD extends Module {
     private static final Minecraft mc = Minecraft.getMinecraft();
-    private List<Module> activeModules = new ArrayList<>();
-    public final ModeProperty colorMode = new ModeProperty(
-            "color", 3, new String[]{"RAINBOW", "CHROMA", "ASTOLFO", "CUSTOM1", "CUSTOM12", "CUSTOM123"}
-    );
-    public final FloatProperty colorSpeed = new FloatProperty("color-speed", 1.0F, 0.5F, 1.5F);
-    public final PercentProperty colorSaturation = new PercentProperty("color-saturation", 50);
-    public final PercentProperty colorBrightness = new PercentProperty("color-brightness", 100);
-    public final ColorProperty custom1 = new ColorProperty("custom-color-1", Color.WHITE.getRGB(), () -> this.colorMode.getValue() == 3 || this.colorMode.getValue() == 4 || this.colorMode.getValue() == 5);
-    public final ColorProperty custom2 = new ColorProperty("custom-color-2", Color.WHITE.getRGB(), () -> this.colorMode.getValue() == 4 || this.colorMode.getValue() == 5);
-    public final ColorProperty custom3 = new ColorProperty("custom-color-3", Color.WHITE.getRGB(), () -> this.colorMode.getValue() == 5);
-    public final ModeProperty posX = new ModeProperty("position-x", 0, new String[]{"LEFT", "RIGHT"});
-    public final ModeProperty posY = new ModeProperty("position-y", 0, new String[]{"TOP", "BOTTOM"});
-    public final IntProperty offsetX = new IntProperty("offset-x", 2, 0, 255);
-    public final IntProperty offsetY = new IntProperty("offset-y", 2, 0, 255);
-    public final FloatProperty scale = new FloatProperty("scale", 1.0F, 0.5F, 1.5F);
-    public final PercentProperty background = new PercentProperty("background", 25);
-    public final BooleanProperty showBar = new BooleanProperty("bar", true);
-    public final BooleanProperty shadow = new BooleanProperty("shadow", true);
-    public final BooleanProperty suffixes = new BooleanProperty("suffixes", true);
-    public final BooleanProperty lowerCase = new BooleanProperty("lower-case", false);
-    public final BooleanProperty chatOutline = new BooleanProperty("chat-outline", true);
-    public final BooleanProperty blinkTimer = new BooleanProperty("blink-timer", true);
-    public final BooleanProperty toggleSound = new BooleanProperty("toggle-sounds", true);
-    public final BooleanProperty toggleAlerts = new BooleanProperty("toggle-alerts", false);
-
-    private String getModuleName(Module module) {
-        String moduleName = module.getName();
-        if (this.lowerCase.getValue()) {
-            moduleName = moduleName.toLowerCase(Locale.ROOT);
+    
+    // Switch Properties
+    public final BooleanProperty showRageBot = new BooleanProperty("RageBot Indicator", true);
+    public final BooleanProperty showGold = new BooleanProperty("Gold Indicator", true);
+    public final BooleanProperty showZombiesInfo = new BooleanProperty("Zombies Info", true);
+    public final BooleanProperty showTargetHUD = new BooleanProperty("TargetHUD", true);
+    public final BooleanProperty showWatermark = new BooleanProperty("Watermark", true);
+    
+    // Position Properties (Hidden from ClickGui)
+    public final IntProperty rageBotX = new IntProperty("RageBot X", 10, -4000, 4000, () -> false);
+    public final IntProperty rageBotY = new IntProperty("RageBot Y", 10, -4000, 4000, () -> false);
+    public final IntProperty goldX = new IntProperty("Gold X", -1, -4000, 4000, () -> false); // -1 = center
+    public final IntProperty goldY = new IntProperty("Gold Y", -1, -4000, 4000, () -> false);
+    public final IntProperty zombiesInfoX = new IntProperty("Zombies Info X", 10, -4000, 4000, () -> false);
+    public final IntProperty zombiesInfoY = new IntProperty("Zombies Info Y", 100, -4000, 4000, () -> false);
+    public final IntProperty targetHUDX = new IntProperty("TargetHUD X", 150, -4000, 4000, () -> false);
+    public final IntProperty targetHUDY = new IntProperty("TargetHUD Y", 150, -4000, 4000, () -> false);
+    public final IntProperty watermarkX = new IntProperty("Watermark X", 5, 0, 4000, () -> false);
+    public final IntProperty watermarkY = new IntProperty("Watermark Y", 5, 0, 4000, () -> false);
+    
+    private myau.font.UFontRenderer getFontRenderer() {
+        if (Myau.fontManager != null) {
+            return Myau.fontManager.getFont(20);
         }
-        return moduleName;
+        return null;
     }
 
-    private String[] getModuleSuffix(Module module) {
-        String[] moduleSuffix = module.getSuffix();
-        if (this.lowerCase.getValue()) {
-            for (int i = 0; i < moduleSuffix.length; i++) {
-                moduleSuffix[i] = moduleSuffix[i].toLowerCase();
-            }
-        }
-        return moduleSuffix;
-    }
-
-    private int getModuleWidth(Module module) {
-        return this.calculateStringWidth(
-                this.getModuleName(module), this.getModuleSuffix(module)
-        );
-    }
-
-    private int calculateStringWidth(String string, String[] arr) {
-        int width = mc.fontRendererObj.getStringWidth(string);
-        if (this.suffixes.getValue()) {
-            for (String str : arr) {
-                width += 3 + mc.fontRendererObj.getStringWidth(str);
-            }
-        }
-        return width;
-    }
-
-    private float getColorCycle(long long3, long long4) {
-        long speed = (long) (3000.0 / Math.pow(Math.min(Math.max(0.5F, this.colorSpeed.getValue()), 1.5F), 3.0));
-        return 1.0F - (float) (Math.abs(long3 - long4 * 300L) % speed) / (float) speed;
-    }
+    private int lastGold = 0;
+    private long goldTimer = 0;
+    private Animation textAnim = new Animation(1.0f, 1.0f, 0.2f);
+    
+    // TargetHUD states
+    private net.minecraft.entity.EntityLivingBase target = null;
+    private net.minecraft.entity.EntityLivingBase lastTarget = null;
+    private net.minecraft.entity.EntityLivingBase lastRenderTarget = null;
+    private myau.util.TimerUtil scaleAnimTimer = new myau.util.TimerUtil();
+    private myau.util.TimerUtil targetLostTimer = new myau.util.TimerUtil();
+    private myau.util.TimerUtil lastAttackTimer = new myau.util.TimerUtil();
+    private float scaleAnimation = 0.0F;
+    private boolean isAnimatingOut = false;
+    private boolean targetLost = false;
 
     public HUD() {
         super("HUD", true, true);
     }
 
-    public Color getColor(long time) {
-        return this.getColor(time, 0L);
-    }
-
-    public Color getColor(long time, long offset) {
-        Color color = Color.white;
-        switch (this.colorMode.getValue()) {
-            case 0:
-                color = ColorUtil.fromHSB(this.getColorCycle(time, offset), 1.0F, 1.0F);
-                break;
-            case 1:
-                color = ColorUtil.fromHSB(this.getColorCycle(time / 3L, 0L), 1.0F, 1.0F);
-                break;
-            case 2:
-                float cycle = this.getColorCycle(time, offset);
-                if (cycle % 1.0F < 0.5F) {
-                    cycle = 1.0F - cycle % 1.0F;
-                }
-                color = ColorUtil.fromHSB(cycle, 1.0F, 1.0F);
-                break;
-            case 3:
-                color = new Color(this.custom1.getValue());
-                break;
-            case 4:
-                double cycle1 = this.getColorCycle(time, offset);
-                color = ColorUtil.interpolate(
-                        (float) (2.0 * Math.abs(cycle1 - Math.floor(cycle1 + 0.5))),
-                        new Color(this.custom1.getValue()),
-                        new Color(this.custom2.getValue())
-                );
-                break;
-            case 5:
-                double cycle2 = this.getColorCycle(time, offset);
-                float floor = (float) (2.0 * Math.abs(cycle2 - Math.floor(cycle2 + 0.5)));
-                if (floor <= 0.5F) {
-                    color = ColorUtil.interpolate(floor * 2.0F, new Color(this.custom1.getValue()), new Color(this.custom2.getValue()));
-                } else {
-                    color = ColorUtil.interpolate((floor - 0.5F) * 2.0F, new Color(this.custom2.getValue()), new Color(this.custom3.getValue()));
-                }
-        }
-        float[] hsb = Color.RGBtoHSB(color.getRed(), color.getGreen(), color.getBlue(), null);
-        return Color.getHSBColor(
-                hsb[0],
-                hsb[1] * (this.colorSaturation.getValue().floatValue() / 100.0F),
-                hsb[2] * (this.colorBrightness.getValue().floatValue() / 100.0F)
-        );
-    }
-
     @EventTarget
-    public void onTick(TickEvent event) {
-        if (this.isEnabled() && event.getType() == EventType.POST) {
-            this.activeModules = Myau.moduleManager.modules.values().stream().filter(module -> module.isEnabled() && !module.isHidden()).sorted(Comparator.comparingInt(this::getModuleWidth).reversed()).collect(Collectors.<Module>toList());
+    public void onPacket(PacketEvent event) {
+        if (!isEnabled()) return;
+        
+        if (event.getPacket() instanceof S02PacketChat) {
+            S02PacketChat chatPacket = (S02PacketChat) event.getPacket();
+            String unformatted = chatPacket.getChatComponent().getUnformattedText();
+            
+            if (unformatted.contains("Gold") || unformatted.contains("金钱") || unformatted.contains("gold")) {
+                Matcher m = Pattern.compile("\\+(\\d+)").matcher(unformatted);
+                int currentHitGold = 0;
+                boolean matched = false;
+                
+                while (m.find()) {
+                    currentHitGold += Integer.parseInt(m.group(1));
+                    matched = true;
+                }
+                
+                if (matched) {
+                    lastGold = currentHitGold;
+                    goldTimer = System.currentTimeMillis();
+                    textAnim.setValue(1.5f);
+                    textAnim.setTarget(1.0f);
+                    event.setCancelled(true);
+                }
+            }
+        } else if (event.getType() == myau.event.types.EventType.SEND && event.getPacket() instanceof net.minecraft.network.play.client.C02PacketUseEntity) {
+            net.minecraft.network.play.client.C02PacketUseEntity packet = (net.minecraft.network.play.client.C02PacketUseEntity) event.getPacket();
+            if (packet.getAction() == net.minecraft.network.play.client.C02PacketUseEntity.Action.ATTACK) {
+                net.minecraft.entity.Entity entity = packet.getEntityFromWorld(mc.theWorld);
+                if (entity instanceof net.minecraft.entity.EntityLivingBase && !(entity instanceof net.minecraft.entity.item.EntityArmorStand)) {
+                    this.lastAttackTimer.reset();
+                    this.lastTarget = (net.minecraft.entity.EntityLivingBase) entity;
+                }
+            }
         }
     }
 
     @EventTarget
     public void onRender2D(Render2DEvent event) {
-        if (this.chatOutline.getValue() && mc.currentScreen instanceof GuiChat) {
-            String text = ((IAccessorGuiChat) mc.currentScreen).getInputField().getText().trim();
-            if (Myau.commandManager != null && Myau.commandManager.isTypingCommand(text)) {
-                RenderUtil.enableRenderState();
-                RenderUtil.drawOutlineRect(
-                        2.0F,
-                        (float) (mc.currentScreen.height - 14),
-                        (float) (mc.currentScreen.width - 2),
-                        (float) (mc.currentScreen.height - 2),
-                        1.5F,
-                        0,
-                        this.getColor(System.currentTimeMillis()).getRGB()
-                );
-                RenderUtil.disableRenderState();
+        if (!isEnabled() || mc.gameSettings.showDebugInfo) return;
+        
+        if (showRageBot.getValue()) {
+            drawRageBotIndicator(false);
+        }
+        
+        if (showGold.getValue()) {
+            drawGoldIndicator(false);
+        }
+        
+        if (showZombiesInfo.getValue()) {
+            drawZombiesInfoIndicator(false);
+        }
+        
+        if (showTargetHUD.getValue()) {
+            drawTargetHUD(false);
+        }
+        
+        if (showWatermark.getValue()) {
+            drawWatermark(false);
+        }
+    }
+    
+    // --- TargetHUD Render Logic ---
+    private net.minecraft.entity.EntityLivingBase resolveTarget() {
+        RageBot rageBot = (RageBot) Myau.moduleManager.getModule(RageBot.class);
+        if (rageBot != null && rageBot.isEnabled() && myau.util.TeamUtil.isEntityLoaded(rageBot.getTarget())) {
+            return rageBot.getTarget();
+        } else if (!this.lastAttackTimer.hasTimeElapsed(1500L) && myau.util.TeamUtil.isEntityLoaded(this.lastTarget)) {
+            return this.lastTarget;
+        }
+        return null;
+    }
+
+    private void updateScaleAnimation() {
+        long elapsedTime = scaleAnimTimer.getElapsedTime();
+        float animationDuration = 200.0F;
+        if (!isAnimatingOut) {
+            scaleAnimation = Math.min(elapsedTime / animationDuration, 1.0F);
+        } else {
+            scaleAnimation = Math.max(1.0F - (elapsedTime / animationDuration), 0.0F);
+        }
+        scaleAnimation = 1.0F - (float) Math.pow(1.0F - scaleAnimation, 4.0F);
+    }
+
+    public void drawTargetHUD(boolean isEditMode) {
+        net.minecraft.entity.EntityLivingBase currentTarget = this.resolveTarget();
+        if (isEditMode) {
+            this.target = mc.thePlayer;
+            scaleAnimation = 1.0f;
+            renderTargetHUDPanel(true);
+            return;
+        }
+
+        if (currentTarget != null) {
+            targetLost = false;
+            if (!isAnimatingOut) {
+                if (this.target != currentTarget) {
+                    if (this.target == null) scaleAnimTimer.reset();
+                    this.target = currentTarget;
+                    this.lastRenderTarget = currentTarget;
+                }
+                updateScaleAnimation();
+                renderTargetHUDPanel(false);
+            }
+        } else if (this.target != null) {
+            if (!targetLost) {
+                targetLost = true;
+                targetLostTimer.reset();
+            }
+            if (targetLostTimer.hasTimeElapsed(50L)) {
+                isAnimatingOut = true;
+                scaleAnimTimer.reset();
+                this.target = null;
+            } else {
+                renderTargetHUDPanel(false);
             }
         }
-        if (this.isEnabled() && !mc.gameSettings.showDebugInfo) {
-            float height = (float) mc.fontRendererObj.FONT_HEIGHT - 1.0F;
-            float x = (float) this.offsetX.getValue()
-                    + (1.0F + (this.showBar.getValue() ? (this.shadow.getValue() ? 2.0F : 1.0F) : 0.0F)) * this.scale.getValue();
-            float y = (float) this.offsetY.getValue() + 1.0F * this.scale.getValue();
-            if (this.posX.getValue() == 1) {
-                x = (float) new ScaledResolution(mc).getScaledWidth() - x;
+
+        if (isAnimatingOut) {
+            updateScaleAnimation();
+            if (scaleAnimation > 0.0F && lastRenderTarget != null) {
+                this.target = lastRenderTarget;
+                renderTargetHUDPanel(false);
+                this.target = null;
+            } else if (scaleAnimation <= 0.0F) {
+                isAnimatingOut = false;
+                targetLost = false;
+                lastRenderTarget = null;
             }
-            if (this.posY.getValue() == 1) {
-                y = (float) new ScaledResolution(mc).getScaledHeight() - y - height * this.scale.getValue();
+        }
+    }
+
+    private void renderTargetHUDPanel(boolean isEditMode) {
+        net.minecraft.entity.EntityLivingBase targetToRender = this.target;
+        if (targetToRender == null) return;
+        
+        float x = targetHUDX.getValue();
+        float y = targetHUDY.getValue();
+        float width = 140;
+        float height = 45;
+        
+        ScaledResolution sr = new ScaledResolution(mc);
+        boolean isRight = x > (sr.getScaledWidth() / 2f);
+        
+        float finalScale = isEditMode ? 1.0f : scaleAnimation;
+        
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(x + width/2, y + height/2, 0);
+        GlStateManager.scale(finalScale, finalScale, 1.0f);
+        GlStateManager.translate(-(x + width/2), -(y + height/2), 0);
+        
+        float health = targetToRender.getHealth();
+        float maxHealth = targetToRender.getMaxHealth();
+        
+        net.minecraft.client.gui.Gui.drawRect((int)x, (int)y, (int)(x + width), (int)(y + height), new Color(20, 20, 20, 200).getRGB());
+        
+        int themeColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
+        
+        if (isRight) {
+            net.minecraft.client.gui.Gui.drawRect((int)(x + width - 2), (int)y, (int)(x + width), (int)(y + height), themeColor);
+            
+            String name = targetToRender.getName();
+            getFontRenderer().drawString(name, (int)(x + width - 10 - getFontRenderer().getStringWidth(name)), (int)y + 5, -1);
+            
+            float healthRatio = Math.min(Math.max(health / maxHealth, 0.0f), 1.0f);
+            net.minecraft.client.gui.Gui.drawRect((int)x + 10, (int)y + 20, (int)(x + width - 10), (int)(y + 25), new Color(40, 40, 40, 200).getRGB());
+            net.minecraft.client.gui.Gui.drawRect((int)(x + width - 10 - (width - 20) * healthRatio), (int)y + 20, (int)(x + width - 10), (int)(y + 25), themeColor);
+            
+            String hpText = String.format("%.1f \u2764", health / 2.0f);
+            getFontRenderer().drawString(hpText, (int)x + 10, (int)y + 5, themeColor);
+        } else {
+            net.minecraft.client.gui.Gui.drawRect((int)x, (int)y, (int)(x + 2), (int)(y + height), themeColor);
+            
+            getFontRenderer().drawString(targetToRender.getName(), (int)x + 10, (int)y + 5, -1);
+            
+            float healthRatio = Math.min(Math.max(health / maxHealth, 0.0f), 1.0f);
+            net.minecraft.client.gui.Gui.drawRect((int)x + 10, (int)y + 20, (int)(x + width - 10), (int)(y + 25), new Color(40, 40, 40, 200).getRGB());
+            net.minecraft.client.gui.Gui.drawRect((int)x + 10, (int)y + 20, (int)(x + 10 + (width - 20) * healthRatio), (int)(y + 25), themeColor);
+            
+            String hpText = String.format("%.1f \u2764", health / 2.0f);
+            getFontRenderer().drawString(hpText, (int)(x + width - 10 - getFontRenderer().getStringWidth(hpText)), (int)y + 5, themeColor);
+        }
+        
+        GlStateManager.popMatrix();
+    }
+    
+    // --- Other Indicators ---
+
+    public void drawWatermark(boolean isEditMode) {
+        String text = Myau.name + " | FPS: " + Minecraft.getDebugFPS() + " | v" + Myau.version;
+        
+        int x = watermarkX.getValue();
+        int y = watermarkY.getValue();
+        int width = getFontRenderer().getStringWidth(text) + 12;
+        int height = 18;
+
+        // ClickGui style background
+        net.minecraft.client.gui.Gui.drawRect(x, y, x + width, y + height, new Color(20, 20, 20, 200).getRGB());
+        
+        // Top edge highlight like ClickGui
+        int themeColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
+        net.minecraft.client.gui.Gui.drawRect(x, y, x + width, y + 2, themeColor);
+        
+        getFontRenderer().drawString(text, x + 6, y + 6, -1);
+    }
+
+    public void drawRageBotIndicator(boolean isEditMode) {
+        Module rb = Myau.moduleManager.getModule(RageBot.class);
+        boolean rbOn = rb != null && rb.isEnabled();
+        String rbText = "RageBot: " + (rbOn ? "ON" : "OFF");
+        
+        int x = rageBotX.getValue();
+        int y = rageBotY.getValue();
+        int width = 90;
+        int height = 22;
+        
+        ScaledResolution sr = new ScaledResolution(mc);
+        boolean isRight = x > (sr.getScaledWidth() / 2f);
+        
+        net.minecraft.client.gui.Gui.drawRect(x, y, x + width, y + height, new Color(20, 20, 20, 240).getRGB());
+        
+        int themeColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
+        
+        if (isRight) {
+            net.minecraft.client.gui.Gui.drawRect(x + width - 2, y, x + width, y + height, themeColor);
+            getFontRenderer().drawString(rbText, x + width - 10 - getFontRenderer().getStringWidth(rbText), y + 5, rbOn ? -1 : new Color(170, 170, 170).getRGB());
+        } else {
+            net.minecraft.client.gui.Gui.drawRect(x, y, x + 2, y + height, themeColor);
+            getFontRenderer().drawString(rbText, x + 10, y + 5, rbOn ? -1 : new Color(170, 170, 170).getRGB());
+        }
+    }
+    
+    public void drawGoldIndicator(boolean isEditMode) {
+        if (!isEditMode && lastGold <= 0) return;
+        
+        long elapsed = System.currentTimeMillis() - goldTimer;
+        if (!isEditMode && elapsed > 3000) return; 
+        
+        float alpha = 1.0f;
+        if (!isEditMode && elapsed > 2000) {
+            alpha = 1.0f - ((elapsed - 2000) / 1000f);
+        }
+        
+        ScaledResolution sr = new ScaledResolution(mc);
+        int width = 100;
+        int height = 25;
+        
+        if (goldX.getValue() == -1) goldX.setValue(sr.getScaledWidth() / 2 - width / 2);
+        if (goldY.getValue() == -1) goldY.setValue(sr.getScaledHeight() / 2 + 30);
+        
+        int gx = goldX.getValue();
+        int gy = goldY.getValue();
+        
+        boolean isRight = gx > (sr.getScaledWidth() / 2f);
+        
+        int bgAlpha = (int)(240 * alpha);
+        net.minecraft.client.gui.Gui.drawRect(gx, gy, gx + width, gy + height, new Color(20, 20, 20, bgAlpha).getRGB());
+        
+        int themeColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
+        int r = (themeColor >> 16) & 0xFF;
+        int g = (themeColor >> 8) & 0xFF;
+        int b = themeColor & 0xFF;
+        int leftBarColor = new Color(r, g, b, (int)(255 * alpha)).getRGB();
+        
+        if (isRight) {
+            net.minecraft.client.gui.Gui.drawRect(gx + width - 2, gy, gx + width, gy + height, leftBarColor);
+        } else {
+            net.minecraft.client.gui.Gui.drawRect(gx, gy, gx + 2, gy + height, leftBarColor);
+        }
+        
+        float scale = 1.0f;
+        if (!isEditMode) {
+            textAnim.update();
+            scale = textAnim.getValue();
+        }
+        
+        String text = "+" + (isEditMode ? 10 : lastGold) + " Gold";
+        int textW = getFontRenderer().getStringWidth(text);
+        int textX = gx + width / 2; 
+        int textY = gy + 8;
+        
+        int goldTextColor = new Color(255, 215, 0, (int)(255 * alpha)).getRGB();
+        
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(textX, textY + 4, 0);
+        GlStateManager.scale(scale, scale, 1);
+        GlStateManager.translate(-textX, -(textY + 4), 0);
+        
+        getFontRenderer().drawString(text, textX - textW / 2, textY, goldTextColor);
+        
+        GlStateManager.popMatrix();
+    }
+    
+    public void drawZombiesInfoIndicator(boolean isEditMode) {
+        myau.util.ZombiesInfoHelper.GameInfo info = null;
+        if (!isEditMode) {
+            info = myau.util.ZombiesInfoHelper.parse();
+            if (info == null) return;
+        } else {
+            info = new myau.util.ZombiesInfoHelper.GameInfo();
+            info.round = "Round 7";
+            info.zombiesLeft = "2";
+            info.difficulty = "Normal";
+            info.area = "Park Entrance";
+            
+            myau.util.ZombiesInfoHelper.PlayerInfo p1 = new myau.util.ZombiesInfoHelper.PlayerInfo();
+            p1.name = mc.thePlayer != null ? mc.thePlayer.getName() : "Player1";
+            p1.goldText = "1,111";
+            p1.kills = 37;
+            info.players.add(p1);
+            
+            myau.util.ZombiesInfoHelper.PlayerInfo p2 = new myau.util.ZombiesInfoHelper.PlayerInfo();
+            p2.name = "Player2";
+            p2.goldText = "DEAD";
+            p2.kills = 12;
+            info.players.add(p2);
+        }
+        
+        int x = zombiesInfoX.getValue();
+        int y = zombiesInfoY.getValue();
+        
+        int width = 250;
+        int height = 45 + info.players.size() * 35 + 5;
+        
+        ScaledResolution sr = new ScaledResolution(mc);
+        boolean isRight = x > (sr.getScaledWidth() / 2f);
+        
+        net.minecraft.client.gui.Gui.drawRect(x, y, x + width, y + height, new Color(20, 20, 20, 200).getRGB());
+        int themeColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
+        
+        if (isRight) {
+            net.minecraft.client.gui.Gui.drawRect(x + width - 2, y, x + width, y + height, themeColor);
+            
+            String r = info.round;
+            String zl = "Zombies Left: " + info.zombiesLeft;
+            getFontRenderer().drawString(r, x + width - 10 - getFontRenderer().getStringWidth(r), y + 10, -1);
+            getFontRenderer().drawString(zl, x + width - 10 - getFontRenderer().getStringWidth(zl), y + 25, -1);
+            
+            getFontRenderer().drawString("Diff: " + info.difficulty, x + 10, y + 10, -1);
+            getFontRenderer().drawString("Area: " + info.area, x + 10, y + 25, -1);
+        } else {
+            net.minecraft.client.gui.Gui.drawRect(x, y, x + 2, y + height, themeColor);
+            
+            getFontRenderer().drawString(info.round, x + 10, y + 10, -1);
+            getFontRenderer().drawString("Zombies Left: " + info.zombiesLeft, x + 10, y + 25, -1);
+            
+            getFontRenderer().drawString("Diff: " + info.difficulty, x + 120, y + 10, -1);
+            getFontRenderer().drawString("Area: " + info.area, x + 120, y + 25, -1);
+        }
+        
+        int currentY = y + 50;
+        
+        for (myau.util.ZombiesInfoHelper.PlayerInfo p : info.players) {
+            boolean dead = p.goldText.equalsIgnoreCase("DEAD") || p.goldText.equalsIgnoreCase("QUIT");
+            boolean isMe = p.name.equalsIgnoreCase(mc.thePlayer != null ? mc.thePlayer.getName() : "");
+            
+            int nameColor = dead ? new Color(255, 80, 80).getRGB() : (isMe ? new Color(80, 255, 80).getRGB() : -1);
+            int goldColor = dead ? new Color(255, 80, 80).getRGB() : new Color(255, 215, 0).getRGB();
+            int killsColor = new Color(170, 170, 170).getRGB();
+            
+            if (isRight) {
+                getFontRenderer().drawString(p.name, x + width - 10 - getFontRenderer().getStringWidth(p.name), currentY, nameColor);
+                getFontRenderer().drawString(p.goldText, x + width - 10 - getFontRenderer().getStringWidth(p.goldText), currentY + 15, goldColor);
+                String kStr = p.kills + " Kills";
+                getFontRenderer().drawString(kStr, x + width - 70 - getFontRenderer().getStringWidth(kStr), currentY + 15, killsColor);
+            } else {
+                getFontRenderer().drawString(p.name, x + 10, currentY, nameColor);
+                getFontRenderer().drawString(p.goldText, x + 10, currentY + 15, goldColor);
+                getFontRenderer().drawString(p.kills + " Kills", x + 70, currentY + 15, killsColor);
             }
-            GlStateManager.pushMatrix();
-            GlStateManager.scale(this.scale.getValue(), this.scale.getValue(), 0.0F);
-            long l = System.currentTimeMillis();
-            long offset = 0L;
-            for (Module module : this.activeModules) {
-                String moduleName = this.getModuleName(module);
-                String[] moduleSuffix = this.getModuleSuffix(module);
-                float totalWidth = (float) (this.calculateStringWidth(moduleName, moduleSuffix) - (this.shadow.getValue() ? 0 : 1));
-                int color = this.getColor(l, offset).getRGB();
-                RenderUtil.enableRenderState();
-                if (this.background.getValue() > 0) {
-                    RenderUtil.drawRect(
-                            x / this.scale.getValue() - 1.0F - (this.posX.getValue() == 0 ? 0.0F : totalWidth),
-                            y / this.scale.getValue() - (this.posY.getValue() == 0 ? (offset == 0L ? 1.0F : 0.0F) : (this.shadow.getValue() ? 1.0F : 0.0F)),
-                            x / this.scale.getValue() + 1.0F + (this.posX.getValue() == 0 ? totalWidth : 0.0F),
-                            y / this.scale.getValue() + height + (this.posY.getValue() == 0 ? (this.shadow.getValue() ? 1.0F : 0.0F) : (offset == 0L ? 1.0F : 0.0F)),
-                            new Color(0.0F, 0.0F, 0.0F, this.background.getValue().floatValue() / 100.0F).getRGB()
-                    );
-                }
-                if (this.showBar.getValue()) {
-                    if (this.shadow.getValue()) {
-                        RenderUtil.drawRect(
-                                x / this.scale.getValue() + (this.posX.getValue() == 0 ? -3.0F : 1.0F),
-                                y / this.scale.getValue() - (this.posY.getValue() == 0 ? (offset == 0L ? 1.0F : 0.0F) : 1.0F),
-                                x / this.scale.getValue() + (this.posX.getValue() == 0 ? -2.0F : 2.0F),
-                                y / this.scale.getValue() + height + (this.posY.getValue() == 0 ? 1.0F : (offset == 0L ? 1.0F : 0.0F)),
-                                color
-                        );
-                        RenderUtil.drawRect(
-                                x / this.scale.getValue() + (this.posX.getValue() == 0 ? -2.0F : 2.0F),
-                                y / this.scale.getValue() - (this.posY.getValue() == 0 ? (offset == 0L ? 1.0F : 0.0F) : 1.0F),
-                                x / this.scale.getValue() + (this.posX.getValue() == 0 ? -1.0F : 3.0F),
-                                y / this.scale.getValue() + height + (this.posY.getValue() == 0 ? 1.0F : (offset == 0L ? 1.0F : 0.0F)),
-                                (color & 16579836) >> 2 | color & 0xFF000000
-                        );
-                    } else {
-                        RenderUtil.drawRect(
-                                x / this.scale.getValue() + (this.posX.getValue() == 0 ? -2.0F : 1.0F),
-                                y / this.scale.getValue() - (this.posY.getValue() == 0 ? (offset == 0L ? 1.0F : 0.0F) : 0.0F),
-                                x / this.scale.getValue() + (this.posX.getValue() == 0 ? -1.0F : 2.0F),
-                                y / this.scale.getValue() + height + (this.posY.getValue() == 0 ? 0.0F : (offset == 0L ? 1.0F : 0.0F)),
-                                color
-                        );
+            
+            net.minecraft.entity.player.EntityPlayer playerEntity = isMe ? mc.thePlayer : (mc.theWorld != null ? mc.theWorld.getPlayerEntityByName(p.name) : null);
+            if (playerEntity != null) {
+                int armorX = isRight ? x + 10 : x + 130;
+                for (int i = 3; i >= 0; i--) {
+                    net.minecraft.item.ItemStack stack = playerEntity.getCurrentArmor(i);
+                    if (stack != null) {
+                        GlStateManager.pushMatrix();
+                        GlStateManager.translate(armorX, currentY - 5, 0);
+                        GlStateManager.scale(0.8f, 0.8f, 1.0f);
+                        net.minecraft.client.renderer.RenderHelper.enableGUIStandardItemLighting();
+                        mc.getRenderItem().renderItemIntoGUI(stack, 0, 0);
+                        net.minecraft.client.renderer.RenderHelper.disableStandardItemLighting();
+                        GlStateManager.popMatrix();
                     }
-                }
-                RenderUtil.disableRenderState();
-                GlStateManager.disableDepth();
-                if (this.shadow.getValue()) {
-                    mc.fontRendererObj
-                            .drawStringWithShadow(moduleName, x / this.scale.getValue() - (this.posX.getValue() == 1 ? totalWidth : 0.0F), y / this.scale.getValue(), color);
-                } else {
-                    mc.fontRendererObj
-                            .drawString(
-                                    moduleName,
-                                    x / this.scale.getValue() - (this.posX.getValue() == 1 ? totalWidth : 0.0F),
-                                    y / this.scale.getValue() + (this.posY.getValue() == 1 ? 1.0F : 0.0F),
-                                    color,
-                                    false
-                            );
-                }
-                if (this.suffixes.getValue() && moduleSuffix.length > 0) {
-                    float width = (float) mc.fontRendererObj.getStringWidth(moduleName) + 3.0F;
-                    for (String string : moduleSuffix) {
-                        if (this.shadow.getValue()) {
-                            mc.fontRendererObj
-                                    .drawStringWithShadow(
-                                            string,
-                                            x / this.scale.getValue() - (this.posX.getValue() == 1 ? totalWidth : 0.0F) + width,
-                                            y / this.scale.getValue(),
-                                            ChatColors.GRAY.toAwtColor()
-                                    );
-                        } else {
-                            mc.fontRendererObj
-                                    .drawString(
-                                            string,
-                                            x / this.scale.getValue() - (this.posX.getValue() == 1 ? totalWidth : 0.0F) + width,
-                                            y / this.scale.getValue() + (this.posY.getValue() == 1 ? 1.0F : 0.0F),
-                                            ChatColors.GRAY.toAwtColor(),
-                                            false
-                                    );
-                        }
-                        width += (float) mc.fontRendererObj.getStringWidth(string) + (this.shadow.getValue() ? 3.0F : 2.0F);
-                    }
-                }
-                y += (height + (this.shadow.getValue() ? 1.0F : 0.0F)) * this.scale.getValue() * (this.posY.getValue() == 0 ? 1.0F : -1.0F);
-                offset++;
-            }
-            if (this.blinkTimer.getValue()) {
-                BlinkModules blinkingModule = Myau.blinkManager.getBlinkingModule();
-                if (blinkingModule != BlinkModules.NONE && blinkingModule != BlinkModules.AUTO_BLOCK) {
-                    long movementPacketSize = Myau.blinkManager.countMovement();
-                    if (movementPacketSize > 0L) {
-                        GlStateManager.enableBlend();
-                        GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-                        mc.fontRendererObj
-                                .drawString(
-                                        String.valueOf(movementPacketSize),
-                                        (float) new ScaledResolution(mc).getScaledWidth() / 2.0F / this.scale.getValue()
-                                                - (float) mc.fontRendererObj.getStringWidth(String.valueOf(movementPacketSize)) / 2.0F,
-                                        (float) new ScaledResolution(mc).getScaledHeight() / 5.0F * 3.0F / this.scale.getValue(),
-                                        this.getColor(l, offset).getRGB() & 16777215 | -1090519040,
-                                        this.shadow.getValue()
-                                );
-                        GlStateManager.disableBlend();
-                    }
+                    armorX += 16;
                 }
             }
-            GlStateManager.enableDepth();
-            GlStateManager.popMatrix();
+            
+            currentY += 35;
         }
     }
 }

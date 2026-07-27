@@ -520,6 +520,37 @@ public class RenderUtil {
         return previous + (current - previous) * t;
     }
 
+    public static void drawRoundedRect(float x, float y, float x2, float y2, float radius, int color) {
+        if (color == 0) return;
+        setColor(color);
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GL11.glEnable(GL11.GL_LINE_SMOOTH);
+        GL11.glEnable(GL11.GL_POLYGON_SMOOTH);
+        GL11.glHint(GL11.GL_POLYGON_SMOOTH_HINT, GL11.GL_NICEST);
+
+        GL11.glBegin(GL11.GL_POLYGON);
+        for (int i = 0; i <= 90; i += 3) {
+            GL11.glVertex2d(x + radius + Math.sin(i * Math.PI / 180.0D) * radius * -1.0D, y + radius + Math.cos(i * Math.PI / 180.0D) * radius * -1.0D);
+        }
+        for (int i = 90; i <= 180; i += 3) {
+            GL11.glVertex2d(x + radius + Math.sin(i * Math.PI / 180.0D) * radius * -1.0D, y2 - radius + Math.cos(i * Math.PI / 180.0D) * radius * -1.0D);
+        }
+        for (int i = 0; i <= 90; i += 3) {
+            GL11.glVertex2d(x2 - radius + Math.sin(i * Math.PI / 180.0D) * radius, y2 - radius + Math.cos(i * Math.PI / 180.0D) * radius);
+        }
+        for (int i = 90; i <= 180; i += 3) {
+            GL11.glVertex2d(x2 - radius + Math.sin(i * Math.PI / 180.0D) * radius, y + radius + Math.cos(i * Math.PI / 180.0D) * radius);
+        }
+        GL11.glEnd();
+
+        GL11.glDisable(GL11.GL_POLYGON_SMOOTH);
+        GL11.glDisable(GL11.GL_LINE_SMOOTH);
+        GL11.glEnable(GL11.GL_TEXTURE_2D);
+        GlStateManager.resetColor();
+    }
+
     public static final class EnchantmentData {
         public final String shortName;
         public final int maxLevel;

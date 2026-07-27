@@ -1,75 +1,70 @@
-
 package myau.ui.components;
 
-import myau.enums.ChatColors;
+import myau.Myau;
+import myau.font.UFontRenderer;
+import myau.module.modules.ClientTheme;
 import myau.property.properties.BooleanProperty;
 import myau.ui.Component;
-import net.minecraft.client.Minecraft;
-import org.lwjgl.opengl.GL11;
+import myau.util.Animation;
+import myau.util.RenderUtil;
 
+import java.awt.Color;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class CheckBoxComponent implements Component {
     private final BooleanProperty property;
     private final ModuleComponent module;
     private int offsetY;
-    private int x;
-    private int y;
+    private Animation toggleAnim = new Animation(0, 0, 0.2f);
 
     public CheckBoxComponent(BooleanProperty property, ModuleComponent parentModule, int offsetY) {
         this.property = property;
         this.module = parentModule;
-        this.x = parentModule.category.getX() + parentModule.category.getWidth();
-        this.y = parentModule.category.getY() + parentModule.offsetY;
         this.offsetY = offsetY;
     }
 
-
     public void draw(AtomicInteger offset) {
-        GL11.glPushMatrix();
-        GL11.glScaled(0.5D, 0.5D, 0.5D);
-        Minecraft.getMinecraft().fontRendererObj.drawString(this.property.getName().replace("-", " ") + ": " + ChatColors.formatColor(this.property.formatValue()), (float) ((this.module.category.getX() + 4) * 2), (float) ((this.module.category.getY() + this.offsetY + 5) * 2), -1, false);
-        GL11.glPopMatrix();
+        toggleAnim.update();
+        toggleAnim.setTarget(property.getValue() ? 1 : 0);
+        
+        int x = module.category.getX() + 10;
+        int y = module.category.getY() + offsetY + 10;
+        
+        UFontRenderer font = Myau.fontManager.getFont(16);
+        font.drawString(property.getName(), x + 10, y + 5, -1);
+        
+        int switchX = module.category.getX() + module.category.getWidth() - 35;
+        int switchY = y + 4;
+        int clientColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), (module.offsetY + offsetY) * 5L);
+        
+        net.minecraft.client.gui.Gui.drawRect(switchX, switchY, switchX + 20, switchY + 10, new Color(40, 40, 40).getRGB());
+        if (toggleAnim.getValue() > 0.01f) {
+            net.minecraft.client.gui.Gui.drawRect(switchX, switchY, switchX + (int)(20 * toggleAnim.getValue()), switchY + 10, clientColor);
+        }
+        int knobX = switchX + (int)(10 * toggleAnim.getValue());
+        net.minecraft.client.gui.Gui.drawRect(knobX, switchY, knobX + 10, switchY + 10, -1);
     }
 
     public void setComponentStartAt(int newOffsetY) {
         this.offsetY = newOffsetY;
     }
 
-    @Override
     public int getHeight() {
-        return 12;
+        return 18;
     }
 
-    public void update(int mousePosX, int mousePosY) {
-        this.y = this.module.category.getY() + this.offsetY;
-        this.x = this.module.category.getX();
-    }
+    public void update(int mousePosX, int mousePosY) {}
 
-    public void mouseDown(int x, int y, int button) {
-        if (this.isHovered(x, y) && button == 0 && this.module.panelExpand) {
-            this.property.setValue(!this.property.getValue());
+    public void mouseDown(int mousePosX, int mousePosY, int button) {
+        int x = module.category.getX() + 10;
+        int y = module.category.getY() + offsetY + 10;
+        int width = module.category.getWidth() - 20;
+        if (mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + 18 && button == 0) {
+            property.setValue(!property.getValue());
         }
-
     }
 
-    @Override
-    public void mouseReleased(int x, int y, int button) {
-
-    }
-
-    @Override
-    public void keyTyped(char chatTyped, int keyCode) {
-
-    }
-
-    public boolean isHovered(int x, int y) {
-        return x > this.x && x < this.x + this.module.category.getWidth() && y > this.y && y < this.y + 11;
-    }
-
-
-    @Override
-    public boolean isVisible() {
-        return property.isVisible();
-    }
+    public void mouseReleased(int x, int y, int button) {}
+    public void keyTyped(char chatTyped, int keyCode) {}
+    public boolean isVisible() { return property.isVisible(); }
 }

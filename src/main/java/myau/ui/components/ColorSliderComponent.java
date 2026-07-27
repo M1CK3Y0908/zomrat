@@ -1,18 +1,17 @@
 package myau.ui.components;
 
+import myau.Myau;
 import myau.enums.ChatColors;
+import myau.font.UFontRenderer;
 import myau.property.properties.ColorProperty;
 import myau.ui.Component;
-import net.minecraft.client.Minecraft;
+import myau.util.RenderUtil;
 import net.minecraft.client.gui.Gui;
-import org.lwjgl.opengl.GL11;
-
-import java.awt.*;
+import java.awt.Color;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 public class ColorSliderComponent implements Component {
-
     private final ModuleComponent parentModule;
     private final ColorProperty property;
     private int offsetY;
@@ -23,77 +22,69 @@ public class ColorSliderComponent implements Component {
         this.parentModule = parentModule;
         this.offsetY = offsetY;
         this.property = property;
-
         Color c = new Color(property.getValue());
         float[] hsb = Color.RGBtoHSB(c.getRed(), c.getGreen(), c.getBlue(), null);
-        hue = hsb[0];
-        saturation = hsb[1];
-        brightness = hsb[2];
+        hue = hsb[0]; saturation = hsb[1]; brightness = hsb[2];
     }
 
-    @Override
     public void draw(java.util.concurrent.atomic.AtomicInteger offset) {
-        int x = parentModule.category.getX() + 4;
-        int y = parentModule.category.getY() + offsetY;
-        int width = parentModule.category.getWidth() - 8;
-        GL11.glPushMatrix();
-        GL11.glScaled(0.5, 0.5, 0.5);
-        Minecraft.getMinecraft().fontRendererObj.drawStringWithShadow(property.getName().replace("-", " ") + ": " + ChatColors.formatColor(property.formatValue()), (float) (x * 2), (float) ((int) ((float) (this.parentModule.category.getY() + this.offsetY + 3) * 2.0F)), -1);
-        GL11.glPopMatrix();
+        int x = parentModule.category.getX() + 10;
+        int y = parentModule.category.getY() + offsetY + 10;
+        int width = parentModule.category.getWidth() - 20;
+
+        UFontRenderer font = Myau.fontManager.getFont(16);
+        font.drawString(property.getName().replace("-", " ") + ": " + ChatColors.formatColor(property.formatValue()), x + 10, y + 2, -1);
+
         if (!draggingHue && !draggingSat && !draggingBri) {
             Color color = new Color(property.getValue());
             float[] hsb = Color.RGBtoHSB(color.getRed(), color.getGreen(), color.getBlue(), null);
-            hue = hsb[0];
-            saturation = hsb[1];
-            brightness = hsb[2];
+            hue = hsb[0]; saturation = hsb[1]; brightness = hsb[2];
         }
-        int colorPreviewSize = 6;
-        int colorPreviewX = x + width - colorPreviewSize;
-        int colorPreviewY = y + 2;
+
         int previewColor = Color.HSBtoRGB(hue, saturation, brightness);
-        Gui.drawRect(colorPreviewX - 6, colorPreviewY, colorPreviewX + colorPreviewSize, colorPreviewY + colorPreviewSize, previewColor);
-        int baseY = y + 10;
-        int satY = baseY + 4 + 2;
-        int briY = satY + 4 + 2;
-        drawHueBar(x, baseY, width);
-        drawPointer(x, baseY, width, hue);
-        drawGradientRect(x, satY, x + width, satY + 4, Color.WHITE.getRGB(), Color.getHSBColor(hue, 1f, 1f).getRGB());
-        drawPointer(x, satY, width, saturation);
-        drawGradientRect(x, briY, x + width, briY + 4, Color.BLACK.getRGB(), Color.getHSBColor(hue, saturation, 1f).getRGB());
-        drawPointer(x, briY, width, brightness);
+        
+        net.minecraft.client.gui.Gui.drawRect(x + width - 18, y, x + width - 4, y + 14, new Color(40, 40, 40).getRGB());
+        net.minecraft.client.gui.Gui.drawRect(x + width - 17, y + 1, x + width - 5, y + 13, previewColor);
+
+        int baseY = y + 16;
+        int satY = baseY + 8;
+        int briY = satY + 8;
+        
+        int barX = x + 10;
+        int barWidth = width - 30;
+
+        drawHueBar(barX, baseY, barWidth);
+        drawPointer(barX, baseY, barWidth, hue);
+        
+        drawGradientRect(barX, satY, barX + barWidth, satY + 4, Color.WHITE.getRGB(), Color.getHSBColor(hue, 1f, 1f).getRGB());
+        drawPointer(barX, satY, barWidth, saturation);
+        
+        drawGradientRect(barX, briY, barX + barWidth, briY + 4, Color.BLACK.getRGB(), Color.getHSBColor(hue, saturation, 1f).getRGB());
+        drawPointer(barX, briY, barWidth, brightness);
     }
 
     private void drawHueBar(int x, int y, int width) {
         for (int i = 0; i < width; i++) {
-            float hue = (float) i / (float) width;
-            int color = Color.HSBtoRGB(hue, 1f, 1f);
+            float h = (float) i / (float) width;
+            int color = Color.HSBtoRGB(h, 1f, 1f);
             Gui.drawRect(x + i, y, x + i + 1, y + 4, color);
         }
     }
 
     private void drawPointer(int x, int y, int width, float value) {
         int posX = x + (int) (width * value);
-        Gui.drawRect(posX - 1, y, posX, y + 4, new Color(0, 0, 0, 200).getRGB());
+        net.minecraft.client.gui.Gui.drawRect(posX - 3, y - 2, posX + 3, y + 6, new Color(255, 255, 255).getRGB());
+        net.minecraft.client.gui.Gui.drawRect(posX - 2, y - 1, posX + 2, y + 5, new Color(50, 50, 50).getRGB());
     }
 
-    @Override
     public void update(int mouseX, int mouseY) {
-        int baseX = parentModule.category.getX() + 4;
-        int width = parentModule.category.getWidth() - 8;
+        int barX = parentModule.category.getX() + 20;
+        int barWidth = parentModule.category.getWidth() - 50;
         boolean changed = false;
 
-        if (draggingHue) {
-            hue = getSliderValue(mouseX, baseX, width);
-            changed = true;
-        }
-        if (draggingSat) {
-            saturation = getSliderValue(mouseX, baseX, width);
-            changed = true;
-        }
-        if (draggingBri) {
-            brightness = getSliderValue(mouseX, baseX, width);
-            changed = true;
-        }
+        if (draggingHue) { hue = getSliderValue(mouseX, barX, barWidth); changed = true; }
+        if (draggingSat) { saturation = getSliderValue(mouseX, barX, barWidth); changed = true; }
+        if (draggingBri) { brightness = getSliderValue(mouseX, barX, barWidth); changed = true; }
 
         if (changed) {
             int signed = Color.HSBtoRGB(hue, saturation, brightness);
@@ -112,44 +103,30 @@ public class ColorSliderComponent implements Component {
         return bd.doubleValue();
     }
 
-    @Override
     public void mouseDown(int mouseX, int mouseY, int button) {
-        if (button != 0 || !parentModule.panelExpand) return;
-        int baseY = parentModule.category.getY() + offsetY + 10;
+        boolean isExpanded = parentModule.panelExpand || parentModule.hideHeader;
+        if (button != 0 || !isExpanded) return;
+        int y = parentModule.category.getY() + offsetY + 10;
+        int baseY = y + 16;
         if (isHovered(mouseX, mouseY, baseY)) draggingHue = true;
-        else if (isHovered(mouseX, mouseY, baseY + 4 + 2)) draggingSat = true;
-        else if (isHovered(mouseX, mouseY, baseY + (4 + 2) * 2)) draggingBri = true;
+        else if (isHovered(mouseX, mouseY, baseY + 8)) draggingSat = true;
+        else if (isHovered(mouseX, mouseY, baseY + 16)) draggingBri = true;
     }
 
-    @Override
     public void mouseReleased(int x, int y, int button) {
         draggingHue = draggingSat = draggingBri = false;
     }
 
     private boolean isHovered(int mx, int my, int sliderY) {
-        int startX = parentModule.category.getX() + 4;
-        int endX = startX + parentModule.category.getWidth() - 8;
-        return mx >= startX && mx <= endX && my >= sliderY && my <= sliderY + 4;
+        int startX = parentModule.category.getX() + 20;
+        int endX = startX + parentModule.category.getWidth() - 50;
+        return mx >= startX && mx <= endX && my >= sliderY - 2 && my <= sliderY + 6;
     }
 
-    @Override
-    public boolean isVisible() {
-        return property.isVisible();
-    }
-
-    @Override
-    public void keyTyped(char chatTyped, int keyCode) {
-    }
-
-    @Override
-    public void setComponentStartAt(int newOffsetY) {
-        offsetY = newOffsetY;
-    }
-
-    @Override
-    public int getHeight() {
-        return 10 + 17;
-    }
+    public boolean isVisible() { return property.isVisible(); }
+    public void keyTyped(char chatTyped, int keyCode) {}
+    public void setComponentStartAt(int newOffsetY) { offsetY = newOffsetY; }
+    public int getHeight() { return 42; }
 
     private void drawGradientRect(int left, int top, int right, int bottom, int startColor, int endColor) {
         float sa = (float) (startColor >> 24 & 255) / 255.0F;
@@ -178,5 +155,4 @@ public class ColorSliderComponent implements Component {
         org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_ALPHA_TEST);
         org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_TEXTURE_2D);
     }
-
 }

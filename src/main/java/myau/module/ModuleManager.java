@@ -35,10 +35,7 @@ public class ModuleManager {
                 continue;
             }
             boolean shouldNotify = module.toggle();
-            HUD hud = (HUD) this.modules.get(HUD.class);
-            if (hud != null && shouldNotify) {
-                shouldNotify = hud.toggleAlerts.getValue();
-            }
+            shouldNotify = false; // Always disable module toggle chat alerts
             if(module instanceof GuiModule){
                 shouldNotify = false;
             }
