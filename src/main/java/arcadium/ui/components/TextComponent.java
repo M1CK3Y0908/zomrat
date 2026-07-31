@@ -1,0 +1,50 @@
+package arcadium.ui.components;
+
+import arcadium.Arcadium;
+import arcadium.enums.ChatColors;
+import arcadium.font.UFontRenderer;
+import arcadium.property.properties.TextProperty;
+import arcadium.ui.ClickGui;
+import arcadium.ui.Component;
+import arcadium.ui.callback.GuiInput;
+
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class TextComponent implements Component {
+    private final TextProperty property;
+    private final ModuleComponent module;
+    private int offsetY;
+
+    public TextComponent(TextProperty property, ModuleComponent parentModule, int offsetY) {
+        this.property = property;
+        this.module = parentModule;
+        this.offsetY = offsetY;
+    }
+
+    public void draw(AtomicInteger offset) {
+        int x = module.category.getX() + 10;
+        int y = module.category.getY() + offsetY + 10;
+        UFontRenderer font = Arcadium.fontManager.getFont(16);
+        font.drawString(property.getName().replace("-", " ") + ": " + ChatColors.formatColor(property.formatValue()), x + 10, y + 4, -1);
+    }
+
+    public void setComponentStartAt(int newOffsetY) { this.offsetY = newOffsetY; }
+    public int getHeight() { return 18; }
+    public void update(int mousePosX, int mousePosY) {}
+
+    public void mouseDown(int mousePosX, int mousePosY, int button) {
+        int x = module.category.getX() + 10;
+        int y = module.category.getY() + offsetY + 10;
+        int width = module.category.getWidth() - 20;
+        
+        boolean isExpanded = module.panelExpand || module.hideHeader;
+        
+        if (mousePosX > x && mousePosX < x + width && mousePosY > y && mousePosY < y + 18 && button == 0 && isExpanded) {
+            GuiInput.prompt(property.getName().replace("-", " "), property.getValue(), property::setValue, ClickGui.getInstance());
+        }
+    }
+
+    public void mouseReleased(int x, int y, int button) {}
+    public void keyTyped(char chatTyped, int keyCode) {}
+    public boolean isVisible() { return property.isVisible(); }
+}
