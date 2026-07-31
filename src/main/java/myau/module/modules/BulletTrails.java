@@ -25,9 +25,7 @@ import java.util.List;
 public class BulletTrails extends Module {
     private static final Minecraft mc = Minecraft.getMinecraft();
 
-    public final FloatProperty red = new FloatProperty("Red", 255.0f, 0.0f, 255.0f);
-    public final FloatProperty green = new FloatProperty("Green", 255.0f, 0.0f, 255.0f);
-    public final FloatProperty blue = new FloatProperty("Blue", 255.0f, 0.0f, 255.0f);
+    // Removed red, green, blue properties
     public final FloatProperty fadeTime = new FloatProperty("FadeTime(s)", 1.0f, 0.1f, 5.0f);
     public final FloatProperty thickness = new FloatProperty("Thickness", 1.5f, 0.5f, 5.0f);
     public final BooleanProperty glow = new BooleanProperty("Glow", true);
@@ -148,7 +146,12 @@ public class BulletTrails extends Module {
             GlStateManager.pushMatrix();
             GlStateManager.translate(-renderPosX, -renderPosY, -renderPosZ);
 
-            GlStateManager.color(this.red.getValue() / 255.0f, this.green.getValue() / 255.0f, this.blue.getValue() / 255.0f, alpha);
+            int themeColor = ClientTheme.getInstance().getColor(currentTime, 0L);
+            float r = (themeColor >> 16 & 255) / 255.0f;
+            float g = (themeColor >> 8 & 255) / 255.0f;
+            float b = (themeColor & 255) / 255.0f;
+            
+            GlStateManager.color(r, g, b, alpha);
 
             GL11.glBegin(GL11.GL_LINES);
             GL11.glVertex3d(trail.start.xCoord, trail.start.yCoord, trail.start.zCoord);

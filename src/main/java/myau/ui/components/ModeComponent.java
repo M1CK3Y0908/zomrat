@@ -20,12 +20,21 @@ public class ModeComponent implements Component {
     public void draw(AtomicInteger offset) {
         int x = parentModule.category.getX() + 10;
         int y = parentModule.category.getY() + offsetY + 10;
+        int width = parentModule.category.getWidth() - 20;
         
         UFontRenderer font = Myau.fontManager.getFont(16);
         String mode = property.getModeString().replace("_", " ");
         mode = mode.substring(0, 1).toUpperCase() + mode.substring(1).toLowerCase();
         
-        font.drawString(property.getName() + ": §9" + mode, x + 10, y + 4, -1);
+        font.drawString(property.getName(), x + 10, y + 4, -1);
+        
+        String displayMode = "< " + mode + " >";
+        float modeWidth = font.getStringWidth(displayMode);
+        float valX = x + width - 10 - modeWidth;
+        
+        int themeColor = myau.module.modules.ClientTheme.getInstance().getColor(System.currentTimeMillis(), (parentModule.offsetY + offsetY) * 5L);
+        net.minecraft.client.gui.Gui.drawRect((int)valX - 4, y + 2, (int)(valX + modeWidth) + 4, y + 16, new java.awt.Color(30, 30, 30, 200).getRGB());
+        font.drawString(displayMode, valX, y + 4, themeColor);
     }
 
     public void update(int mousePosX, int mousePosY) {}

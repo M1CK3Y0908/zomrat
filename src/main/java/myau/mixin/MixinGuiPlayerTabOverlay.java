@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(GuiPlayerTabOverlay.class)
 public class MixinGuiPlayerTabOverlay {
@@ -16,6 +17,31 @@ public class MixinGuiPlayerTabOverlay {
         HUD hud = (HUD) Myau.moduleManager.getModule(HUD.class);
         if (hud != null && hud.isEnabled() && hud.showZombiesInfo.getValue()) {
             ci.cancel(); // Hide ping/kills in TAB
+        }
+    }
+    
+    @Inject(method = "getPlayerName", at = @At("RETURN"), cancellable = true)
+    private void onGetPlayerName(NetworkPlayerInfo networkPlayerInfoIn, CallbackInfoReturnable<String> cir) {
+        String originalName = cir.getReturnValue();
+        if (originalName == null && networkPlayerInfoIn.getGameProfile() != null) {
+            originalName = networkPlayerInfoIn.getGameProfile().getName();
+        }
+        
+        if (originalName != null) {
+            // Strip color codes to get the raw IGN for map lookup
+            String rawName = net.minecraft.util.StringUtils.stripControlCodes(originalName);
+            if (myau.auth.WebClient.userRoles.containsKey(rawName)) {
+                String role = myau.auth.WebClient.userRoles.get(rawName);
+                String prefix = "";
+                if ("Dev".equalsIgnoreCase(role) || "Developer".equalsIgnoreCase(role)) {
+                    prefix = "§c(Dev) ";
+                } else if ("Admin".equalsIgnoreCase(role)) {
+                    prefix = "§9(Admin) ";
+                } else {
+                    prefix = "§a(User) ";
+                }
+                cir.setReturnValue(prefix + originalName);
+            }
         }
     }
 }

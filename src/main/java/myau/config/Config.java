@@ -15,8 +15,6 @@ public class Config {
     public static Minecraft mc = Minecraft.getMinecraft();
     public static Gson gson = new GsonBuilder().setPrettyPrinting().create();
     public String name;
-    public File file;
-
     public static String lastConfig;
 
     public Config(String name, boolean newConfig) {
@@ -25,29 +23,23 @@ public class Config {
         if (name.equals("!") || name.equals("default")) {
             this.name = "default";
         }
-        this.file = new File("./config/Myau/", String.format("%s.json", this.name));
-        try {
-            file.getParentFile().mkdirs();
-            if (newConfig) {
-                ((IAccessorMinecraft) mc).getLogger().info(String.format("Created: %s", this.file.getName()));
-            }
-        } catch (Exception e) {
-            ((IAccessorMinecraft) mc).getLogger().error(e.getMessage());
+        if (newConfig) {
+            ((IAccessorMinecraft) mc).getLogger().info(String.format("Initialized Cloud Config: %s", this.name));
         }
     }
 
     public void load() {
         try {
-
-            if (!file.exists()) {
-                ChatUtil.sendFormatted(String.format("%sConfig file not found (&c&o%s&r). Creating default config...&r", Myau.clientName, file.getName()));
+            String jsonString = myau.auth.WebClient.downloadConfig(this.name);
+            if (jsonString == null || jsonString.isEmpty()) {
+                ChatUtil.sendFormatted(String.format("%sConfig not found on cloud (&c&o%s&r). Creating default config...&r", Myau.clientName, this.name));
                 save();
                 return;
             }
 
-            JsonElement parsed = new JsonParser().parse(new BufferedReader(new FileReader(file)));
+            JsonElement parsed = new JsonParser().parse(jsonString);
             if (parsed == null || !parsed.isJsonObject()) {
-                ChatUtil.sendFormatted(String.format("%sInvalid config format (&c&o%s&r)&r", Myau.clientName, file.getName()));
+                ChatUtil.sendFormatted(String.format("%sInvalid config format (&c&o%s&r)&r", Myau.clientName, this.name));
                 return;
             }
 
@@ -92,24 +84,18 @@ public class Config {
                     }
                 }
             }
-            ChatUtil.sendFormatted(String.format("%sConfig has been loaded (&a&o%s&r)&r", Myau.clientName, file.getName()));
-        } catch (FileNotFoundException e) {
-            ChatUtil.sendFormatted(String.format("%sConfig file not found (&c&o%s&r)&r", Myau.clientName, file.getName()));
+            ChatUtil.sendFormatted(String.format("%sConfig has been loaded from cloud (&a&o%s&r)&r", Myau.clientName, this.name));
         } catch (JsonSyntaxException e) {
-            ChatUtil.sendFormatted(String.format("%sConfig has invalid JSON syntax (&c&o%s&r)&r", Myau.clientName, file.getName()));
+            ChatUtil.sendFormatted(String.format("%sConfig has invalid JSON syntax (&c&o%s&r)&r", Myau.clientName, this.name));
             ((IAccessorMinecraft) mc).getLogger().error("JSON Syntax Error: " + e.getMessage());
         } catch (Exception e) {
             ((IAccessorMinecraft) mc).getLogger().error("Error loading config: " + e.getMessage());
-            ChatUtil.sendFormatted(String.format("%sConfig couldn't be loaded (&c&o%s&r)&r", Myau.clientName, file.getName()));
+            ChatUtil.sendFormatted(String.format("%sConfig couldn't be loaded (&c&o%s&r)&r", Myau.clientName, this.name));
         }
     }
 
     public void save() {
         try {
-            if (!file.getParentFile().exists()) {
-                file.getParentFile().mkdirs();
-            }
-
             JsonObject object = new JsonObject();
             for (Module module : Myau.moduleManager.modules.values()) {
                 JsonObject moduleObject = new JsonObject();
@@ -130,13 +116,17 @@ public class Config {
                 object.add(module.getName(), moduleObject);
             }
 
-            PrintWriter printWriter = new PrintWriter(new FileWriter(file));
-            printWriter.println(gson.toJson(object));
-            printWriter.close();
-            ChatUtil.sendFormatted(String.format("%sConfig has been saved (&a&o%s&r)&r", Myau.clientName, file.getName()));
-        } catch (IOException e) {
+            String jsonString = gson.toJson(object);
+            boolean success = myau.auth.WebClient.uploadConfig(this.name, jsonString);
+            
+            if (success) {
+                ChatUtil.sendFormatted(String.format("%sConfig has been saved to cloud (&a&o%s&r)&r", Myau.clientName, this.name));
+            } else {
+                ChatUtil.sendFormatted(String.format("%sConfig couldn't be saved to cloud (&c&o%s&r)&r", Myau.clientName, this.name));
+            }
+        } catch (Exception e) {
             ((IAccessorMinecraft) mc).getLogger().error("Error saving config: " + e.getMessage());
-            ChatUtil.sendFormatted(String.format("%sConfig couldn't be saved (&c&o%s&r)&r", Myau.clientName, file.getName()));
+            ChatUtil.sendFormatted(String.format("%sConfig couldn't be saved (&c&o%s&r)&r", Myau.clientName, this.name));
         }
     }
 }

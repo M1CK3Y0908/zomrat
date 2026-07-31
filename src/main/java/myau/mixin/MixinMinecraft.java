@@ -48,7 +48,7 @@ public abstract class MixinMinecraft {
             at = {@At("RETURN")}
     )
     private void postStartGame(CallbackInfo callbackInfo) {
-        new Myau();
+        // Myau initialization is now deferred until GuiClientLogin success
     }
 
     @Inject(

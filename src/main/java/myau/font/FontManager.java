@@ -15,8 +15,8 @@ public class FontManager {
     private UFontRenderer vanillaWrapper = null;
 
     public UFontRenderer getFont(int size) {
-        String path = getPathForCurrentMode();
-        if (path == null) {
+        String[] paths = getPathsForCurrentMode();
+        if (paths[0] == null) {
             if (vanillaWrapper == null) {
                 vanillaWrapper = new UFontRenderer("Minecraft", size) {
                     @Override
@@ -44,23 +44,36 @@ public class FontManager {
             return vanillaWrapper; // Minecraft vanilla font
         }
         
-        Map<Integer, UFontRenderer> sizeMap = fontCache.computeIfAbsent(path, k -> new HashMap<>());
-        return sizeMap.computeIfAbsent(size, s -> new UFontRenderer(path, s));
+
+        String cacheKey = paths[0] != null ? paths[0] : "Minecraft";
+        
+        Map<Integer, UFontRenderer> sizeMap = fontCache.computeIfAbsent(cacheKey, k -> new HashMap<>());
+        return sizeMap.computeIfAbsent(size, s -> new UFontRenderer(paths[0], paths[1], s));
     }
 
-    private String getPathForCurrentMode() {
+    private String[] getPathsForCurrentMode() {
         ClientTheme theme = ClientTheme.getInstance();
-        if (theme == null) return "/assets/myau/fonts/misans/MiSansLatin-Semibold.ttf";
+        if (theme == null) return new String[]{"/assets/myau/fonts/misans/MiSansLatin-Semibold.ttf", "/assets/myau/fonts/misans_cn/MiSans-Semibold.ttf"};
         
-        // Font modes: {"Minecraft", "MiSans", "Novo", "Tenacity", "HarmonyOS"}
         int mode = theme.fontMode.getValue();
+        String weight = "Semibold";
         switch (mode) {
-            case 0: return null; // Minecraft
-            case 1: return "/assets/myau/fonts/misans/MiSansLatin-Semibold.ttf";
-            case 2: return "/assets/myau/fonts/novo/SFREGULAR.ttf";
-            case 3: return "/assets/myau/fonts/tenacity/tenacity.ttf";
-            case 4: return "/assets/myau/fonts/yaoyaolingxian/HarmonyOS_Sans_Regular_Italic.ttf";
-            default: return "/assets/myau/fonts/misans/MiSansLatin-Semibold.ttf";
+            case 0: return new String[]{null, null}; // Minecraft
+            case 1: weight = "Regular"; break;
+            case 2: weight = "Normal"; break;
+            case 3: weight = "Medium"; break;
+            case 4: weight = "Semibold"; break;
+            case 5: weight = "Demibold"; break;
+            case 6: weight = "Bold"; break;
+            case 7: weight = "Heavy"; break;
+            case 8: weight = "Light"; break;
+            case 9: weight = "ExtraLight"; break;
+            case 10: weight = "Thin"; break;
         }
+        
+        return new String[]{
+            "/assets/myau/fonts/misans/MiSansLatin-" + weight + ".ttf",
+            "/assets/myau/fonts/misans_cn/MiSans-" + weight + ".ttf"
+        };
     }
 }

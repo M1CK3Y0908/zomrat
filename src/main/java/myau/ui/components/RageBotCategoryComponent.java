@@ -47,6 +47,7 @@ public class RageBotCategoryComponent extends CategoryComponent {
                     rbComp.settings.add(new ModeComponent((ModeProperty) baseProperty, rbComp, 0));
                 }
             }
+            rbComp.settings.add(new BindComponent(rbComp, 0));
             this.modulesInCategory.add(rbComp);
         }
     }

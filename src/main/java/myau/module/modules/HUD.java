@@ -21,6 +21,7 @@ public class HUD extends Module {
     private static final Minecraft mc = Minecraft.getMinecraft();
     
     // Switch Properties
+    public final BooleanProperty hudAnimations = new BooleanProperty("Animations", true);
     public final BooleanProperty showRageBot = new BooleanProperty("RageBot Indicator", true);
     public final BooleanProperty showGold = new BooleanProperty("Gold Indicator", true);
     public final BooleanProperty showZombiesInfo = new BooleanProperty("Zombies Info", true);
@@ -54,12 +55,64 @@ public class HUD extends Module {
     private net.minecraft.entity.EntityLivingBase target = null;
     private net.minecraft.entity.EntityLivingBase lastTarget = null;
     private net.minecraft.entity.EntityLivingBase lastRenderTarget = null;
-    private myau.util.TimerUtil scaleAnimTimer = new myau.util.TimerUtil();
-    private myau.util.TimerUtil targetLostTimer = new myau.util.TimerUtil();
     private myau.util.TimerUtil lastAttackTimer = new myau.util.TimerUtil();
-    private float scaleAnimation = 0.0F;
     private boolean isAnimatingOut = false;
     private boolean targetLost = false;
+
+    // Anim States
+    public class HudAnimState {
+        private long lastUpdateTime = System.currentTimeMillis();
+        private float progress = 0.0f;
+        private boolean targetVisible = false;
+        private float speed = 0.003f; // 333ms total duration
+        
+        public void setVisible(boolean visible, boolean instant) {
+            this.targetVisible = visible;
+            if (instant) {
+                this.progress = visible ? 1.0f : 0.0f;
+            }
+        }
+        
+        public void update() {
+            long now = System.currentTimeMillis();
+            long delta = now - lastUpdateTime;
+            lastUpdateTime = now;
+            
+            float target = targetVisible ? 1.0f : 0.0f;
+            if (progress < target) {
+                progress = Math.min(progress + delta * speed, target);
+            } else if (progress > target) {
+                progress = Math.max(progress - delta * speed, target);
+            }
+        }
+        
+        public float getValue() {
+            // Cubic ease out
+            return 1.0f - (float)Math.pow(1.0f - progress, 3.0f);
+        }
+        
+        public boolean isCompletelyHidden() {
+            return !targetVisible && this.progress <= 0.01f;
+        }
+        
+        public float getSubProgress(float start, float end) {
+            float p = getValue();
+            if (p <= start) return 0.0f;
+            if (p >= end) return 1.0f;
+            return (p - start) / (end - start);
+        }
+    }
+
+    private HudAnimState rbAnim = new HudAnimState();
+    private HudAnimState goldAnim = new HudAnimState();
+    private HudAnimState targetAnim = new HudAnimState();
+
+    private void doScissorBox(float x, float y, float width, float height) {
+        if (width <= 0 || height <= 0) return;
+        ScaledResolution sr = new ScaledResolution(mc);
+        int factor = sr.getScaleFactor();
+        org.lwjgl.opengl.GL11.glScissor((int)(x * factor), (int)(mc.displayHeight - (y + height) * factor), (int)(width * factor), (int)(height * factor));
+    }
 
     public HUD() {
         super("HUD", true, true);
@@ -107,24 +160,32 @@ public class HUD extends Module {
     public void onRender2D(Render2DEvent event) {
         if (!isEnabled() || mc.gameSettings.showDebugInfo) return;
         
+        boolean isDebug = myau.ui.ClickGui.debugHudMode;
+        
         if (showRageBot.getValue()) {
-            drawRageBotIndicator(false);
+            drawRageBotIndicator(isDebug);
+        } else {
+            rbAnim.setVisible(false, true);
         }
         
         if (showGold.getValue()) {
-            drawGoldIndicator(false);
+            drawGoldIndicator(isDebug);
+        } else {
+            goldAnim.setVisible(false, true);
         }
         
         if (showZombiesInfo.getValue()) {
-            drawZombiesInfoIndicator(false);
+            drawZombiesInfoIndicator(isDebug);
         }
         
         if (showTargetHUD.getValue()) {
-            drawTargetHUD(false);
+            drawTargetHUD(isDebug);
+        } else {
+            targetAnim.setVisible(false, true);
         }
         
         if (showWatermark.getValue()) {
-            drawWatermark(false);
+            drawWatermark(isDebug);
         }
     }
     
@@ -137,69 +198,24 @@ public class HUD extends Module {
             return this.lastTarget;
         }
         return null;
-    }
-
-    private void updateScaleAnimation() {
-        long elapsedTime = scaleAnimTimer.getElapsedTime();
-        float animationDuration = 200.0F;
-        if (!isAnimatingOut) {
-            scaleAnimation = Math.min(elapsedTime / animationDuration, 1.0F);
-        } else {
-            scaleAnimation = Math.max(1.0F - (elapsedTime / animationDuration), 0.0F);
-        }
-        scaleAnimation = 1.0F - (float) Math.pow(1.0F - scaleAnimation, 4.0F);
-    }
-
-    public void drawTargetHUD(boolean isEditMode) {
-        net.minecraft.entity.EntityLivingBase currentTarget = this.resolveTarget();
+    }    public void drawTargetHUD(boolean isEditMode) {
+        net.minecraft.entity.EntityLivingBase currentTarget = resolveTarget();
         if (isEditMode) {
             this.target = mc.thePlayer;
-            scaleAnimation = 1.0f;
-            renderTargetHUDPanel(true);
-            return;
+            targetAnim.setVisible(true, true);
+        } else {
+            if (currentTarget != null) {
+                this.target = currentTarget;
+                this.lastRenderTarget = currentTarget;
+            }
+            targetAnim.setVisible(currentTarget != null, !hudAnimations.getValue());
         }
-
-        if (currentTarget != null) {
-            targetLost = false;
-            if (!isAnimatingOut) {
-                if (this.target != currentTarget) {
-                    if (this.target == null) scaleAnimTimer.reset();
-                    this.target = currentTarget;
-                    this.lastRenderTarget = currentTarget;
-                }
-                updateScaleAnimation();
-                renderTargetHUDPanel(false);
-            }
-        } else if (this.target != null) {
-            if (!targetLost) {
-                targetLost = true;
-                targetLostTimer.reset();
-            }
-            if (targetLostTimer.hasTimeElapsed(50L)) {
-                isAnimatingOut = true;
-                scaleAnimTimer.reset();
-                this.target = null;
-            } else {
-                renderTargetHUDPanel(false);
-            }
-        }
-
-        if (isAnimatingOut) {
-            updateScaleAnimation();
-            if (scaleAnimation > 0.0F && lastRenderTarget != null) {
-                this.target = lastRenderTarget;
-                renderTargetHUDPanel(false);
-                this.target = null;
-            } else if (scaleAnimation <= 0.0F) {
-                isAnimatingOut = false;
-                targetLost = false;
-                lastRenderTarget = null;
-            }
-        }
-    }
-
-    private void renderTargetHUDPanel(boolean isEditMode) {
-        net.minecraft.entity.EntityLivingBase targetToRender = this.target;
+        
+        targetAnim.update();
+        
+        if (targetAnim.isCompletelyHidden()) return;
+        
+        net.minecraft.entity.EntityLivingBase targetToRender = isEditMode ? this.target : this.lastRenderTarget;
         if (targetToRender == null) return;
         
         float x = targetHUDX.getValue();
@@ -210,52 +226,82 @@ public class HUD extends Module {
         ScaledResolution sr = new ScaledResolution(mc);
         boolean isRight = x > (sr.getScaledWidth() / 2f);
         
-        float finalScale = isEditMode ? 1.0f : scaleAnimation;
+        float lineAlpha = targetAnim.getSubProgress(0.0f, 0.4f);
+        float bgProgress = targetAnim.getSubProgress(0.3f, 1.0f);
+        float textAlpha = targetAnim.getSubProgress(0.5f, 1.0f);
         
-        GlStateManager.pushMatrix();
-        GlStateManager.translate(x + width/2, y + height/2, 0);
-        GlStateManager.scale(finalScale, finalScale, 1.0f);
-        GlStateManager.translate(-(x + width/2), -(y + height/2), 0);
+        int themeColor = myau.module.modules.ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
+        int r = (themeColor >> 16) & 0xFF;
+        int g = (themeColor >> 8) & 0xFF;
+        int b = themeColor & 0xFF;
+        int lineRgba = new Color(r, g, b, (int)(255 * lineAlpha)).getRGB();
+        int textRgba = new Color(255, 255, 255, (int)(255 * textAlpha)).getRGB();
+        int hpThemeRgba = new Color(r, g, b, (int)(255 * textAlpha)).getRGB();
         
         float health = targetToRender.getHealth();
         float maxHealth = targetToRender.getMaxHealth();
-        
-        net.minecraft.client.gui.Gui.drawRect((int)x, (int)y, (int)(x + width), (int)(y + height), new Color(20, 20, 20, 200).getRGB());
-        
-        int themeColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
+        float healthRatio = Math.min(Math.max(health / maxHealth, 0.0f), 1.0f);
         
         if (isRight) {
-            net.minecraft.client.gui.Gui.drawRect((int)(x + width - 2), (int)y, (int)(x + width), (int)(y + height), themeColor);
+            net.minecraft.client.gui.Gui.drawRect((int)(x + width - 2), (int)y, (int)(x + width), (int)(y + height), lineRgba);
             
-            String name = targetToRender.getName();
-            getFontRenderer().drawString(name, (int)(x + width - 10 - getFontRenderer().getStringWidth(name)), (int)y + 5, -1);
+            int currentBgWidth = (int)((width - 2) * bgProgress);
+            int bgStartX = (int)(x + width - 2) - currentBgWidth;
             
-            float healthRatio = Math.min(Math.max(health / maxHealth, 0.0f), 1.0f);
-            net.minecraft.client.gui.Gui.drawRect((int)x + 10, (int)y + 20, (int)(x + width - 10), (int)(y + 25), new Color(40, 40, 40, 200).getRGB());
-            net.minecraft.client.gui.Gui.drawRect((int)(x + width - 10 - (width - 20) * healthRatio), (int)y + 20, (int)(x + width - 10), (int)(y + 25), themeColor);
-            
-            String hpText = String.format("%.1f \u2764", health / 2.0f);
-            getFontRenderer().drawString(hpText, (int)x + 10, (int)y + 5, themeColor);
+            if (currentBgWidth > 0) {
+                net.minecraft.client.gui.Gui.drawRect(bgStartX, (int)y, (int)(x + width - 2), (int)(y + height), new Color(20, 20, 20, 240).getRGB());
+                
+                org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+                doScissorBox(bgStartX, y, currentBgWidth, height);
+                
+                String name = targetToRender.getName();
+                getFontRenderer().drawString(name, (int)(x + width - 10 - getFontRenderer().getStringWidth(name)), (int)y + 5, textRgba);
+                
+                net.minecraft.client.gui.Gui.drawRect((int)x + 10, (int)y + 20, (int)(x + width - 10), (int)(y + 25), new Color(40, 40, 40, (int)(200 * textAlpha)).getRGB());
+                net.minecraft.client.gui.Gui.drawRect((int)(x + width - 10 - (width - 20) * healthRatio), (int)y + 20, (int)(x + width - 10), (int)(y + 25), hpThemeRgba);
+                
+                String hpText = String.format("%.1f \u2764", health / 2.0f);
+                getFontRenderer().drawString(hpText, (int)x + 10, (int)y + 5, hpThemeRgba);
+                
+                org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+            }
         } else {
-            net.minecraft.client.gui.Gui.drawRect((int)x, (int)y, (int)(x + 2), (int)(y + height), themeColor);
+            net.minecraft.client.gui.Gui.drawRect((int)x, (int)y, (int)(x + 2), (int)(y + height), lineRgba);
             
-            getFontRenderer().drawString(targetToRender.getName(), (int)x + 10, (int)y + 5, -1);
+            int currentBgWidth = (int)((width - 2) * bgProgress);
             
-            float healthRatio = Math.min(Math.max(health / maxHealth, 0.0f), 1.0f);
-            net.minecraft.client.gui.Gui.drawRect((int)x + 10, (int)y + 20, (int)(x + width - 10), (int)(y + 25), new Color(40, 40, 40, 200).getRGB());
-            net.minecraft.client.gui.Gui.drawRect((int)x + 10, (int)y + 20, (int)(x + 10 + (width - 20) * healthRatio), (int)(y + 25), themeColor);
-            
-            String hpText = String.format("%.1f \u2764", health / 2.0f);
-            getFontRenderer().drawString(hpText, (int)(x + width - 10 - getFontRenderer().getStringWidth(hpText)), (int)y + 5, themeColor);
+            if (currentBgWidth > 0) {
+                net.minecraft.client.gui.Gui.drawRect((int)x + 2, (int)y, (int)(x + 2) + currentBgWidth, (int)(y + height), new Color(20, 20, 20, 240).getRGB());
+                
+                org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+                doScissorBox(x + 2, y, currentBgWidth, height);
+                
+                getFontRenderer().drawString(targetToRender.getName(), (int)x + 10, (int)y + 5, textRgba);
+                
+                net.minecraft.client.gui.Gui.drawRect((int)x + 10, (int)y + 20, (int)(x + width - 10), (int)(y + 25), new Color(40, 40, 40, (int)(200 * textAlpha)).getRGB());
+                net.minecraft.client.gui.Gui.drawRect((int)x + 10, (int)y + 20, (int)(x + 10 + (width - 20) * healthRatio), (int)(y + 25), hpThemeRgba);
+                
+                String hpText = String.format("%.1f \u2764", health / 2.0f);
+                getFontRenderer().drawString(hpText, (int)(x + width - 10 - getFontRenderer().getStringWidth(hpText)), (int)y + 5, hpThemeRgba);
+                
+                org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+            }
         }
-        
-        GlStateManager.popMatrix();
     }
     
     // --- Other Indicators ---
 
+    private String getWatermarkText() {
+        String base = Myau.name + " | FPS: " + Minecraft.getDebugFPS() + " | v" + Myau.version;
+        if (myau.auth.WebClient.isLoggedIn) {
+            String role = myau.auth.WebClient.currentRole != null && !myau.auth.WebClient.currentRole.isEmpty() ? myau.auth.WebClient.currentRole : "User";
+            base += " | " + myau.auth.WebClient.currentUsername + " | UID: " + myau.auth.WebClient.currentUid + " | " + role;
+        }
+        return base;
+    }
+
     public void drawWatermark(boolean isEditMode) {
-        String text = Myau.name + " | FPS: " + Minecraft.getDebugFPS() + " | v" + Myau.version;
+        String text = getWatermarkText();
         
         int x = watermarkX.getValue();
         int y = watermarkY.getValue();
@@ -275,42 +321,77 @@ public class HUD extends Module {
     public void drawRageBotIndicator(boolean isEditMode) {
         Module rb = Myau.moduleManager.getModule(RageBot.class);
         boolean rbOn = rb != null && rb.isEnabled();
+        
+        rbAnim.setVisible(rbOn || isEditMode, isEditMode || !hudAnimations.getValue());
+        rbAnim.update();
+        
+        if (rbAnim.isCompletelyHidden()) return;
+        
         String rbText = "RageBot: " + (rbOn ? "ON" : "OFF");
+        if (rb instanceof RageBot) {
+            RageBot rageBot = (RageBot) rb;
+            if (rageBot.swap.getValue()) rbText += " | Swap";
+            if (rageBot.silentAim.getValue()) rbText += " | SilentAim";
+        }
         
         int x = rageBotX.getValue();
         int y = rageBotY.getValue();
-        int width = 90;
+        int width = getRageBotWidth();
         int height = 22;
         
         ScaledResolution sr = new ScaledResolution(mc);
         boolean isRight = x > (sr.getScaledWidth() / 2f);
         
-        net.minecraft.client.gui.Gui.drawRect(x, y, x + width, y + height, new Color(20, 20, 20, 240).getRGB());
+        float lineAlpha = rbAnim.getSubProgress(0.0f, 0.4f);
+        float bgProgress = rbAnim.getSubProgress(0.3f, 1.0f);
+        float textAlpha = rbAnim.getSubProgress(0.5f, 1.0f);
         
-        int themeColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
+        int themeColor = myau.module.modules.ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
+        int r = (themeColor >> 16) & 0xFF;
+        int g = (themeColor >> 8) & 0xFF;
+        int b = themeColor & 0xFF;
+        int lineRgba = new Color(r, g, b, (int)(255 * lineAlpha)).getRGB();
+        int textRgba = new Color(255, 255, 255, (int)(255 * textAlpha)).getRGB();
+        
+        int textY = y + 6;
         
         if (isRight) {
-            net.minecraft.client.gui.Gui.drawRect(x + width - 2, y, x + width, y + height, themeColor);
-            getFontRenderer().drawString(rbText, x + width - 10 - getFontRenderer().getStringWidth(rbText), y + 5, rbOn ? -1 : new Color(170, 170, 170).getRGB());
+            net.minecraft.client.gui.Gui.drawRect(x + width - 2, y, x + width, y + height, lineRgba);
+            int currentBgWidth = (int)((width - 2) * bgProgress);
+            int bgStartX = x + width - 2 - currentBgWidth;
+            
+            if (currentBgWidth > 0) {
+                net.minecraft.client.gui.Gui.drawRect(bgStartX, y, x + width - 2, y + height, new Color(20, 20, 20, 240).getRGB());
+                org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+                doScissorBox(bgStartX, y, currentBgWidth, height);
+                getFontRenderer().drawString(rbText, x + width - 10 - getFontRenderer().getStringWidth(rbText), textY, rbOn ? textRgba : new Color(170, 170, 170, (int)(255 * textAlpha)).getRGB());
+                org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+            }
         } else {
-            net.minecraft.client.gui.Gui.drawRect(x, y, x + 2, y + height, themeColor);
-            getFontRenderer().drawString(rbText, x + 10, y + 5, rbOn ? -1 : new Color(170, 170, 170).getRGB());
+            net.minecraft.client.gui.Gui.drawRect(x, y, x + 2, y + height, lineRgba);
+            int currentBgWidth = (int)((width - 2) * bgProgress);
+            
+            if (currentBgWidth > 0) {
+                net.minecraft.client.gui.Gui.drawRect(x + 2, y, x + 2 + currentBgWidth, y + height, new Color(20, 20, 20, 240).getRGB());
+                org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+                doScissorBox(x + 2, y, currentBgWidth, height);
+                getFontRenderer().drawString(rbText, x + 10, textY, rbOn ? textRgba : new Color(170, 170, 170, (int)(255 * textAlpha)).getRGB());
+                org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+            }
         }
     }
     
     public void drawGoldIndicator(boolean isEditMode) {
-        if (!isEditMode && lastGold <= 0) return;
-        
         long elapsed = System.currentTimeMillis() - goldTimer;
-        if (!isEditMode && elapsed > 3000) return; 
+        boolean shouldShow = (elapsed <= 2000 && lastGold > 0) || isEditMode;
         
-        float alpha = 1.0f;
-        if (!isEditMode && elapsed > 2000) {
-            alpha = 1.0f - ((elapsed - 2000) / 1000f);
-        }
+        goldAnim.setVisible(shouldShow, isEditMode || !hudAnimations.getValue());
+        goldAnim.update();
+        
+        if (goldAnim.isCompletelyHidden()) return;
         
         ScaledResolution sr = new ScaledResolution(mc);
-        int width = 100;
+        int width = getGoldWidth(isEditMode);
         int height = 25;
         
         if (goldX.getValue() == -1) goldX.setValue(sr.getScaledWidth() / 2 - width / 2);
@@ -318,45 +399,46 @@ public class HUD extends Module {
         
         int gx = goldX.getValue();
         int gy = goldY.getValue();
-        
         boolean isRight = gx > (sr.getScaledWidth() / 2f);
         
-        int bgAlpha = (int)(240 * alpha);
-        net.minecraft.client.gui.Gui.drawRect(gx, gy, gx + width, gy + height, new Color(20, 20, 20, bgAlpha).getRGB());
+        float lineAlpha = goldAnim.getSubProgress(0.0f, 0.4f);
+        float bgProgress = goldAnim.getSubProgress(0.3f, 1.0f);
+        float textAlpha = goldAnim.getSubProgress(0.5f, 1.0f);
         
-        int themeColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
+        int themeColor = myau.module.modules.ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
         int r = (themeColor >> 16) & 0xFF;
         int g = (themeColor >> 8) & 0xFF;
         int b = themeColor & 0xFF;
-        int leftBarColor = new Color(r, g, b, (int)(255 * alpha)).getRGB();
-        
-        if (isRight) {
-            net.minecraft.client.gui.Gui.drawRect(gx + width - 2, gy, gx + width, gy + height, leftBarColor);
-        } else {
-            net.minecraft.client.gui.Gui.drawRect(gx, gy, gx + 2, gy + height, leftBarColor);
-        }
-        
-        float scale = 1.0f;
-        if (!isEditMode) {
-            textAnim.update();
-            scale = textAnim.getValue();
-        }
+        int lineRgba = new Color(r, g, b, (int)(255 * lineAlpha)).getRGB();
+        int textRgba = new Color(255, 215, 0, (int)(255 * textAlpha)).getRGB();
         
         String text = "+" + (isEditMode ? 10 : lastGold) + " Gold";
-        int textW = getFontRenderer().getStringWidth(text);
-        int textX = gx + width / 2; 
         int textY = gy + 8;
         
-        int goldTextColor = new Color(255, 215, 0, (int)(255 * alpha)).getRGB();
-        
-        GlStateManager.pushMatrix();
-        GlStateManager.translate(textX, textY + 4, 0);
-        GlStateManager.scale(scale, scale, 1);
-        GlStateManager.translate(-textX, -(textY + 4), 0);
-        
-        getFontRenderer().drawString(text, textX - textW / 2, textY, goldTextColor);
-        
-        GlStateManager.popMatrix();
+        if (isRight) {
+            net.minecraft.client.gui.Gui.drawRect(gx + width - 2, gy, gx + width, gy + height, lineRgba);
+            int currentBgWidth = (int)((width - 2) * bgProgress);
+            int bgStartX = gx + width - 2 - currentBgWidth;
+            
+            if (currentBgWidth > 0) {
+                net.minecraft.client.gui.Gui.drawRect(bgStartX, gy, gx + width - 2, gy + height, new Color(20, 20, 20, 240).getRGB());
+                org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+                doScissorBox(bgStartX, gy, currentBgWidth, height);
+                getFontRenderer().drawString(text, gx + width - 10 - getFontRenderer().getStringWidth(text), textY, textRgba);
+                org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+            }
+        } else {
+            net.minecraft.client.gui.Gui.drawRect(gx, gy, gx + 2, gy + height, lineRgba);
+            int currentBgWidth = (int)((width - 2) * bgProgress);
+            
+            if (currentBgWidth > 0) {
+                net.minecraft.client.gui.Gui.drawRect(gx + 2, gy, gx + 2 + currentBgWidth, gy + height, new Color(20, 20, 20, 240).getRGB());
+                org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+                doScissorBox(gx + 2, gy, currentBgWidth, height);
+                getFontRenderer().drawString(text, gx + 10, textY, textRgba);
+                org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+            }
+        }
     }
     
     public void drawZombiesInfoIndicator(boolean isEditMode) {
@@ -457,5 +539,26 @@ public class HUD extends Module {
             
             currentY += 35;
         }
+    }
+
+    public int getWatermarkWidth() {
+        return getFontRenderer() != null ? getFontRenderer().getStringWidth(getWatermarkText()) + 12 : 150;
+    }
+
+    public int getRageBotWidth() {
+        Module rb = Myau.moduleManager.getModule(RageBot.class);
+        boolean rbOn = rb != null && rb.isEnabled();
+        String rbText = "RageBot: " + (rbOn ? "ON" : "OFF");
+        if (rb instanceof RageBot) {
+            RageBot rageBot = (RageBot) rb;
+            if (rageBot.swap.getValue()) rbText += " | Swap";
+            if (rageBot.silentAim.getValue()) rbText += " | SilentAim";
+        }
+        return getFontRenderer() != null ? getFontRenderer().getStringWidth(rbText) + 20 : 90;
+    }
+
+    public int getGoldWidth(boolean isEditMode) {
+        String text = "+" + (isEditMode ? 10 : lastGold) + " Gold";
+        return getFontRenderer() != null ? getFontRenderer().getStringWidth(text) + 20 : 100;
     }
 }

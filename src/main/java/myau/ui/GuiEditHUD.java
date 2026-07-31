@@ -9,6 +9,7 @@ import net.minecraft.client.gui.ScaledResolution;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 public class GuiEditHUD extends GuiScreen {
     private List<DraggableElement> elements = new ArrayList<>();
@@ -22,26 +23,25 @@ public class GuiEditHUD extends GuiScreen {
         if (hud.goldX.getValue() == -1) hud.goldX.setValue(sr.getScaledWidth() / 2 - 50);
         if (hud.goldY.getValue() == -1) hud.goldY.setValue(sr.getScaledHeight() / 2 + 30);
         
-        // This makes it extremely easy to add future indicators
-        // Just add them to this list with their dimensions and render method!
+        // Dynamic width elements
         if (hud.showRageBot.getValue()) {
-            elements.add(new DraggableElement("RageBot Indicator", hud.rageBotX, hud.rageBotY, 90, 22, () -> hud.drawRageBotIndicator(true)));
+            elements.add(new DraggableElement("RageBot Indicator", hud.rageBotX, hud.rageBotY, () -> hud.getRageBotWidth(), () -> 22, () -> hud.drawRageBotIndicator(true)));
         }
         
         if (hud.showGold.getValue()) {
-            elements.add(new DraggableElement("Gold Indicator", hud.goldX, hud.goldY, 100, 25, () -> hud.drawGoldIndicator(true)));
+            elements.add(new DraggableElement("Gold Indicator", hud.goldX, hud.goldY, () -> hud.getGoldWidth(true), () -> 25, () -> hud.drawGoldIndicator(true)));
         }
         
         if (hud.showZombiesInfo.getValue()) {
-            elements.add(new DraggableElement("Zombies Info", hud.zombiesInfoX, hud.zombiesInfoY, 200, 85, () -> hud.drawZombiesInfoIndicator(true)));
+            elements.add(new DraggableElement("Zombies Info", hud.zombiesInfoX, hud.zombiesInfoY, () -> 250, () -> 45 /* approximated */, () -> hud.drawZombiesInfoIndicator(true)));
         }
         
         if (hud.showTargetHUD.getValue()) {
-            elements.add(new DraggableElement("TargetHUD", hud.targetHUDX, hud.targetHUDY, 140, 45, () -> hud.drawTargetHUD(true)));
+            elements.add(new DraggableElement("TargetHUD", hud.targetHUDX, hud.targetHUDY, () -> 140, () -> 45, () -> hud.drawTargetHUD(true)));
         }
         
         if (hud.showWatermark.getValue()) {
-            elements.add(new DraggableElement("Watermark", hud.watermarkX, hud.watermarkY, 150, 18, () -> hud.drawWatermark(true)));
+            elements.add(new DraggableElement("Watermark", hud.watermarkX, hud.watermarkY, () -> hud.getWatermarkWidth(), () -> 18, () -> hud.drawWatermark(true)));
         }
     }
     
@@ -57,10 +57,12 @@ public class GuiEditHUD extends GuiScreen {
             // Draw a white bounding box to indicate it is draggable
             int x = el.xProp.getValue();
             int y = el.yProp.getValue();
-            net.minecraft.client.gui.Gui.drawRect(x, y, x + el.width, y + 1, -1); // Top
-            net.minecraft.client.gui.Gui.drawRect(x, y + el.height - 1, x + el.width, y + el.height, -1); // Bottom
-            net.minecraft.client.gui.Gui.drawRect(x, y, x + 1, y + el.height, -1); // Left
-            net.minecraft.client.gui.Gui.drawRect(x + el.width - 1, y, x + el.width, y + el.height, -1); // Right
+            int elWidth = el.widthSupplier.get();
+            int elHeight = el.heightSupplier.get();
+            net.minecraft.client.gui.Gui.drawRect(x, y, x + elWidth, y + 1, -1); // Top
+            net.minecraft.client.gui.Gui.drawRect(x, y + elHeight - 1, x + elWidth, y + elHeight, -1); // Bottom
+            net.minecraft.client.gui.Gui.drawRect(x, y, x + 1, y + elHeight, -1); // Left
+            net.minecraft.client.gui.Gui.drawRect(x + elWidth - 1, y, x + elWidth, y + elHeight, -1); // Right
         }
     }
     
@@ -88,18 +90,18 @@ public class GuiEditHUD extends GuiScreen {
     private static class DraggableElement {
         String name;
         IntProperty xProp, yProp;
-        int width, height;
+        Supplier<Integer> widthSupplier, heightSupplier;
         Runnable renderCallback;
         
         boolean dragging = false;
         int dragOffsetX, dragOffsetY;
         
-        public DraggableElement(String name, IntProperty xProp, IntProperty yProp, int width, int height, Runnable renderCallback) {
+        public DraggableElement(String name, IntProperty xProp, IntProperty yProp, Supplier<Integer> widthSupplier, Supplier<Integer> heightSupplier, Runnable renderCallback) {
             this.name = name;
             this.xProp = xProp;
             this.yProp = yProp;
-            this.width = width;
-            this.height = height;
+            this.widthSupplier = widthSupplier;
+            this.heightSupplier = heightSupplier;
             this.renderCallback = renderCallback;
         }
         
@@ -114,7 +116,9 @@ public class GuiEditHUD extends GuiScreen {
             if (button == 0) { // Left click
                 int x = xProp.getValue();
                 int y = yProp.getValue();
-                if (mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + height) {
+                int w = widthSupplier.get();
+                int h = heightSupplier.get();
+                if (mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h) {
                     dragging = true;
                     dragOffsetX = mouseX - x;
                     dragOffsetY = mouseY - y;

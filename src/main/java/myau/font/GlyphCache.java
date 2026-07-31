@@ -76,6 +76,10 @@ public class GlyphCache {
         resetCache();
     }
 
+    void addFallbackFont(Font font) {
+        usedFonts.add(font);
+    }
+
     GlyphVector layoutGlyphVector(Font font, char[] text, int start, int limit, int layoutFlags) {
         if (!fontCache.containsKey(font)) {
             fontCache.put(font, fontCache.size());

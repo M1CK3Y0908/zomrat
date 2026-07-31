@@ -128,6 +128,10 @@ public class StringCache {
         cacheDightGlyphs();
     }
 
+    public void addFallbackFont(Font font) {
+        glyphCache.addFallbackFont(font);
+    }
+
     private void cacheDightGlyphs() {
         digitGlyphsReady = false;
         digitGlyphs[Font.PLAIN] = cacheString("0123456789").glyphs;

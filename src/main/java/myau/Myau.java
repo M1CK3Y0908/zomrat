@@ -2,10 +2,8 @@ package myau;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import me.ksyz.accountmanager.AccountManager;
-import myau.command.CommandManager;
-import myau.command.commands.*;
 import myau.config.Config;
+import myau.config.GuiConfig;
 import myau.event.EventManager;
 import myau.management.*;
 import myau.module.Module;
@@ -25,7 +23,8 @@ import java.util.Objects;
 public class Myau {
     public static String name = "Arcadium";
     public static String clientName = "&7[&cArcadium&7]&r ";
-    public static String version;
+    public static String version = "0.0.1";
+    public static myau.auth.WebClient webClient;
     public static RotationManager rotationManager;
     public static FloatManager floatManager;
     public static BlinkManager blinkManager;
@@ -36,7 +35,6 @@ public class Myau {
     public static TargetManager targetManager;
     public static PropertyManager propertyManager;
     public static ModuleManager moduleManager;
-    public static CommandManager commandManager;
     public static myau.font.FontManager fontManager;
 
     public Myau() {
@@ -54,7 +52,6 @@ public class Myau {
         targetManager = new TargetManager();
         propertyManager = new PropertyManager();
         moduleManager = new ModuleManager();
-        commandManager = new CommandManager();
         fontManager = new myau.font.FontManager();
         fontManager.init();
         EventManager.register(rotationManager);
@@ -63,7 +60,6 @@ public class Myau {
         EventManager.register(delayManager);
         EventManager.register(lagManager);
         EventManager.register(moduleManager);
-        EventManager.register(commandManager);
         moduleManager.modules.put(RageBot.class, new RageBot());
         moduleManager.modules.put(Chams.class, new Chams());
         moduleManager.modules.put(ESP.class, new ESP());
@@ -83,21 +79,6 @@ public class Myau {
         moduleManager.modules.put(ViewClip.class, new ViewClip());
         moduleManager.modules.put(BulletTrails.class, new BulletTrails());
         moduleManager.modules.put(ClientTheme.class, new ClientTheme());
-        commandManager.commands.add(new BindCommand());
-        commandManager.commands.add(new ConfigCommand());
-        commandManager.commands.add(new DenickCommand());
-        commandManager.commands.add(new FriendCommand());
-        commandManager.commands.add(new HelpCommand());
-        commandManager.commands.add(new HideCommand());
-        commandManager.commands.add(new IgnCommand());
-        commandManager.commands.add(new ItemCommand());
-        commandManager.commands.add(new ListCommand());
-        commandManager.commands.add(new ModuleCommand());
-        commandManager.commands.add(new PlayerCommand());
-        commandManager.commands.add(new ShowCommand());
-        commandManager.commands.add(new TargetCommand());
-        commandManager.commands.add(new ToggleCommand());
-        commandManager.commands.add(new VclipCommand());
         for (Module module : moduleManager.modules.values()) {
             ArrayList<Property<?>> properties = new ArrayList<>();
             for (final Field field : module.getClass().getDeclaredFields()) {
@@ -117,24 +98,69 @@ public class Myau {
             EventManager.register(module);
         }
         Config config = new Config("default", true);
-        if (config.file.exists()) {
-            config.load();
-        }
+        config.load();
         if (friendManager.file.exists()) {
             friendManager.load();
         }
         if (targetManager.file.exists()) {
             targetManager.load();
         }
-        Runtime.getRuntime().addShutdownHook(new Thread(config::save));
+        GuiConfig.init();
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            config.save();
+            GuiConfig.save();
+        }));
 
-        try (InputStreamReader reader = new InputStreamReader(Objects.requireNonNull(Myau.class.getResourceAsStream("/version.json")), StandardCharsets.UTF_8)) {
-            JsonObject modInfo = new JsonParser().parse(reader).getAsJsonObject();
-            version = modInfo.get("version").getAsString();
-        } catch (Exception e) {
-            version = "dev";
-        }
-
-        AccountManager.init();
+        // Check version
+        new Thread(() -> {
+            try {
+                java.net.URL url = new java.net.URL(myau.auth.WebClient.API_BASE + "/client/status");
+                java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                if (conn.getResponseCode() == 200) {
+                    java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(conn.getInputStream(), "utf-8"));
+                    StringBuilder response = new StringBuilder();
+                    String line;
+                    while ((line = br.readLine()) != null) response.append(line.trim());
+                    com.google.gson.JsonObject res = new com.google.gson.JsonParser().parse(response.toString()).getAsJsonObject();
+                    if (res.has("success") && res.get("success").getAsBoolean()) {
+                        com.google.gson.JsonObject settings = res.getAsJsonObject("settings");
+                        if (settings.has("client_version")) {
+                            String cloudVersion = settings.get("client_version").getAsString();
+                            if (!version.equals(cloudVersion)) {
+                                try {
+                                    if (java.awt.SystemTray.isSupported()) {
+                                        java.awt.SystemTray tray = java.awt.SystemTray.getSystemTray();
+                                        java.awt.Image image = new java.awt.image.BufferedImage(1, 1, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+                                        java.awt.TrayIcon trayIcon = new java.awt.TrayIcon(image, "Arcadium");
+                                        trayIcon.setImageAutoSize(true);
+                                        tray.add(trayIcon);
+                                        trayIcon.displayMessage("Arcadium 更新提示", "发现新版本 " + cloudVersion + "！\n请前往官网下载最新版本！", java.awt.TrayIcon.MessageType.WARNING);
+                                        // 延迟 3 秒，让系统通知有时间显示，然后直接崩溃
+                                        Thread.sleep(3000);
+                                    }
+                                } catch (Exception ex) {}
+                                
+                                try {
+                                    Class<?> fmlClass = Class.forName("net.minecraftforge.fml.common.FMLCommonHandler");
+                                    Object instance = fmlClass.getMethod("instance").invoke(null);
+                                    fmlClass.getMethod("exitJava", int.class, boolean.class).invoke(instance, 0, true);
+                                } catch (Exception e) {
+                                    // Fallback to Unsafe crash if FML reflection fails
+                                    try {
+                                        java.lang.reflect.Field f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+                                        f.setAccessible(true);
+                                        sun.misc.Unsafe unsafe = (sun.misc.Unsafe) f.get(null);
+                                        unsafe.putAddress(0, 0); // Segfault
+                                    } catch (Exception ex) {}
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }).start();
     }
 }

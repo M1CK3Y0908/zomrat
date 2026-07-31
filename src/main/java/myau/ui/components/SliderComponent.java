@@ -32,17 +32,26 @@ public class SliderComponent implements Component {
         int width = parentModule.category.getWidth() - 20;
 
         UFontRenderer font = Myau.fontManager.getFont(16);
-        font.drawString(slider.getName() + ": " + slider.getValueColorString(), x + 10, y + 2, -1);
+        font.drawString(slider.getName(), x + 10, y + 2, -1);
+        String valStr = slider.getValueColorString();
+        font.drawString(valStr, x + width - 10 - font.getStringWidth(valStr), y + 2, -1);
 
         int sliderY = y + 15;
-        int sliderBgColor = new Color(40, 40, 40).getRGB();
+        int sliderBgColor = new Color(30, 30, 30, 200).getRGB();
         int clientColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), (parentModule.offsetY + offsetY) * 5L);
         
-        net.minecraft.client.gui.Gui.drawRect(x + 10, sliderY, x + width - 10, sliderY + 4, sliderBgColor);
+        // Background track (thicker)
+        net.minecraft.client.gui.Gui.drawRect(x + 10, sliderY, x + width - 10, sliderY + 5, sliderBgColor);
+        
+        // Filled track
         if (sliderWidth > 0) {
-            net.minecraft.client.gui.Gui.drawRect(x + 10, sliderY, x + 10 + (int)sliderWidth, sliderY + 4, clientColor);
+            net.minecraft.client.gui.Gui.drawRect(x + 10, sliderY, x + 10 + (int)sliderWidth, sliderY + 5, clientColor);
         }
-        net.minecraft.client.gui.Gui.drawRect(x + 10 + (int)sliderWidth - 2, sliderY - 2, x + 10 + (int)sliderWidth + 2, sliderY + 6, -1);
+        
+        // Modern handle (small square)
+        int handleX = x + 10 + (int)sliderWidth;
+        net.minecraft.client.gui.Gui.drawRect(handleX - 3, sliderY - 2, handleX + 3, sliderY + 7, new Color(20, 20, 20).getRGB()); // Shadow/Outline
+        net.minecraft.client.gui.Gui.drawRect(handleX - 2, sliderY - 1, handleX + 2, sliderY + 6, clientColor); // Inner handle
     }
 
     public void setComponentStartAt(int newOffsetY) {

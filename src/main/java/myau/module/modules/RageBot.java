@@ -467,6 +467,7 @@ public class RageBot extends Module {
                 double depth = bb.maxZ - bb.minZ;
 
                 // === Advanced Prediction ===
+                boolean isBaby = height < 1.0;
                 double predX = 0, predZ = 0, predY = 0;
                 if (getActivePredict()) {
                     double predFactor = getManualPredictionFactor();
@@ -495,9 +496,12 @@ public class RageBot extends Module {
                     double avgMZ = hist[0][1] * 0.5 + hist[1][1] * 0.3 + hist[2][1] * 0.2;
                     double avgMY = hist[0][2] * 0.5 + hist[1][2] * 0.3 + hist[2][2] * 0.2;
 
-                    // Speed-adaptive boost for fast movers (baby zombies)
+                    // Speed-adaptive boost for fast movers
                     double avgSpeed = Math.sqrt(avgMX * avgMX + avgMZ * avgMZ);
-                    double speedBoost = avgSpeed > 0.15 ? 1.0 + (avgSpeed - 0.15) * 2.5 : 1.0;
+                    double speedBoost = avgSpeed > 0.15 ? 1.0 + (avgSpeed - 0.15) * 1.5 : 1.0;
+                    if (isBaby) {
+                        speedBoost *= 0.7; // Reduce prediction for baby zombies by 30%
+                    }
 
                     predX = avgMX * predFactor * speedBoost;
                     predZ = avgMZ * predFactor * speedBoost;
@@ -538,7 +542,6 @@ public class RageBot extends Module {
                     Math.pow(this.target.posX - this.target.lastTickPosX, 2) +
                     Math.pow(this.target.posZ - this.target.lastTickPosZ, 2)
                 );
-                boolean isBaby = height < 1.0;
                 boolean isHighSpeed = entitySpeed > 0.15;
 
                 double targetX, targetY, targetZ;
@@ -564,12 +567,9 @@ public class RageBot extends Module {
                     targetX = Math.max(pbMinX, Math.min(playerEyeX, pbMaxX));
                     targetZ = Math.max(pbMinZ, Math.min(playerEyeZ, pbMaxZ));
 
-                    // Dynamic aim height for baby zombies: 30%-50% of height
-                    // For high-speed normal mobs: 70%-85%
+                    // Dynamic aim height
                     if (isBaby) {
-                        double dynamicHeight = 0.3 + (entitySpeed * 0.5); // faster = aim slightly higher
-                        dynamicHeight = Math.min(dynamicHeight, 0.5);
-                        targetY = pbMinY + height * dynamicHeight;
+                        targetY = pbMinY + height * 0.15; // Aim at extremely low body/feet part
                     } else {
                         targetY = pbMinY + height * 0.8;
                     }

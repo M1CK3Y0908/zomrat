@@ -11,7 +11,7 @@ public class ClientTheme extends Module {
             "Color Mode", 0, new String[]{"SINGLE", "RAINBOW", "CHROMA", "ASTOLFO", "CUSTOM1", "CUSTOM12", "CUSTOM123"}
     );
     public final ModeProperty fontMode = new ModeProperty(
-            "Font", 1, new String[]{"Minecraft", "MiSans", "Novo", "Tenacity", "HarmonyOS"}
+            "Font", 1, new String[]{"Minecraft", "MiSans-Regular", "MiSans-Normal", "MiSans-Medium", "MiSans-Semibold", "MiSans-Demibold", "MiSans-Bold", "MiSans-Heavy", "MiSans-Light", "MiSans-ExtraLight", "MiSans-Thin"}
     );
     public final FloatProperty colorSpeed = new FloatProperty("Color Speed", 1.0F, 0.5F, 1.5F);
     public final PercentProperty colorSaturation = new PercentProperty("Color Saturation", 50);
@@ -21,6 +21,8 @@ public class ClientTheme extends Module {
     public final ColorProperty custom1 = new ColorProperty("Custom Color 1", Color.WHITE.getRGB(), () -> this.colorMode.getValue() == 4 || this.colorMode.getValue() == 5 || this.colorMode.getValue() == 6);
     public final ColorProperty custom2 = new ColorProperty("Custom Color 2", Color.WHITE.getRGB(), () -> this.colorMode.getValue() == 5 || this.colorMode.getValue() == 6);
     public final ColorProperty custom3 = new ColorProperty("Custom Color 3", Color.WHITE.getRGB(), () -> this.colorMode.getValue() == 6);
+    
+    public final BooleanProperty showAnnouncement = new BooleanProperty("Show Announcement", true);
 
     private static ClientTheme instance;
 

@@ -12,6 +12,10 @@ public class UFontRenderer extends FontRenderer {
     private final int size;
 
     public UFontRenderer(String name, int size) {
+        this(name, null, size);
+    }
+
+    public UFontRenderer(String name, String fallbackName, int size) {
         super(Minecraft.getMinecraft().gameSettings, new ResourceLocation("textures/font/ascii.png"),
                 Minecraft.getMinecraft().getTextureManager(), false);
         this.size = size;
@@ -44,6 +48,20 @@ public class UFontRenderer extends FontRenderer {
 
         stringCache = new StringCache(colorCode);
         stringCache.setDefaultFont(font, size, antiAlias);
+        
+        if (fallbackName != null) {
+            try {
+                InputStream fis = getClass().getResourceAsStream(fallbackName);
+                if (fis != null) {
+                    Font fallbackFont = Font.createFont(Font.TRUETYPE_FONT, fis);
+                    fallbackFont = fallbackFont.deriveFont(Font.PLAIN, size);
+                    stringCache.addFallbackFont(fallbackFont);
+                }
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        }
+
         stringCache.getStringWidth(" ");
     }
 
