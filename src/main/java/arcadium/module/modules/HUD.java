@@ -327,7 +327,7 @@ public class HUD extends Module {
         
         if (rbAnim.isCompletelyHidden()) return;
         
-        String rbText = "RageBot: " + (rbOn ? "ON" : "OFF");
+        String rbText = "RageBot";
         if (rb instanceof RageBot) {
             RageBot rageBot = (RageBot) rb;
             if (rageBot.swap.getValue()) rbText += " | Swap";
@@ -548,7 +548,7 @@ public class HUD extends Module {
     public int getRageBotWidth() {
         Module rb = Arcadium.moduleManager.getModule(RageBot.class);
         boolean rbOn = rb != null && rb.isEnabled();
-        String rbText = "RageBot: " + (rbOn ? "ON" : "OFF");
+        String rbText = "RageBot";
         if (rb instanceof RageBot) {
             RageBot rageBot = (RageBot) rb;
             if (rageBot.swap.getValue()) rbText += " | Swap";

@@ -50,6 +50,12 @@ public class FontManager {
         Map<Integer, UFontRenderer> sizeMap = fontCache.computeIfAbsent(cacheKey, k -> new HashMap<>());
         return sizeMap.computeIfAbsent(size, s -> new UFontRenderer(paths[0], paths[1], s));
     }
+    
+    public UFontRenderer getIconFont(int size) {
+        String cacheKey = "/assets/arcadium/fonts/fontawesome.ttf";
+        Map<Integer, UFontRenderer> sizeMap = fontCache.computeIfAbsent(cacheKey, k -> new HashMap<>());
+        return sizeMap.computeIfAbsent(size, s -> new UFontRenderer(cacheKey, cacheKey, s));
+    }
 
     private String[] getPathsForCurrentMode() {
         ClientTheme theme = ClientTheme.getInstance();

@@ -168,6 +168,7 @@ public class ClickGui extends GuiScreen {
 
         UFontRenderer font24 = Arcadium.fontManager.getFont(24);
         UFontRenderer font18 = Arcadium.fontManager.getFont(18);
+        UFontRenderer iconFont = Arcadium.fontManager.getIconFont(20);
 
         font24.drawString("Arcadium", windowX + 15, windowY + 15, ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0));
         
@@ -184,7 +185,17 @@ public class ClickGui extends GuiScreen {
                 net.minecraft.client.gui.Gui.drawRect(windowX + 5, catY + 5, windowX + 7, catY + 20, catColor);
             }
             
-            font18.drawString(cat.getName(), windowX + 15, catY + 5, selected ? -1 : new Color(170, 170, 170).getRGB());
+            String icon = "";
+            switch (cat.getName()) {
+                case "RageBot": icon = "\uf05b"; break;
+                case "Arsenal": icon = "\uf0e7"; break;
+                case "Render": icon = "\uf06e"; break;
+                case "Player": icon = "\uf007"; break;
+            }
+            
+            int color = selected ? -1 : new Color(170, 170, 170).getRGB();
+            iconFont.drawString(icon, windowX + 15, catY + 5, color);
+            font18.drawString(cat.getName(), windowX + 35, catY + 5, color);
             catY += 30;
         }
 
@@ -215,7 +226,8 @@ public class ClickGui extends GuiScreen {
             int catColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), themeIndex * 30L);
             net.minecraft.client.gui.Gui.drawRect(windowX + 5, themeBtnY + 5, windowX + 7, themeBtnY + 20, catColor);
         }
-        font18.drawString("Theme", btnX + 25, themeBtnY + 7, -1);
+        iconFont.drawString("\uf53f", btnX + 10, themeBtnY + 7, -1);
+        font18.drawString("Theme", btnX + 30, themeBtnY + 7, -1);
 
         // Draw Configs Button
         int configBtnY = btnY - btnHeight;
@@ -238,7 +250,8 @@ public class ClickGui extends GuiScreen {
             int catColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), configIndex * 30L);
             net.minecraft.client.gui.Gui.drawRect(windowX + 5, configBtnY + 5, windowX + 7, configBtnY + 20, catColor);
         }
-        font18.drawString("Configs", btnX + 25, configBtnY + 7, -1);
+        iconFont.drawString("\uf013", btnX + 10, configBtnY + 7, -1);
+        font18.drawString("Configs", btnX + 30, configBtnY + 7, -1);
 
         // Draw Edit HUD Button
         boolean btnHovered = mouseX >= btnX && mouseX <= btnX + btnWidth && mouseY >= btnY && mouseY <= btnY + btnHeight;
@@ -247,7 +260,8 @@ public class ClickGui extends GuiScreen {
             net.minecraft.client.gui.Gui.drawRect(btnX, btnY, btnX + btnWidth, btnY + btnHeight, new Color(50, 50, 50, 255).getRGB());
         }
         net.minecraft.client.gui.Gui.drawRect(btnX, btnY, btnX + btnWidth, btnY + 1, new Color(15, 15, 15, 255).getRGB()); // Separator
-        font18.drawString("Edit HUD", btnX + 25, btnY + 7, -1);
+        iconFont.drawString("\uf044", btnX + 10, btnY + 7, -1);
+        font18.drawString("Edit HUD", btnX + 30, btnY + 7, -1);
 
         // Draw Content
         CategoryComponent current = categoryList.get(selectedCategory);
