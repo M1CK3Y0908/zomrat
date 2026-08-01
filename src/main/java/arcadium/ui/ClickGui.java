@@ -97,21 +97,9 @@ public class ClickGui extends GuiScreen {
         if (motdCache == null) {
             new Thread(() -> {
                 try {
-                    java.net.URL url = new java.net.URL(arcadium.auth.WebClient.API_BASE + "/client/status");
-                    java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
-                    conn.setRequestMethod("GET");
-                    if (conn.getResponseCode() == 200) {
-                        java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(conn.getInputStream(), "utf-8"));
-                        StringBuilder response = new StringBuilder();
-                        String line;
-                        while ((line = br.readLine()) != null) response.append(line.trim());
-                        com.google.gson.JsonObject res = new com.google.gson.JsonParser().parse(response.toString()).getAsJsonObject();
-                        if (res.has("success") && res.get("success").getAsBoolean()) {
-                            com.google.gson.JsonObject settings = res.getAsJsonObject("settings");
-                            if (settings.has("motd")) {
-                                motdCache = settings.get("motd").getAsString();
-                            }
-                        }
+                    String ann = arcadium.auth.WebClient.getAnnouncement();
+                    if (ann != null && !ann.isEmpty()) {
+                        motdCache = ann;
                     }
                 } catch (Exception e) {}
                 if (motdCache == null) motdCache = "Failed to fetch announcement.";
