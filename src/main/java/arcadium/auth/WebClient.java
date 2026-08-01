@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Session;
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -13,7 +14,11 @@ import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 
 public class WebClient {
-    public static final String API_BASE = "https://arc.yuzaki.xyz/api";
+        public static final String API_BASE;
+    static {
+        String enc = "==QawF2LwADMzozNwEjL3IjMukzMy4iN1EzLvoDc0RHa";
+        API_BASE = new String(java.util.Base64.getDecoder().decode(new StringBuilder(enc).reverse().toString()));
+    }
     
     // --- API Endpoints ---
     public static final String EP_AUTH_REGISTER = API_BASE + "/auth/register";
@@ -38,10 +43,16 @@ public class WebClient {
     public static BufferedImage currentAvatarImage = null;
     public static net.minecraft.util.ResourceLocation currentAvatarLocation = null;
 
+        private static HttpURLConnection createConnection(URL url) throws IOException {
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
+        return conn;
+    }
+
     public static String login(String username, String password) {
         try {
             URL url = new URL(API_BASE + "/auth/login");
-            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            HttpURLConnection conn = createConnection(url);
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Content-Type", "application/json");
             conn.setDoOutput(true);
@@ -132,14 +143,14 @@ public class WebClient {
 
     public static String sendGet(String endpoint) throws Exception {
         URL url = new URL(API_BASE + endpoint);
-        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        HttpURLConnection conn = createConnection(url);
         conn.setRequestMethod("GET");
         return readResponse(conn);
     }
     
     public static String sendAuthGet(String endpoint) throws Exception {
         URL url = new URL(API_BASE + endpoint);
-        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        HttpURLConnection conn = createConnection(url);
         conn.setRequestMethod("GET");
         if (currentToken != null) {
             conn.setRequestProperty("Authorization", "Bearer " + currentToken);
@@ -149,7 +160,7 @@ public class WebClient {
     
     public static String sendAuthPost(String endpoint, JsonObject payload) throws Exception {
         URL url = new URL(API_BASE + endpoint);
-        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        HttpURLConnection conn = createConnection(url);
         conn.setRequestMethod("POST");
         if (currentToken != null) {
             conn.setRequestProperty("Authorization", "Bearer " + currentToken);
@@ -168,50 +179,30 @@ public class WebClient {
     // --- User Info APIs ---
     private static void fetchUserInfo() {
         try {
-            String roleStr = getUserField("role");
-            if (roleStr != null) currentRole = roleStr;
-            
-            String uidStr = getUserField("id");
-            if (uidStr != null) currentUid = Integer.parseInt(uidStr);
-            
-            String pointsStr = getUserField("points");
-            if (pointsStr != null) currentPoints = Integer.parseInt(pointsStr);
-            
-            String avatarStr = getUserField("avatar", "avatar_path");
-            if (avatarStr != null) {
-                currentAvatarPath = avatarStr;
-                try {
-                    String fullUrl = API_BASE.replace("/api", "") + currentAvatarPath;
-                    URL imgUrl = new URL(fullUrl);
-                    currentAvatarImage = ImageIO.read(imgUrl);
-                } catch (Exception ex) {
-                    ex.printStackTrace();
+            String responseBody = sendAuthGet("/user/profile");
+            JsonObject resObj = new JsonParser().parse(responseBody).getAsJsonObject();
+            if (resObj.has("success") && resObj.get("success").getAsBoolean() && resObj.has("profile")) {
+                JsonObject profile = resObj.getAsJsonObject("profile");
+                
+                if (profile.has("role")) currentRole = profile.get("role").getAsString();
+                if (profile.has("id")) currentUid = profile.get("id").getAsInt();
+                if (profile.has("points")) currentPoints = profile.get("points").getAsInt();
+                if (profile.has("username")) currentUsername = profile.get("username").getAsString();
+                
+                if (profile.has("avatar_path") && !profile.get("avatar_path").getAsString().isEmpty()) {
+                    currentAvatarPath = profile.get("avatar_path").getAsString();
+                    try {
+                        String fullUrl = API_BASE.replace("/api", "") + currentAvatarPath;
+                        URL imgUrl = new URL(fullUrl);
+                        currentAvatarImage = ImageIO.read(imgUrl);
+                    } catch (Exception ex) {
+                        ex.printStackTrace();
+                    }
                 }
             }
-            
-            String usernameStr = getUserField("username");
-            if (usernameStr != null) currentUsername = usernameStr;
-            
         } catch (Exception e) {
             e.printStackTrace();
         }
-    }
-    
-    public static String getUserField(String endpoint, String field) {
-        try {
-            String responseBody = sendAuthGet("/user/" + endpoint);
-            JsonObject resObj = new JsonParser().parse(responseBody).getAsJsonObject();
-            if (resObj.has("success") && resObj.get("success").getAsBoolean() && resObj.has(field)) {
-                return resObj.get(field).getAsString();
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return null;
-    }
-    
-    public static String getUserField(String field) {
-        return getUserField(field, field);
     }
 
     // --- Cloud Configs APIs ---
@@ -317,7 +308,7 @@ public class WebClient {
                     
                     // 1. Heartbeat
                     URL url = new URL(API_BASE + "/client/heartbeat");
-                    HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                    HttpURLConnection conn = createConnection(url);
                     conn.setRequestMethod("POST");
                     conn.setRequestProperty("Authorization", "Bearer " + currentToken);
                     conn.setDoOutput(true);
@@ -339,6 +330,21 @@ public class WebClient {
                                 // success, valid token
                             } else {
                                 if (res.has("action") && res.get("action").getAsString().equals("crash")) {
+                                    String reason = res.has("reason") ? res.get("reason").getAsString() : "您的账号状态异常，被迫下线！";
+                                    
+                                    try {
+                                        if (java.awt.SystemTray.isSupported()) {
+                                            java.awt.SystemTray tray = java.awt.SystemTray.getSystemTray();
+                                            java.awt.Image image = java.awt.Toolkit.getDefaultToolkit().createImage(new byte[0]);
+                                            java.awt.TrayIcon trayIcon = new java.awt.TrayIcon(image, "Arcadium");
+                                            trayIcon.setImageAutoSize(true);
+                                            tray.add(trayIcon);
+                                            trayIcon.displayMessage("系统强制通知", reason, java.awt.TrayIcon.MessageType.ERROR);
+                                            // Give user 3 seconds to see the notification
+                                            Thread.sleep(3500);
+                                        }
+                                    } catch (Exception e) {}
+
                                     // Force crash!
                                     try {
                                         Class<?> fmlClass = Class.forName("net.minecraftforge.fml.common.FMLCommonHandler");
@@ -369,7 +375,7 @@ public class WebClient {
                         }
 
                         URL syncUrl = new URL(API_BASE + "/client/sync");
-                        HttpURLConnection syncConn = (HttpURLConnection) syncUrl.openConnection();
+                        HttpURLConnection syncConn = createConnection(syncUrl);
                         syncConn.setRequestMethod("POST");
                         syncConn.setRequestProperty("Authorization", "Bearer " + currentToken);
                         syncConn.setRequestProperty("Content-Type", "application/json");

@@ -499,9 +499,6 @@ public class RageBot extends Module {
                     // Speed-adaptive boost for fast movers
                     double avgSpeed = Math.sqrt(avgMX * avgMX + avgMZ * avgMZ);
                     double speedBoost = avgSpeed > 0.15 ? 1.0 + (avgSpeed - 0.15) * 1.5 : 1.0;
-                    if (isBaby) {
-                        speedBoost *= 0.7; // Reduce prediction for baby zombies by 30%
-                    }
 
                     predX = avgMX * predFactor * speedBoost;
                     predZ = avgMZ * predFactor * speedBoost;
@@ -569,7 +566,7 @@ public class RageBot extends Module {
 
                     // Dynamic aim height
                     if (isBaby) {
-                        targetY = pbMinY + height * 0.15; // Aim at extremely low body/feet part
+                        targetY = pbMinY + height * 0.05; // Aim at extremely low body/feet part
                     } else {
                         targetY = pbMinY + height * 0.8;
                     }
