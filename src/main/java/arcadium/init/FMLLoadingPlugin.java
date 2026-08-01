@@ -28,6 +28,9 @@ public class FMLLoadingPlugin implements IMixinConfigPlugin {
     }
 
     public void onLoad(String mixinPackage) {
+        if (!arcadium.auth.WebClient.isLoggedIn) {
+            arcadium.auth.SwingAuthGUI.displayAndWait();
+        }
         this.mixinPackage = mixinPackage;
         mixinPlugins.add(this);
     }
