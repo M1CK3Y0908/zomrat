@@ -3,7 +3,7 @@ package arcadium.mixin;
 import arcadium.Arcadium;
 import arcadium.event.EventManager;
 import arcadium.event.types.EventType;
-import arcadium.events.RenderLivingEvent;
+import arcadium.event.impl.RenderLivingEvent;
 import arcadium.module.modules.ESP;
 import arcadium.module.modules.NameTags;
 import net.minecraft.client.renderer.entity.Render;

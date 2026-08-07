@@ -2,14 +2,14 @@ package arcadium.module.modules;
 
 import arcadium.Arcadium;
 import arcadium.event.EventTarget;
-import arcadium.events.Render3DEvent;
-import arcadium.events.UpdateEvent;
+import arcadium.event.impl.Render3DEvent;
+import arcadium.event.impl.UpdateEvent;
 import arcadium.event.types.EventType;
 import arcadium.management.RotationState;
 import arcadium.module.Module;
 import arcadium.property.properties.BooleanProperty;
 import arcadium.property.properties.FloatProperty;
-import arcadium.util.RenderUtil;
+import arcadium.util.render.RenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.item.Item;

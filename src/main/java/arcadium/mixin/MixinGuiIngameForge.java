@@ -2,7 +2,7 @@ package arcadium.mixin;
 
 import arcadium.Arcadium;
 import arcadium.event.EventManager;
-import arcadium.events.Render2DEvent;
+import arcadium.event.impl.Render2DEvent;
 
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraftforge.client.GuiIngameForge;

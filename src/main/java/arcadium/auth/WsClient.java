@@ -7,8 +7,8 @@ import com.google.gson.JsonParser;
 import net.minecraft.client.Minecraft;
 import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.handshake.ServerHandshake;
-import arcadium.events.LoadWorldEvent;
-import arcadium.events.TickEvent;
+import arcadium.event.impl.LoadWorldEvent;
+import arcadium.event.impl.TickEvent;
 import arcadium.event.EventTarget;
 import arcadium.event.EventManager;
 

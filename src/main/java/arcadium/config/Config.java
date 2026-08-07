@@ -4,7 +4,7 @@ import com.google.gson.*;
 import arcadium.Arcadium;
 import arcadium.mixin.IAccessorMinecraft;
 import arcadium.module.Module;
-import arcadium.util.ChatUtil;
+import arcadium.util.text.ChatUtil;
 import arcadium.property.Property;
 import net.minecraft.client.Minecraft;
 

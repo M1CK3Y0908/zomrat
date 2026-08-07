@@ -4,19 +4,19 @@ import arcadium.Arcadium;
 import arcadium.font.UFontRenderer;
 import arcadium.module.Module;
 import arcadium.module.modules.*;
-import arcadium.ui.components.CategoryComponent;
-import arcadium.ui.components.RageBotCategoryComponent;
-import arcadium.ui.components.ArsenalCategoryComponent;
-import arcadium.util.Animation;
+import arcadium.ui.clickgui.components.CategoryComponent;
+import arcadium.ui.clickgui.components.RageBotCategoryComponent;
+import arcadium.ui.clickgui.components.ArsenalCategoryComponent;
+import arcadium.util.render.Animation;
 import net.minecraft.client.gui.GuiScreen;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
-import arcadium.ui.components.EmojiPicker;
-import arcadium.ui.utils.EmojiManager;
+import arcadium.ui.clickgui.components.EmojiPicker;
+import arcadium.util.font.EmojiManager;
 import java.util.regex.Matcher;
 import org.lwjgl.input.Keyboard;
 
-import arcadium.util.I18n;
+import arcadium.util.text.I18n;
 
 import java.awt.Color;
 import java.io.File;
@@ -93,8 +93,8 @@ public class ClickGui extends GuiScreen {
         categoryList.add(new ArsenalCategoryComponent("Arsenal", movementModules));
         categoryList.add(new CategoryComponent("Render", renderModules));
         categoryList.add(new CategoryComponent("Player", playerModules));
-        categoryList.add(new arcadium.ui.components.ThemeCategoryComponent("Theme", themeModules));
-        categoryList.add(new arcadium.ui.components.ConfigCategoryComponent("Configs"));
+        categoryList.add(new arcadium.ui.clickgui.components.ThemeCategoryComponent("Theme", themeModules));
+        categoryList.add(new arcadium.ui.clickgui.components.ConfigCategoryComponent("Configs"));
     }
 
     public static ClickGui getInstance() {
@@ -411,9 +411,9 @@ public class ClickGui extends GuiScreen {
             
             // Toggle Buttons
             int toggleY = annY + 12;
-            String btnAnn = arcadium.util.I18n.get("Announcement");
-            String btnIrc = arcadium.util.I18n.get("IRC Chat");
-            String btnInfo = arcadium.util.I18n.get("Info");
+            String btnAnn = arcadium.util.text.I18n.get("Announcement");
+            String btnIrc = arcadium.util.text.I18n.get("IRC Chat");
+            String btnInfo = arcadium.util.text.I18n.get("Info");
             
             float btnAnnWidth = font18.getStringWidth(btnAnn);
             float btnIrcWidth = font18.getStringWidth(btnIrc);
@@ -566,10 +566,10 @@ public class ClickGui extends GuiScreen {
                 net.minecraft.client.gui.Gui.drawModalRectWithCustomSizedTexture(logoX, logoY, 0, 0, logoSize, logoSize, logoSize, logoSize);
                 
                 int textY = logoY + logoSize + 20;
-                String vStr = arcadium.util.I18n.get("Version: ") + arcadium.Arcadium.version;
-                String clStr = arcadium.util.I18n.get("Client Dev: ") + arcadium.Arcadium.CL_DEV;
-                String fdStr = arcadium.util.I18n.get("Frontend Dev: ") + arcadium.Arcadium.FD_DEV;
-                String bkStr = arcadium.util.I18n.get("Backend Dev: ") + arcadium.Arcadium.BK_DEV;
+                String vStr = arcadium.util.text.I18n.get("Version: ") + arcadium.Arcadium.version;
+                String clStr = arcadium.util.text.I18n.get("Client Dev: ") + arcadium.Arcadium.CL_DEV;
+                String fdStr = arcadium.util.text.I18n.get("Frontend Dev: ") + arcadium.Arcadium.FD_DEV;
+                String bkStr = arcadium.util.text.I18n.get("Backend Dev: ") + arcadium.Arcadium.BK_DEV;
                 
                 font18.drawString(vStr, annX + (annWidth - font18.getStringWidth(vStr)) / 2, textY, -1);
                 textY += 16;
@@ -670,9 +670,9 @@ public class ClickGui extends GuiScreen {
             
             int toggleY = annY + 12;
             UFontRenderer font18 = Arcadium.fontManager.getFont(18);
-            String btnAnn = arcadium.util.I18n.get("Announcement");
-            String btnIrc = arcadium.util.I18n.get("IRC Chat");
-            String btnInfo = arcadium.util.I18n.get("Info");
+            String btnAnn = arcadium.util.text.I18n.get("Announcement");
+            String btnIrc = arcadium.util.text.I18n.get("IRC Chat");
+            String btnInfo = arcadium.util.text.I18n.get("Info");
             float btnAnnWidth = font18.getStringWidth(btnAnn);
             float btnIrcWidth = font18.getStringWidth(btnIrc);
             float btnInfoWidth = font18.getStringWidth(btnInfo);

@@ -2,8 +2,8 @@ package arcadium.mixin;
 
 import arcadium.Arcadium;
 import arcadium.event.EventManager;
-import arcadium.events.KnockbackEvent;
-import arcadium.events.SafeWalkEvent;
+import arcadium.event.impl.KnockbackEvent;
+import arcadium.event.impl.SafeWalkEvent;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.Entity;
 import net.minecraft.world.World;

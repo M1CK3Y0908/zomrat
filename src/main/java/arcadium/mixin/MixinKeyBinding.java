@@ -1,7 +1,7 @@
 package arcadium.mixin;
 
 import arcadium.event.EventManager;
-import arcadium.events.SwapItemEvent;
+import arcadium.event.impl.SwapItemEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraftforge.fml.relauncher.Side;

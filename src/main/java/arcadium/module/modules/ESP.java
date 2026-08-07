@@ -3,15 +3,15 @@ package arcadium.module.modules;
 import arcadium.Arcadium;
 import arcadium.event.EventTarget;
 import arcadium.event.types.Priority;
-import arcadium.events.Render2DEvent;
-import arcadium.events.Render3DEvent;
-import arcadium.events.ResizeEvent;
+import arcadium.event.impl.Render2DEvent;
+import arcadium.event.impl.Render3DEvent;
+import arcadium.event.impl.ResizeEvent;
 import arcadium.mixin.IAccessorEntityRenderer;
 import arcadium.mixin.IAccessorRenderManager;
 import arcadium.module.Module;
 import arcadium.property.properties.ModeProperty;
-import arcadium.util.ColorUtil;
-import arcadium.util.RenderUtil;
+import arcadium.util.render.ColorUtil;
+import arcadium.util.render.RenderUtil;
 import arcadium.util.shader.GlowShader;
 import arcadium.util.shader.OutlineShader;
 import net.minecraft.client.Minecraft;
@@ -60,7 +60,7 @@ public class ESP extends Module {
     private boolean shouldRenderEntity(EntityLivingBase entity) {
         if (entity.deathTime > 0) return false;
         if (mc.getRenderViewEntity().getDistanceToEntity(entity) > 512.0F) return false;
-        if (!entity.ignoreFrustumCheck && !arcadium.util.RenderUtil.isInViewFrustum(entity.getEntityBoundingBox(), 0.1F)) return false;
+        if (!entity.ignoreFrustumCheck && !arcadium.util.render.RenderUtil.isInViewFrustum(entity.getEntityBoundingBox(), 0.1F)) return false;
         // Allow invisible entities (Alien Arcadium has invisible mobs)
         return entity instanceof EntityZombie || entity instanceof EntitySkeleton || entity instanceof EntityIronGolem || 
                entity instanceof EntitySlime || entity instanceof EntityMagmaCube || entity instanceof EntityGiantZombie || 

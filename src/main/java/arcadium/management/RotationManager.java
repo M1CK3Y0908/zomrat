@@ -3,8 +3,8 @@ package arcadium.management;
 import arcadium.event.EventTarget;
 import arcadium.event.types.EventType;
 import arcadium.event.types.Priority;
-import arcadium.events.Render3DEvent;
-import arcadium.events.TickEvent;
+import arcadium.event.impl.Render3DEvent;
+import arcadium.event.impl.TickEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.MathHelper;
 

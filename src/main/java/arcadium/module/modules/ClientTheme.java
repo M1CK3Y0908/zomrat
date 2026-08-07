@@ -2,7 +2,7 @@ package arcadium.module.modules;
 
 import arcadium.module.Module;
 import arcadium.property.properties.*;
-import arcadium.util.ColorUtil;
+import arcadium.util.render.ColorUtil;
 
 import java.awt.Color;
 

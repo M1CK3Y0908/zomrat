@@ -2,7 +2,7 @@ package arcadium.module.modules;
 
 import arcadium.Arcadium;
 import arcadium.event.EventTarget;
-import arcadium.events.UpdateEvent;
+import arcadium.event.impl.UpdateEvent;
 import arcadium.module.Module;
 import arcadium.util.KeyBindUtil;
 import net.minecraft.client.Minecraft;

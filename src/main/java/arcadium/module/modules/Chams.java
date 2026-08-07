@@ -1,7 +1,7 @@
 package arcadium.module.modules;
 
 import arcadium.event.EventTarget;
-import arcadium.events.RenderLivingEvent;
+import arcadium.event.impl.RenderLivingEvent;
 import arcadium.module.Module;
 import arcadium.util.TeamUtil;
 import arcadium.property.properties.BooleanProperty;

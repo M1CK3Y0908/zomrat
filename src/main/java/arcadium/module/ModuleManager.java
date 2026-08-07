@@ -3,11 +3,11 @@ package arcadium.module;
 import arcadium.Arcadium;
 import arcadium.event.EventTarget;
 import arcadium.event.types.EventType;
-import arcadium.events.KeyEvent;
-import arcadium.events.TickEvent;
+import arcadium.event.impl.KeyEvent;
+import arcadium.event.impl.TickEvent;
 import arcadium.module.modules.GuiModule;
 import arcadium.module.modules.HUD;
-import arcadium.util.ChatUtil;
+import arcadium.util.text.ChatUtil;
 import arcadium.util.SoundUtil;
 
 import java.util.LinkedHashMap;

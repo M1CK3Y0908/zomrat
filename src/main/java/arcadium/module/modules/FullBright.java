@@ -2,7 +2,7 @@ package arcadium.module.modules;
 
 import arcadium.event.EventTarget;
 import arcadium.event.types.EventType;
-import arcadium.events.TickEvent;
+import arcadium.event.impl.TickEvent;
 import arcadium.module.Module;
 import arcadium.property.properties.ModeProperty;
 import net.minecraft.client.Minecraft;

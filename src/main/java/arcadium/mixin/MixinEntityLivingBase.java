@@ -2,7 +2,7 @@ package arcadium.mixin;
 
 import arcadium.Arcadium;
 import arcadium.event.EventManager;
-import arcadium.events.StrafeEvent;
+import arcadium.event.impl.StrafeEvent;
 import arcadium.management.RotationState;
 
 import net.minecraft.client.entity.EntityPlayerSP;

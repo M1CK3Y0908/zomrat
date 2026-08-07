@@ -2,7 +2,7 @@ package arcadium.management;
 
 import arcadium.enums.FloatModules;
 import arcadium.event.EventTarget;
-import arcadium.events.PlayerUpdateEvent;
+import arcadium.event.impl.PlayerUpdateEvent;
 import net.minecraft.client.Minecraft;
 
 import java.util.LinkedHashMap;

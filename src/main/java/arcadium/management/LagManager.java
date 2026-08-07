@@ -2,9 +2,9 @@ package arcadium.management;
 
 import arcadium.event.EventTarget;
 import arcadium.event.types.EventType;
-import arcadium.events.PacketEvent;
-import arcadium.events.TickEvent;
-import arcadium.util.PacketUtil;
+import arcadium.event.impl.PacketEvent;
+import arcadium.event.impl.TickEvent;
+import arcadium.util.network.PacketUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.Packet;
 import net.minecraft.network.handshake.client.C00Handshake;

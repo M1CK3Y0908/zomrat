@@ -3,9 +3,9 @@ package arcadium.mixin;
 import arcadium.Arcadium;
 import arcadium.data.Box;
 import arcadium.event.EventManager;
-import arcadium.events.PickEvent;
-import arcadium.events.RaytraceEvent;
-import arcadium.events.Render3DEvent;
+import arcadium.event.impl.PickEvent;
+import arcadium.event.impl.RaytraceEvent;
+import arcadium.event.impl.Render3DEvent;
 import arcadium.module.modules.ViewClip;
 import arcadium.module.modules.NoHurtCam;
 

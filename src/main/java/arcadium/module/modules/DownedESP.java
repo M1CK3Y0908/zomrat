@@ -2,9 +2,9 @@ package arcadium.module.modules;
 
 import arcadium.Arcadium;
 import arcadium.event.EventTarget;
-import arcadium.events.Render3DEvent;
+import arcadium.event.impl.Render3DEvent;
 import arcadium.module.Module;
-import arcadium.util.RenderUtil;
+import arcadium.util.render.RenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 

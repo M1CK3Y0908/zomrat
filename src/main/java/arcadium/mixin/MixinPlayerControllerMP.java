@@ -1,9 +1,9 @@
 package arcadium.mixin;
 
 import arcadium.event.EventManager;
-import arcadium.events.AttackEvent;
-import arcadium.events.CancelUseEvent;
-import arcadium.events.WindowClickEvent;
+import arcadium.event.impl.AttackEvent;
+import arcadium.event.impl.CancelUseEvent;
+import arcadium.event.impl.WindowClickEvent;
 import net.minecraft.client.multiplayer.PlayerControllerMP;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;

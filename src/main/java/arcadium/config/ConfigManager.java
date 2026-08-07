@@ -1,7 +1,7 @@
 package arcadium.config;
 
 import arcadium.Arcadium;
-import arcadium.util.ChatUtil;
+import arcadium.util.text.ChatUtil;
 import java.util.List;
 
 public class ConfigManager {

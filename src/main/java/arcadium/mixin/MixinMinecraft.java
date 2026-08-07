@@ -4,7 +4,7 @@ import arcadium.Arcadium;
 import arcadium.init.Initializer;
 import arcadium.event.EventManager;
 import arcadium.event.types.EventType;
-import arcadium.events.*;
+import arcadium.event.impl.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.gui.GuiScreen;

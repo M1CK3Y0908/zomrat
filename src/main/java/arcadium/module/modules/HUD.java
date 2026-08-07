@@ -2,12 +2,12 @@ package arcadium.module.modules;
 
 import arcadium.Arcadium;
 import arcadium.event.EventTarget;
-import arcadium.events.PacketEvent;
-import arcadium.events.Render2DEvent;
+import arcadium.event.impl.PacketEvent;
+import arcadium.event.impl.Render2DEvent;
 import arcadium.module.Module;
 import arcadium.property.properties.BooleanProperty;
 import arcadium.property.properties.IntProperty;
-import arcadium.util.Animation;
+import arcadium.util.render.Animation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;

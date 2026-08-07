@@ -1,4 +1,5 @@
 package arcadium.util;
+import arcadium.util.network.ServerUtil;
 
 import arcadium.Arcadium;
 import net.minecraft.client.Minecraft;

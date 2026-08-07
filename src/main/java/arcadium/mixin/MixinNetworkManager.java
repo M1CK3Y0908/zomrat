@@ -5,7 +5,7 @@ import io.netty.util.concurrent.GenericFutureListener;
 import arcadium.Arcadium;
 import arcadium.event.EventManager;
 import arcadium.event.types.EventType;
-import arcadium.events.PacketEvent;
+import arcadium.event.impl.PacketEvent;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.network.Packet;
 import net.minecraft.network.play.INetHandlerPlayClient;
