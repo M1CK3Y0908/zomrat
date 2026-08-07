@@ -30,18 +30,20 @@ public class MixinGuiPlayerTabOverlay {
         if (originalName != null) {
             // Strip color codes to get the raw IGN for map lookup
             String rawName = net.minecraft.util.StringUtils.stripControlCodes(originalName);
-            if (arcadium.auth.WebClient.userRoles.containsKey(rawName)) {
-                String role = arcadium.auth.WebClient.userRoles.get(rawName);
+            if (arcadium.auth.WsClient.getInstance() != null && arcadium.auth.WsClient.getInstance().syncedPlayers.containsKey(rawName)) {
+                arcadium.auth.WsClient.ClientSyncData data = arcadium.auth.WsClient.getInstance().syncedPlayers.get(rawName);
+                String role = data.role;
                 String prefix = "";
                 if ("Dev".equalsIgnoreCase(role) || "Developer".equalsIgnoreCase(role)) {
-                    prefix = "§c(Dev) ";
+                    prefix = "\u00A7c[Dev] ";
                 } else if ("Admin".equalsIgnoreCase(role)) {
-                    prefix = "§9(Admin) ";
+                    prefix = "\u00A79[Admin] ";
                 } else {
-                    prefix = "§a(User) ";
+                    prefix = "\u00A7a[User] ";
                 }
-                cir.setReturnValue(prefix + originalName);
+                cir.setReturnValue(prefix + "\u00A77[" + data.username + "]\u00A7r " + originalName);
             }
         }
     }
 }
+

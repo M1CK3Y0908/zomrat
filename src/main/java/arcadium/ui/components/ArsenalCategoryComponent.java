@@ -18,12 +18,14 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class ArsenalCategoryComponent extends CategoryComponent {
-    private String[] tabs = {"Default", "Pistol", "Rifle", "Shotgun", "Flame", "Rainbow", "Electric", "DBarrel"};
+    private String[] tabs = {"Default", "Pistol", "Rifle", "Shotgun", "Flame", "Rainbow", "Electric", "DBarrel", "Miner", "Sniper"};
     private int currentTabIndex = 0;
     private ModuleComponent settingsComponent;
     private Module rbMod;
     
     private double animTabX = 0;
+    private double tabScroll = 0;
+    private double animTabScroll = 0;
 
     public ArsenalCategoryComponent(String category, List<Module> modules) {
         super(category, modules);
@@ -31,7 +33,7 @@ public class ArsenalCategoryComponent extends CategoryComponent {
 
         rbMod = Arcadium.moduleManager.getModule(RageBot.class);
         if (rbMod != null) {
-            settingsComponent = new ModuleComponent(rbMod, this, 35);
+            settingsComponent = new ModuleComponent(rbMod, this, 40);
             settingsComponent.hideHeader = true;
             this.modulesInCategory.add(settingsComponent);
             rebuildSettings();
@@ -91,11 +93,22 @@ public class ArsenalCategoryComponent extends CategoryComponent {
         int tabX = x + 10;
         int tabY = y + 10;
         int tabW = width - 20;
-        int tabH = 25;
+        int tabH = 30;
         
-        int singleTabWidth = tabW / tabs.length;
+        int singleTabWidth = 70;
+        int totalTabsW = singleTabWidth * tabs.length;
+        int maxTabScroll = Math.max(0, totalTabsW - tabW);
+        if (tabScroll > maxTabScroll) tabScroll = maxTabScroll;
+        if (tabScroll < 0) tabScroll = 0;
+        animTabScroll += (tabScroll - animTabScroll) * 0.2;
         
         net.minecraft.client.gui.Gui.drawRect(tabX, tabY, tabX + tabW, tabY + tabH, new Color(30, 30, 30, 255).getRGB());
+        
+        // Setup inner scissor for tabs to prevent overflow
+        GL11.glScissor((int) (tabX * scale), (int) ((sr.getScaledHeight() - (tabY + tabH - (int)animScroll)) * scale), (int) (tabW * scale), (int) (tabH * scale));
+        
+        GL11.glPushMatrix();
+        GL11.glTranslatef((float)-animTabScroll, 0, 0);
         
         double targetTabX = tabX + currentTabIndex * singleTabWidth;
         if (animTabX == 0) animTabX = targetTabX;
@@ -108,9 +121,14 @@ public class ArsenalCategoryComponent extends CategoryComponent {
             String tab = tabs[i];
             int textWidth = font.getStringWidth(tab);
             int textX = tabX + i * singleTabWidth + (singleTabWidth - textWidth) / 2;
-            int textY = tabY + 6;
+            int textY = tabY + 8;
             font.drawString(tab, textX, textY, i == currentTabIndex ? -1 : new Color(170, 170, 170).getRGB());
         }
+        
+        GL11.glPopMatrix();
+        
+        // Restore scissor for the main area
+        GL11.glScissor((int) (x * scale), (int) ((sr.getScaledHeight() - (y + height)) * scale), (int) (width * scale), (int) (height * scale));
 
         AtomicInteger offset = new AtomicInteger(0);
         for (arcadium.ui.Component c : modulesInCategory) {
@@ -126,14 +144,24 @@ public class ArsenalCategoryComponent extends CategoryComponent {
         int tabX = x + 10;
         int tabY = y + 10 - (int)animScroll;
         int tabW = width - 20;
-        int tabH = 25;
-        int singleTabWidth = tabW / tabs.length;
+        int tabH = 30;
+        int singleTabWidth = 70;
         
         if (mouseX >= tabX && mouseX <= tabX + tabW && mouseY >= tabY && mouseY <= tabY + tabH) {
-            int clickedTab = (mouseX - tabX) / singleTabWidth;
+            int adjustedMouseX = mouseX + (int)animTabScroll;
+            int clickedTab = (adjustedMouseX - tabX) / singleTabWidth;
             if (clickedTab >= 0 && clickedTab < tabs.length && clickedTab != currentTabIndex) {
                 currentTabIndex = clickedTab;
                 rebuildSettings();
+                
+                // Auto scroll to bring clicked tab into view
+                int tabLeft = clickedTab * singleTabWidth;
+                int tabRight = tabLeft + singleTabWidth;
+                if (tabLeft < tabScroll) {
+                    tabScroll = tabLeft;
+                } else if (tabRight > tabScroll + tabW) {
+                    tabScroll = tabRight - tabW;
+                }
             }
             return;
         }
@@ -142,8 +170,21 @@ public class ArsenalCategoryComponent extends CategoryComponent {
     }
     
     @Override
+    public void onScroll(int mouseX, int mouseY, int scrollDir) {
+        int tabX = x + 10;
+        int tabY = y + 10 - (int)animScroll;
+        int tabW = width - 20;
+        int tabH = 30;
+        if (mouseX >= tabX && mouseX <= tabX + tabW && mouseY >= tabY && mouseY <= tabY + tabH) {
+            tabScroll -= scrollDir * 40;
+        } else {
+            super.onScroll(mouseX, mouseY, scrollDir);
+        }
+    }
+    
+    @Override
     public void update(int mouseX, int mouseY) {
-        int currentY = 35; // Offset for tabs
+        int currentY = 45; // Offset for tabs
         for (arcadium.ui.Component c : modulesInCategory) {
             c.setComponentStartAt(currentY);
             c.update(mouseX, (int)(mouseY + animScroll));

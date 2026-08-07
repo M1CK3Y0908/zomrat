@@ -162,6 +162,7 @@ public class StringCache {
         WorldRenderer worldRenderer = tessellator.getWorldRenderer();
         worldRenderer.begin(7, DefaultVertexFormats.POSITION_TEX_COLOR);
         int fontStyle = Font.PLAIN;
+        int lastTexture = -1;
 
         for (int glyphIndex = 0, colorIndex = 0; glyphIndex < entry.glyphs.length; glyphIndex++) {
             while (colorIndex < entry.colors.length && entry.glyphs[glyphIndex].stringIndex >= entry.colors[colorIndex].stringIndex) {
@@ -187,7 +188,14 @@ public class StringCache {
             }
             if (texture.height > this.height) this.height = texture.height;
 
-            GlStateManager.bindTexture(texture.textureName);
+            if (lastTexture != texture.textureName) {
+                if (lastTexture != -1) {
+                    tessellator.draw();
+                    worldRenderer.begin(7, DefaultVertexFormats.POSITION_TEX_COLOR);
+                }
+                GlStateManager.bindTexture(texture.textureName);
+                lastTexture = texture.textureName;
+            }
             float x1 = startX + (glyphX - texture.offsetX) / 2.0F;
             float x2 = startX + (glyphX - texture.offsetX + texture.width) / 2.0F;
             float y1 = startY + (glyph.y - texture.offsetY) / 2.0F + this.height / 2f;

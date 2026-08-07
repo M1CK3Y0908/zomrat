@@ -31,6 +31,11 @@ public abstract class Property<T> {
         return this.name;
     }
 
+    public String getDescription() {
+        String moduleName = this.owner != null ? this.owner.getName() : "";
+        return arcadium.module.Description.getPropertyDescription(moduleName, this.name);
+    }
+
     public abstract String getValuePrompt();
 
     public boolean isVisible() {

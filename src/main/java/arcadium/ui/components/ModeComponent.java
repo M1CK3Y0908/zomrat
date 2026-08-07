@@ -4,6 +4,7 @@ import arcadium.Arcadium;
 import arcadium.font.UFontRenderer;
 import arcadium.property.properties.ModeProperty;
 import arcadium.ui.Component;
+import arcadium.util.I18n;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class ModeComponent implements Component {
@@ -26,18 +27,31 @@ public class ModeComponent implements Component {
         String mode = property.getModeString().replace("_", " ");
         mode = mode.substring(0, 1).toUpperCase() + mode.substring(1).toLowerCase();
         
-        font.drawString(property.getName(), x + 10, y + 4, -1);
+        font.drawString(I18n.get(property.getName()), x + 10, y + 4, -1);
         
-        String displayMode = "< " + mode + " >";
+        String displayMode = I18n.get(mode);
         float modeWidth = font.getStringWidth(displayMode);
         float valX = x + width - 10 - modeWidth;
         
         int themeColor = arcadium.module.modules.ClientTheme.getInstance().getColor(System.currentTimeMillis(), (parentModule.offsetY + offsetY) * 5L);
-        net.minecraft.client.gui.Gui.drawRect((int)valX - 4, y + 2, (int)(valX + modeWidth) + 4, y + 16, new java.awt.Color(30, 30, 30, 200).getRGB());
-        font.drawString(displayMode, valX, y + 4, themeColor);
+        
+        // Sleek dark background
+        net.minecraft.client.gui.Gui.drawRect((int)valX - 6, y + 2, (int)(valX + modeWidth) + 6, y + 15, new java.awt.Color(25, 25, 25, 255).getRGB());
+        // Highlight indicator at bottom
+        net.minecraft.client.gui.Gui.drawRect((int)valX - 6, y + 14, (int)(valX + modeWidth) + 6, y + 15, themeColor);
+        
+        font.drawString(displayMode, valX, y + 4, -1);
     }
 
-    public void update(int mousePosX, int mousePosY) {}
+    public void update(int mousePosX, int mousePosY) {
+        int x = parentModule.category.getX() + 10;
+        int y = parentModule.category.getY() + offsetY + 10;
+        int width = parentModule.category.getWidth() - 20;
+        boolean hovered = mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + getHeight();
+        if (hovered && property.getDescription() != null) {
+            arcadium.ui.ClickGui.currentTooltip = property.getDescription();
+        }
+    }
     public void setComponentStartAt(int newOffsetY) { this.offsetY = newOffsetY; }
     public int getHeight() { return 18; }
 

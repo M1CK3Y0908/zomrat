@@ -28,8 +28,13 @@ public class FMLLoadingPlugin implements IMixinConfigPlugin {
     }
 
     public void onLoad(String mixinPackage) {
-        if (!arcadium.auth.WebClient.isLoggedIn) {
-            arcadium.auth.SwingAuthGUI.displayAndWait();
+        System.out.println("[Arcadium] >>> FMLLoadingPlugin.onLoad() called with package: " + mixinPackage);
+        try {
+            // Login check removed from here and moved to MixinMinecraft.postStartGame 
+            // to prevent ClassLoader deadlocks during early initialization.
+        } catch (Throwable t) {
+            System.out.println("[Arcadium] ERROR in onLoad auth check:");
+            t.printStackTrace();
         }
         this.mixinPackage = mixinPackage;
         mixinPlugins.add(this);

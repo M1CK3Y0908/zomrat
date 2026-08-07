@@ -25,7 +25,7 @@ public enum ChatColors {
     RESET('r', 0);
     private final String colorCodes;
     private final int rgb;
-    public static final char COLOR_CHAR = '§';
+    public static final char COLOR_CHAR = '\u00A7';
 
     ChatColors(char colorChar, int rgb) {
         this.rgb = rgb;

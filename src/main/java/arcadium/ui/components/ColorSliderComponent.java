@@ -132,6 +132,11 @@ public class ColorSliderComponent implements Component {
         int x = parentModule.category.getX() + 10;
         int y = parentModule.category.getY() + offsetY + 10;
         int width = parentModule.category.getWidth() - 20;
+        boolean hovered = mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + getHeight();
+        if (hovered && property.getDescription() != null) {
+            arcadium.ui.ClickGui.currentTooltip = property.getDescription();
+        }
+
 
         int pickerX = x + 10;
         int pickerWidth = width - 20;

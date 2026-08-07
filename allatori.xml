@@ -1,0 +1,96 @@
+<config>
+    <input>
+        <jar in="build/libs/Arcadium-bcvm.jar" out="build/libs/Arcadium-final.jar"/>
+    </input>
+    <keep-names>
+        <!-- 绝对不能重命名 Minecraft 和 Forge 的外部库，否则导致 ClassCastException -->
+        <class template="class net.minecraft.**">
+            <method template="*(**)"/>
+            <field template="*"/>
+        </class>
+        <class template="class net.minecraftforge.**">
+            <method template="*(**)"/>
+            <field template="*"/>
+        </class>
+        
+        <!-- 绝对不能重命名 Mixin，否则客户端启动即崩溃 -->
+        <class template="class arcadium.mixin.**">
+            <method template="*(**)"/>
+            <field template="*"/>
+        </class>
+        
+        <!-- 绝对不能重命名插件加载入口，否则 Forge 找不到你的 Mod -->
+        <class template="class arcadium.init.**">
+            <method template="*(**)"/>
+            <field template="*"/>
+        </class>
+        
+        <!-- 不重命名 Auth 类，因为我们要把它交给 BytecodeVM 处理 -->
+        <class template="class arcadium.auth.**">
+            <method template="*(**)"/>
+            <field template="*"/>
+        </class>
+        
+        <!-- 保留核心主类 -->
+        <class template="class arcadium.Arcadium">
+            <method template="*(**)"/>
+            <field template="*"/>
+        </class>
+        
+        <!-- 保留 Mixin 调用的类名，防止 NoSuchMethodError -->
+        <class template="class arcadium.event.**">
+            <method template="*(**)"/>
+            <field template="*"/>
+        </class>
+        <class template="class arcadium.events.**">
+            <method template="*(**)"/>
+            <field template="*"/>
+        </class>
+        <class template="class arcadium.management.**">
+            <method template="*(**)"/>
+            <field template="*"/>
+        </class>
+        <class template="class arcadium.data.**">
+            <method template="*(**)"/>
+            <field template="*"/>
+        </class>
+        <class template="class arcadium.module.**">
+            <method template="*(**)"/>
+            <field template="*"/>
+        </class>
+        <class template="class arcadium.property.**">
+            <method template="*(**)"/>
+            <field template="*"/>
+        </class>
+        
+        <!-- 保留所有类名以彻底关闭重命名 -->
+        <class template="class **">
+            <method template="*(**)"/>
+            <field template="*"/>
+        </class>
+    </keep-names>
+
+    <ignore-classes>
+        <class template="class org.spongepowered.**" />
+        <class template="class arcadium.mixin.**" />
+        <class template="class org.java_websocket.**" />
+        <class template="class org.slf4j.**" />
+    </ignore-classes>
+
+    <!-- 混淆强度配置 -->
+    <property name="log-file" value="allatori-log.xml"/>
+    
+    <!-- 开启字符串加密 -->
+    <property name="string-encryption" value="enable"/>
+    <property name="string-encryption-type" value="strong"/>
+    <property name="string-encryption-version" value="v4"/>
+    
+    <!-- 开启控制流混淆 -->
+    <property name="control-flow-obfuscation" value="enable"/>
+    <property name="extensive-flow-obfuscation" value="maximum"/>
+    
+
+    
+    <property name="local-variables-naming" value="remove"/>
+    <property name="line-numbers" value="remove"/>
+</config>

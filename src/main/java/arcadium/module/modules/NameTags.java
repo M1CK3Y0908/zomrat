@@ -109,6 +109,22 @@ public class NameTags extends Module {
                         && this.shouldRenderTags((EntityLivingBase) entity)
                         && (entity.ignoreFrustumCheck || RenderUtil.isInViewFrustum(entity.getEntityBoundingBox(), 10.0))) {
                     String teamName = TeamUtil.stripName(entity);
+                    if (entity instanceof EntityPlayer) {
+                        String rawName = net.minecraft.util.StringUtils.stripControlCodes(entity.getName());
+                        if (arcadium.auth.WsClient.getInstance() != null && arcadium.auth.WsClient.getInstance().syncedPlayers.containsKey(rawName)) {
+                            arcadium.auth.WsClient.ClientSyncData data = arcadium.auth.WsClient.getInstance().syncedPlayers.get(rawName);
+                            String role = data.role;
+                            String prefix = "";
+                            if ("Dev".equalsIgnoreCase(role) || "Developer".equalsIgnoreCase(role)) {
+                                prefix = "&c[Dev] ";
+                            } else if ("Admin".equalsIgnoreCase(role)) {
+                                prefix = "&9[Admin] ";
+                            } else {
+                                prefix = "&a[User] ";
+                            }
+                            teamName = prefix + "&7[" + data.username + "]&r " + teamName;
+                        }
+                    }
                     if (!StringUtils.isBlank(EnumChatFormatting.getTextWithoutFormattingCodes(teamName))) {
                         double x = RenderUtil.lerpDouble(entity.posX, entity.lastTickPosX, event.getPartialTicks())
                                 - ((IAccessorRenderManager) mc.getRenderManager()).getRenderPosX();

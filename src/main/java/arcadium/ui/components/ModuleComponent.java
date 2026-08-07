@@ -10,6 +10,7 @@ import arcadium.ui.Component;
 import arcadium.ui.dataset.impl.*;
 import arcadium.util.Animation;
 import arcadium.util.RenderUtil;
+import arcadium.util.I18n;
 import net.minecraft.client.Minecraft;
 
 import java.awt.Color;
@@ -108,7 +109,7 @@ public class ModuleComponent implements Component {
         }
 
         UFontRenderer font = Arcadium.fontManager.getFont(18);
-        font.drawString(mod.getName(), x + 10, y + 6, mod.isEnabled() ? -1 : new Color(170, 170, 170).getRGB());
+        font.drawString(I18n.get(mod.getName()), x + 10, y + 6, mod.isEnabled() ? -1 : new Color(170, 170, 170).getRGB());
         
         if (panelExpand) {
             net.minecraft.client.gui.Gui.drawRect(x, y + 25, x + width, y + getHeight(), new Color(25, 25, 25, 255).getRGB());
@@ -135,6 +136,10 @@ public class ModuleComponent implements Component {
         
         boolean hovered = mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + 25;
         hoverAnim.setTarget(hovered ? 1 : 0);
+        
+        if (hovered && mod.getDescription() != null) {
+            arcadium.ui.ClickGui.currentTooltip = mod.getDescription();
+        }
         
         if (panelExpand) {
             for (Component c : settings) {

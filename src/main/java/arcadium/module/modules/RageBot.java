@@ -100,6 +100,14 @@ public class RageBot extends Module {
     public final FloatProperty dbarrelSmooth = new FloatProperty("DBarrelSmooth", 0.0f, 0.0f, 1.0f);
     public final FloatProperty dbarrelDelay = new FloatProperty("DBarrelDelay", 0.0f, 0.0f, 1000.0f);
     
+    
+    public final FloatProperty minerRange = new FloatProperty("MinerRange", 30.0f, 1.0f, 50.0f);
+    public final FloatProperty minerSmooth = new FloatProperty("MinerSmooth", 0.0f, 0.0f, 1.0f);
+    public final FloatProperty minerDelay = new FloatProperty("MinerDelay", 0.0f, 0.0f, 1000.0f);
+    public final FloatProperty sniperRange = new FloatProperty("SniperRange", 50.0f, 1.0f, 100.0f);
+    public final FloatProperty sniperSmooth = new FloatProperty("SniperSmooth", 0.0f, 0.0f, 1.0f);
+    public final FloatProperty sniperDelay = new FloatProperty("SniperDelay", 0.0f, 0.0f, 1000.0f);
+    
     // Per-weapon aim position: 0=Head, 1=Body, 2=Legs
     public final arcadium.property.properties.ModeProperty defaultAimPos = new arcadium.property.properties.ModeProperty("DefaultAimPos", 0, new String[]{"Head", "Body", "Legs"});
     public final arcadium.property.properties.ModeProperty pistolAimPos = new arcadium.property.properties.ModeProperty("PistolAimPos", 0, new String[]{"Head", "Body", "Legs"});
@@ -110,6 +118,10 @@ public class RageBot extends Module {
     public final arcadium.property.properties.ModeProperty electricAimPos = new arcadium.property.properties.ModeProperty("ElectricAimPos", 0, new String[]{"Head", "Body", "Legs"});
     public final arcadium.property.properties.ModeProperty dbarrelAimPos = new arcadium.property.properties.ModeProperty("DBarrelAimPos", 1, new String[]{"Head", "Body", "Legs"});
     
+    
+    public final arcadium.property.properties.ModeProperty minerAimPos = new arcadium.property.properties.ModeProperty("MinerAimPos", 0, new String[]{"Head", "Body", "Legs"});
+    public final arcadium.property.properties.ModeProperty sniperAimPos = new arcadium.property.properties.ModeProperty("SniperAimPos", 0, new String[]{"Head", "Body", "Legs"});
+    
     // Per-weapon prediction toggle
     public final BooleanProperty defaultPredict = new BooleanProperty("DefaultPredict", true);
     public final BooleanProperty pistolPredict = new BooleanProperty("PistolPredict", true);
@@ -119,6 +131,10 @@ public class RageBot extends Module {
     public final BooleanProperty rainbowPredict = new BooleanProperty("RainbowPredict", true);
     public final BooleanProperty electricPredict = new BooleanProperty("ElectricPredict", true);
     public final BooleanProperty dbarrelPredict = new BooleanProperty("DBarrelPredict", true);
+    
+    
+    public final BooleanProperty minerPredict = new BooleanProperty("MinerPredict", true);
+    public final BooleanProperty sniperPredict = new BooleanProperty("SniperPredict", true);
     
     private EntityLivingBase target = null;
     private EntityLivingBase lastTarget = null;
@@ -167,6 +183,8 @@ public class RageBot extends Module {
         if (item == net.minecraft.init.Items.golden_shovel) return rainbowRange.getValue();
         if (item == net.minecraft.init.Items.diamond_pickaxe) return electricRange.getValue();
         if (item == net.minecraft.init.Items.flint_and_steel) return dbarrelRange.getValue();
+        if (item == net.minecraft.init.Items.golden_pickaxe) return minerRange.getValue();
+        if (item == net.minecraft.init.Items.wooden_shovel) return sniperRange.getValue();
         return defaultRange.getValue();
     }
 
@@ -182,6 +200,8 @@ public class RageBot extends Module {
         if (item == net.minecraft.init.Items.golden_shovel) return rainbowSmooth.getValue();
         if (item == net.minecraft.init.Items.diamond_pickaxe) return electricSmooth.getValue();
         if (item == net.minecraft.init.Items.flint_and_steel) return dbarrelSmooth.getValue();
+        if (item == net.minecraft.init.Items.golden_pickaxe) return minerSmooth.getValue();
+        if (item == net.minecraft.init.Items.wooden_shovel) return sniperSmooth.getValue();
         return defaultSmooth.getValue();
     }
 
@@ -196,6 +216,8 @@ public class RageBot extends Module {
         if (item == net.minecraft.init.Items.golden_shovel) return rainbowDelay.getValue();
         if (item == net.minecraft.init.Items.diamond_pickaxe) return electricDelay.getValue();
         if (item == net.minecraft.init.Items.flint_and_steel) return dbarrelDelay.getValue();
+        if (item == net.minecraft.init.Items.golden_pickaxe) return minerDelay.getValue();
+        if (item == net.minecraft.init.Items.wooden_shovel) return sniperDelay.getValue();
         return defaultDelay.getValue();
     }
 
@@ -217,6 +239,8 @@ public class RageBot extends Module {
         if (item == net.minecraft.init.Items.golden_shovel) return rainbowAimPos.getModeString();
         if (item == net.minecraft.init.Items.diamond_pickaxe) return electricAimPos.getModeString();
         if (item == net.minecraft.init.Items.flint_and_steel) return dbarrelAimPos.getModeString();
+        if (item == net.minecraft.init.Items.golden_pickaxe) return minerAimPos.getModeString();
+        if (item == net.minecraft.init.Items.wooden_shovel) return sniperAimPos.getModeString();
         return defaultAimPos.getModeString();
     }
 
@@ -231,6 +255,8 @@ public class RageBot extends Module {
         if (item == net.minecraft.init.Items.golden_shovel) return rainbowPredict.getValue();
         if (item == net.minecraft.init.Items.diamond_pickaxe) return electricPredict.getValue();
         if (item == net.minecraft.init.Items.flint_and_steel) return dbarrelPredict.getValue();
+        if (item == net.minecraft.init.Items.golden_pickaxe) return minerPredict.getValue();
+        if (item == net.minecraft.init.Items.wooden_shovel) return sniperPredict.getValue();
         return defaultPredict.getValue();
     }
 
@@ -533,7 +559,7 @@ public class RageBot extends Module {
                     }
                 }
 
-                // === High-Speed / Baby Zombie Targeting ===
+                // === High-Speed Targeting ===
                 // Calculate entity speed for dynamic aim adjustments
                 double entitySpeed = Math.sqrt(
                     Math.pow(this.target.posX - this.target.lastTickPosX, 2) +
@@ -552,8 +578,8 @@ public class RageBot extends Module {
                 double pbMaxY = bb.maxY + predY;
                 this.predictedBB = new net.minecraft.util.AxisAlignedBB(pbMinX, pbMinY, pbMinZ, pbMaxX, pbMaxY, pbMaxZ);
 
-                if (isBaby || isHighSpeed) {
-                    // Nearest-Point-on-Bounding-Box aiming:
+                if (isHighSpeed) {
+                    // Nearest-Point-on-Bounding-Box aiming for fast entities:
                     // Instead of aiming at center, aim at the point on the hitbox
                     // closest to the current aim direction. This minimizes rotation distance.
                     double playerEyeX = mc.thePlayer.posX;
@@ -565,11 +591,7 @@ public class RageBot extends Module {
                     targetZ = Math.max(pbMinZ, Math.min(playerEyeZ, pbMaxZ));
 
                     // Dynamic aim height
-                    if (isBaby) {
-                        targetY = pbMinY + height * 0.05; // Aim at extremely low body/feet part
-                    } else {
-                        targetY = pbMinY + height * 0.8;
-                    }
+                    targetY = pbMinY + height * 0.8;
 
                     // For extremely fast entities, expand the aim zone slightly toward center
                     // This creates a "magnetic" effect that improves hit rate
@@ -583,7 +605,12 @@ public class RageBot extends Module {
                 } else {
                     // Normal targeting: use per-weapon aim position
                     targetX = bb.minX + width / 2.0 + predX;
-                    targetY = bb.minY + height * getActiveAimHeight() + predY;
+                    if (isBaby) {
+                        // Completely lock Y to the bottom of the hitbox for baby zombies
+                        targetY = bb.minY + predY;
+                    } else {
+                        targetY = bb.minY + height * getActiveAimHeight() + predY;
+                    }
                     targetZ = bb.minZ + depth / 2.0 + predZ;
                 }
 
@@ -592,8 +619,8 @@ public class RageBot extends Module {
                     double randX = Math.sin(id * 31.4159) * 0.8;
                     double randY = Math.cos(id * 27.1828) * 0.8;
                     double randZ = Math.sin(id * 16.1803) * 0.8;
-                    double spreadScale = isBaby ? 0.15 : 0.25;
-                    double spreadScaleY = isBaby ? 0.1 : 0.06;
+                    double spreadScale = 0.25;
+                    double spreadScaleY = 0.06;
                     targetX += randX * (width * spreadScale);
                     targetY += randY * (height * spreadScaleY);
                     targetZ += randZ * (width * spreadScale);
@@ -750,6 +777,12 @@ public class RageBot extends Module {
     }
     
     private void doSwapLogic() {
+        // Only swap if the current weapon has ammo and is not reloading
+        // In Zombies, ammo count is shown on the XP level
+        if (mc.thePlayer.experienceLevel <= 0) {
+            return; // Gun is out of ammo or reloading, do not interrupt!
+        }
+        
         int[] targetSlots = {1, 2, 3}; // Hotbar slots 2, 3, 4 (0-indexed)
         int currentSlot = mc.thePlayer.inventory.currentItem;
         

@@ -1,6 +1,6 @@
 {
-  "input": "./build/libs/Arcadium-1.0.0.jar",
-  "output": "./build/libs/Arcadium-1.0.0-obf.jar",
+  "input": "D:/Google/OpenArcadium-main/build/libs/Arcadium-073026-allatori.jar",
+  "output": "D:/Google/OpenArcadium-main/build/libs/Arcadium.jar",
   "createMode": "ONE_FOR_ALL",
   "location": "ONE_PACKAGE",
   "mutateMode": "ALL_RANDOM_INT",
@@ -32,17 +32,32 @@
   "vmCount": 4,
   "includes": {
     "all": [
-      "arcadium.auth.* *(*)*",
-      "arcadium.init.FMLLoadingPlugin *(*)*"
+      "arcadium/auth/*",
+      "arcadium.auth.*",
+      "arcadium/auth/* *(*)*",
+      "arcadium.auth.* *(*)*"
     ],
     "superInstruction": [
-      "arcadium.auth.* *(*)*"
     ]
   },
   "exclusions": {
     "all": [
-      "arcadium.mixin.*",
-      "arcadium.module.*"
+      "arcadium/mixin/* *(*)*",
+      "arcadium/module/* *(*)*",
+      "arcadium.mixin.* *(*)*",
+      "arcadium.module.* *(*)*",
+      "arcadium/auth/WebClient *lambda$*(*)*",
+      "arcadium.auth.WebClient *lambda$*(*)*",
+      "arcadium/auth/WebClient login*(*)*",
+      "arcadium.auth.WebClient login*(*)*",
+      "arcadium/auth/WebClient startHeartbeat*(*)*",
+      "arcadium.auth.WebClient startHeartbeat*(*)*",
+      "arcadium/auth/WebClient <clinit>*(*)*",
+      "arcadium.auth.WebClient <clinit>*(*)*",
+      "arcadium/auth/WebClient <init>*(*)*",
+      "arcadium.auth.WebClient <init>*(*)*",
+      "arcadium/auth/SwingAuthGUI* *(*)*",
+      "arcadium.auth.SwingAuthGUI* *(*)*"
     ]
   }
 }

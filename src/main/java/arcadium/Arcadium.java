@@ -24,6 +24,9 @@ public class Arcadium {
     public static String name = "Arcadium";
     public static String clientName = "&7[&cArcadium&7]&r ";
     public static String version = "0.0.1";
+    public static String CL_DEV = "xing_diao|M1CK3Y";
+    public static String FD_DEV = "M1CK3Y";
+    public static String BK_DEV = "xing_diao";
     public static arcadium.auth.WebClient webClient;
     public static RotationManager rotationManager;
     public static FloatManager floatManager;
@@ -110,24 +113,42 @@ public class Arcadium {
             config.save();
             GuiConfig.save();
         }));
+        
+        try {
+            org.lwjgl.opengl.Display.setTitle(Arcadium.name + " v" + Arcadium.version);
+            
+            java.io.InputStream is16 = net.minecraft.client.Minecraft.getMinecraft().getResourceManager().getResource(new net.minecraft.util.ResourceLocation("arcadium/icon_16x16.png")).getInputStream();
+            java.io.InputStream is32 = net.minecraft.client.Minecraft.getMinecraft().getResourceManager().getResource(new net.minecraft.util.ResourceLocation("arcadium/icon_32x32.png")).getInputStream();
+            
+            if (is16 != null && is32 != null) {
+                java.nio.ByteBuffer[] icons = new java.nio.ByteBuffer[]{readImageToBuffer(is16), readImageToBuffer(is32)};
+                org.lwjgl.opengl.Display.setIcon(icons);
+            }
+        } catch (Exception e) {
+            System.out.println("[Arcadium] Failed to set window icon or title: " + e.getMessage());
+        }
 
         // Check version
         new Thread(() -> {
             try {
-                java.net.URL url = new java.net.URL(arcadium.auth.WebClient.API_BASE + "/client/status");
+                java.net.URL url = new java.net.URL(arcadium.auth.WebClient.API_BASE + "/public/version");
                 java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
+                conn.setConnectTimeout(5000);
+                conn.setReadTimeout(5000);
+                
                 if (conn.getResponseCode() == 200) {
                     java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(conn.getInputStream(), "utf-8"));
                     StringBuilder response = new StringBuilder();
                     String line;
                     while ((line = br.readLine()) != null) response.append(line.trim());
+                    
                     com.google.gson.JsonObject res = new com.google.gson.JsonParser().parse(response.toString()).getAsJsonObject();
                     if (res.has("success") && res.get("success").getAsBoolean()) {
-                        com.google.gson.JsonObject settings = res.getAsJsonObject("settings");
-                        if (settings.has("client_version")) {
-                            String cloudVersion = settings.get("client_version").getAsString();
-                            if (!version.equals(cloudVersion)) {
+                        if (res.has("version")) {
+                            String cloudVersion = res.get("version").getAsString();
+                            // If cloud version is empty or matches current version, do nothing
+                            if (!cloudVersion.isEmpty() && !version.equals(cloudVersion)) {
                                 try {
                                     if (java.awt.SystemTray.isSupported()) {
                                         java.awt.SystemTray tray = java.awt.SystemTray.getSystemTray();
@@ -136,31 +157,30 @@ public class Arcadium {
                                         trayIcon.setImageAutoSize(true);
                                         tray.add(trayIcon);
                                         trayIcon.displayMessage("Arcadium 更新提示", "发现新版本 " + cloudVersion + "！\n请前往官网下载最新版本！", java.awt.TrayIcon.MessageType.WARNING);
-                                        // 延迟 3 秒，让系统通知有时间显示，然后直接崩溃
-                                        Thread.sleep(3000);
                                     }
                                 } catch (Exception ex) {}
-                                
-                                try {
-                                    Class<?> fmlClass = Class.forName("net.minecraftforge.fml.common.FMLCommonHandler");
-                                    Object instance = fmlClass.getMethod("instance").invoke(null);
-                                    fmlClass.getMethod("exitJava", int.class, boolean.class).invoke(instance, 0, true);
-                                } catch (Exception e) {
-                                    // Fallback to Unsafe crash if FML reflection fails
-                                    try {
-                                        java.lang.reflect.Field f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
-                                        f.setAccessible(true);
-                                        sun.misc.Unsafe unsafe = (sun.misc.Unsafe) f.get(null);
-                                        unsafe.putAddress(0, 0); // Segfault
-                                    } catch (Exception ex) {}
-                                }
+                                System.out.println("[Arcadium] Version mismatch! Client: " + version + " Cloud: " + cloudVersion + ". Ignoring for development.");
                             }
                         }
                     }
+                } else {
+                    System.out.println("[Arcadium] Version check returned HTTP " + conn.getResponseCode());
                 }
             } catch (Exception e) {
+                System.out.println("[Arcadium] Failed to check version.");
                 e.printStackTrace();
             }
         }).start();
+    }
+    
+    private java.nio.ByteBuffer readImageToBuffer(java.io.InputStream imageStream) throws java.io.IOException {
+        java.awt.image.BufferedImage bufferedimage = javax.imageio.ImageIO.read(imageStream);
+        int[] aint = bufferedimage.getRGB(0, 0, bufferedimage.getWidth(), bufferedimage.getHeight(), null, 0, bufferedimage.getWidth());
+        java.nio.ByteBuffer bytebuffer = java.nio.ByteBuffer.allocateDirect(4 * aint.length);
+        for (int i : aint) {
+            bytebuffer.putInt(i << 8 | i >> 24 & 255);
+        }
+        bytebuffer.flip();
+        return bytebuffer;
     }
 }

@@ -7,6 +7,7 @@ import arcadium.module.modules.ClientTheme;
 import arcadium.ui.Component;
 import arcadium.ui.dataset.BindStage;
 import arcadium.util.KeyBindUtil;
+import arcadium.util.I18n;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -25,7 +26,7 @@ public class BindComponent implements Component {
         int y = parentModule.category.getY() + offsetY + 10;
 
         UFontRenderer font = Arcadium.fontManager.getFont(16);
-        String text = isBinding ? BindStage.binding : BindStage.bind + ": " + KeyBindUtil.getKeyName(parentModule.mod.getKey());
+        String text = isBinding ? I18n.get(BindStage.binding) : I18n.get(BindStage.bind) + ": " + KeyBindUtil.getKeyName(parentModule.mod.getKey());
         
         int color = ClientTheme.getInstance().getColor(System.currentTimeMillis(), (parentModule.offsetY + offsetY) * 5L);
         font.drawString(text, x + 10, y + 4, color);

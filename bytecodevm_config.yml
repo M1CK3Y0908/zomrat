@@ -1,0 +1,46 @@
+# BytecodeVM Configuration for OpenArcadium Auth
+input: ./build/libs/Arcadium-073026.jar
+output: ./build/libs/Arcadium-bcvm.jar
+
+createMode: PER_METHOD
+location: SAME_PACKAGE_AS_TARGET
+renameMode: ENABLE
+interpretMode: SAVE_ONLY_REQUIRED_INSTRUCTION
+
+vmStructure: HIGH
+vmCount: 5
+
+protectCodePool: true
+dynamicConstantDecrypt: true
+virtualizeInstructionAddresses: true
+encryptOperands: true
+perMethodOpcodeMap: true
+shuffleConstants: true
+bindConstantsToOperands: true
+splitCodeStreams: true
+shuffleInstructionBlocks: true
+obfuscateDispatch: true
+dynamicCodePoolBuild: true
+dynamicStateKey: true
+virtualControlFlowGraph: true
+
+constantFix: true
+removeAnnotations: true
+includeMethodsCalledWithin: false
+excludeMethodsCalledWithin: false
+virtualizeInvocationBridges: true
+
+vmIntegrityCheck: true
+vmIntegrityCheckRatio: 1.0
+vmIntegrityRecheckInterval: 65536
+
+superInstruction: true
+superInstructionCombineRange: [2, 5]
+superInstructionMode: HYBRID
+superInstructionMaxHandlers: 128
+superInstructionMinFrequency: 2
+
+includes:
+  all: ["arcadium.auth.*", "arcadium.auth.* *(*)*"]
+exclusions:
+  all: ["* <init>(*)V", "* <clinit>()V"]

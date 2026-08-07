@@ -75,6 +75,9 @@ dependencies {
     annotationProcessor("org.spongepowered:mixin:0.8.5-SNAPSHOT")
     // If you don't want to log in with your real minecraft account, remove this line
     runtimeOnly("me.djtheredstoner:DevAuth-forge-legacy:1.2.1")
+    
+    // WebSocket Client for IRC and Sync
+    shadowImpl("org.java-websocket:Java-WebSocket:1.5.3")
 }
 // Tasks:
 tasks.withType(JavaCompile::class) {

@@ -8,6 +8,7 @@ import arcadium.ui.Component;
 import arcadium.ui.callback.GuiInput;
 import arcadium.ui.dataset.Slider;
 import arcadium.util.RenderUtil;
+import arcadium.util.I18n;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -32,26 +33,25 @@ public class SliderComponent implements Component {
         int width = parentModule.category.getWidth() - 20;
 
         UFontRenderer font = Arcadium.fontManager.getFont(16);
-        font.drawString(slider.getName(), x + 10, y + 2, -1);
+        font.drawString(I18n.get(slider.getName()), x + 10, y + 2, -1);
         String valStr = slider.getValueColorString();
         font.drawString(valStr, x + width - 10 - font.getStringWidth(valStr), y + 2, -1);
 
         int sliderY = y + 15;
-        int sliderBgColor = new Color(30, 30, 30, 200).getRGB();
+        int sliderBgColor = new Color(45, 45, 45, 255).getRGB();
         int clientColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), (parentModule.offsetY + offsetY) * 5L);
         
-        // Background track (thicker)
-        net.minecraft.client.gui.Gui.drawRect(x + 10, sliderY, x + width - 10, sliderY + 5, sliderBgColor);
+        // Slim Background track
+        net.minecraft.client.gui.Gui.drawRect(x + 10, sliderY + 1, x + width - 10, sliderY + 3, sliderBgColor);
         
         // Filled track
         if (sliderWidth > 0) {
-            net.minecraft.client.gui.Gui.drawRect(x + 10, sliderY, x + 10 + (int)sliderWidth, sliderY + 5, clientColor);
+            net.minecraft.client.gui.Gui.drawRect(x + 10, sliderY + 1, x + 10 + (int)sliderWidth, sliderY + 3, clientColor);
         }
         
-        // Modern handle (small square)
+        // Minimalist geometric handle (small bright square matching theme)
         int handleX = x + 10 + (int)sliderWidth;
-        net.minecraft.client.gui.Gui.drawRect(handleX - 3, sliderY - 2, handleX + 3, sliderY + 7, new Color(20, 20, 20).getRGB()); // Shadow/Outline
-        net.minecraft.client.gui.Gui.drawRect(handleX - 2, sliderY - 1, handleX + 2, sliderY + 6, clientColor); // Inner handle
+        net.minecraft.client.gui.Gui.drawRect(handleX - 2, sliderY, handleX + 2, sliderY + 4, clientColor);
     }
 
     public void setComponentStartAt(int newOffsetY) {
@@ -64,7 +64,13 @@ public class SliderComponent implements Component {
 
     public void update(int mousePosX, int mousePosY) {
         int x = parentModule.category.getX() + 10;
+        int y = parentModule.category.getY() + offsetY + 10;
         int width = parentModule.category.getWidth() - 20;
+        boolean hovered = mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + getHeight();
+        if (hovered && arcadium.module.Description.getPropertyDescription(parentModule.mod.getName(), slider.getName()) != null) {
+            arcadium.ui.ClickGui.currentTooltip = arcadium.module.Description.getPropertyDescription(parentModule.mod.getName(), slider.getName());
+        }
+
         int maxSliderWidth = width - 20;
 
         double d = Math.min(maxSliderWidth, Math.max(0, mousePosX - (x + 10)));

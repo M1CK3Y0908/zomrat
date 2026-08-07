@@ -23,10 +23,37 @@ public class HUD extends Module {
     // Switch Properties
     public final BooleanProperty hudAnimations = new BooleanProperty("Animations", true);
     public final BooleanProperty showRageBot = new BooleanProperty("RageBot Indicator", true);
+    public final BooleanProperty goldShowText = new BooleanProperty("Gold Show Text", true, () -> false);
+    
+    // RageBot Properties
+    public final BooleanProperty rbShowSwap = new BooleanProperty("RageBot Swap", true, () -> false);
+    public final BooleanProperty rbShowSilentAim = new BooleanProperty("RageBot SilentAim", true, () -> false);
+    
+    // ZombiesInfo Properties
+    public final BooleanProperty ziShowRound = new BooleanProperty("Show Round", true, () -> false);
+    public final BooleanProperty ziShowZombiesLeft = new BooleanProperty("Show Zombies Left", true, () -> false);
+    public final BooleanProperty ziShowDifficulty = new BooleanProperty("Show Difficulty", true, () -> false);
+    public final BooleanProperty ziShowArea = new BooleanProperty("Show Area", true, () -> false);
+    
+    // TargetHUD Properties
+    public final BooleanProperty thShowName = new BooleanProperty("TargetHUD Name", true, () -> false);
+    public final BooleanProperty thShowHPText = new BooleanProperty("TargetHUD HP Text", true, () -> false);
+    public final BooleanProperty thShowHPBar = new BooleanProperty("TargetHUD HP Bar", true, () -> false);
+    
+    // Watermark Properties
+    public final BooleanProperty wmShowLogo = new BooleanProperty("Watermark Logo", true, () -> false);
+    public final BooleanProperty wmShowFPS = new BooleanProperty("Watermark FPS", true, () -> false);
+    public final BooleanProperty wmShowVersion = new BooleanProperty("Watermark Version", true, () -> false);
+    public final BooleanProperty wmShowUsername = new BooleanProperty("Watermark Username", true, () -> false);
+    public final BooleanProperty wmShowRole = new BooleanProperty("Watermark Role", true, () -> false);
+    
+    public final BooleanProperty puShowName = new BooleanProperty("Power-Up Name", true, () -> false);
+    public final BooleanProperty puShowTime = new BooleanProperty("Power-Up Time", true, () -> false);
     public final BooleanProperty showGold = new BooleanProperty("Gold Indicator", true);
     public final BooleanProperty showZombiesInfo = new BooleanProperty("Zombies Info", true);
     public final BooleanProperty showTargetHUD = new BooleanProperty("TargetHUD", true);
     public final BooleanProperty showWatermark = new BooleanProperty("Watermark", true);
+    public final BooleanProperty showPowerUp = new BooleanProperty("Power-Up Indicator", true);
     
     // Position Properties (Hidden from ClickGui)
     public final IntProperty rageBotX = new IntProperty("RageBot X", 10, -4000, 4000, () -> false);
@@ -39,6 +66,8 @@ public class HUD extends Module {
     public final IntProperty targetHUDY = new IntProperty("TargetHUD Y", 150, -4000, 4000, () -> false);
     public final IntProperty watermarkX = new IntProperty("Watermark X", 5, 0, 4000, () -> false);
     public final IntProperty watermarkY = new IntProperty("Watermark Y", 5, 0, 4000, () -> false);
+    public final IntProperty powerUpX = new IntProperty("Power-Up X", 300, -4000, 4000, () -> false);
+    public final IntProperty powerUpY = new IntProperty("Power-Up Y", 100, -4000, 4000, () -> false);
     
     private arcadium.font.UFontRenderer getFontRenderer() {
         if (Arcadium.fontManager != null) {
@@ -106,6 +135,9 @@ public class HUD extends Module {
     private HudAnimState rbAnim = new HudAnimState();
     private HudAnimState goldAnim = new HudAnimState();
     private HudAnimState targetAnim = new HudAnimState();
+    private HudAnimState powerUpAnim = new HudAnimState();
+    private String currentPowerUpName = "";
+    private String currentPowerUpTime = "";
 
     private void doScissorBox(float x, float y, float width, float height) {
         if (width <= 0 || height <= 0) return;
@@ -187,6 +219,12 @@ public class HUD extends Module {
         if (showWatermark.getValue()) {
             drawWatermark(isDebug);
         }
+        
+        if (showPowerUp.getValue()) {
+            drawPowerUpIndicator(isDebug);
+        } else {
+            powerUpAnim.setVisible(false, true);
+        }
     }
     
     // --- TargetHUD Render Logic ---
@@ -198,7 +236,11 @@ public class HUD extends Module {
             return this.lastTarget;
         }
         return null;
-    }    public void drawTargetHUD(boolean isEditMode) {
+    }    public int getTargetHUDHeight() {
+        return 45;
+    }
+
+    public void drawTargetHUD(boolean isEditMode) {
         net.minecraft.entity.EntityLivingBase currentTarget = resolveTarget();
         if (isEditMode) {
             this.target = mc.thePlayer;
@@ -255,13 +297,19 @@ public class HUD extends Module {
                 doScissorBox(bgStartX, y, currentBgWidth, height);
                 
                 String name = targetToRender.getName();
-                getFontRenderer().drawString(name, (int)(x + width - 10 - getFontRenderer().getStringWidth(name)), (int)y + 5, textRgba);
+                if (thShowName.getValue()) {
+                    getFontRenderer().drawString(name, (int)(x + width - 10 - getFontRenderer().getStringWidth(name)), (int)y + 5, textRgba);
+                }
                 
-                net.minecraft.client.gui.Gui.drawRect((int)x + 10, (int)y + 20, (int)(x + width - 10), (int)(y + 25), new Color(40, 40, 40, (int)(200 * textAlpha)).getRGB());
-                net.minecraft.client.gui.Gui.drawRect((int)(x + width - 10 - (width - 20) * healthRatio), (int)y + 20, (int)(x + width - 10), (int)(y + 25), hpThemeRgba);
+                if (thShowHPBar.getValue()) {
+                    net.minecraft.client.gui.Gui.drawRect((int)x + 10, (int)y + 20, (int)(x + width - 10), (int)(y + 25), new Color(40, 40, 40, (int)(200 * textAlpha)).getRGB());
+                    net.minecraft.client.gui.Gui.drawRect((int)(x + width - 10 - (width - 20) * healthRatio), (int)y + 20, (int)(x + width - 10), (int)(y + 25), hpThemeRgba);
+                }
                 
-                String hpText = String.format("%.1f \u2764", health / 2.0f);
-                getFontRenderer().drawString(hpText, (int)x + 10, (int)y + 5, hpThemeRgba);
+                if (thShowHPText.getValue()) {
+                    String hpText = String.format("%.1f \u2764", health / 2.0f);
+                    getFontRenderer().drawString(hpText, (int)x + 10, (int)y + 5, hpThemeRgba);
+                }
                 
                 org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
             }
@@ -276,13 +324,19 @@ public class HUD extends Module {
                 org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
                 doScissorBox(x + 2, y, currentBgWidth, height);
                 
-                getFontRenderer().drawString(targetToRender.getName(), (int)x + 10, (int)y + 5, textRgba);
+                if (thShowName.getValue()) {
+                    getFontRenderer().drawString(targetToRender.getName(), (int)x + 10, (int)y + 5, textRgba);
+                }
                 
-                net.minecraft.client.gui.Gui.drawRect((int)x + 10, (int)y + 20, (int)(x + width - 10), (int)(y + 25), new Color(40, 40, 40, (int)(200 * textAlpha)).getRGB());
-                net.minecraft.client.gui.Gui.drawRect((int)x + 10, (int)y + 20, (int)(x + 10 + (width - 20) * healthRatio), (int)(y + 25), hpThemeRgba);
+                if (thShowHPBar.getValue()) {
+                    net.minecraft.client.gui.Gui.drawRect((int)x + 10, (int)y + 20, (int)(x + width - 10), (int)(y + 25), new Color(40, 40, 40, (int)(200 * textAlpha)).getRGB());
+                    net.minecraft.client.gui.Gui.drawRect((int)x + 10, (int)y + 20, (int)(x + 10 + (width - 20) * healthRatio), (int)(y + 25), hpThemeRgba);
+                }
                 
-                String hpText = String.format("%.1f \u2764", health / 2.0f);
-                getFontRenderer().drawString(hpText, (int)(x + width - 10 - getFontRenderer().getStringWidth(hpText)), (int)y + 5, hpThemeRgba);
+                if (thShowHPText.getValue()) {
+                    String hpText = String.format("%.1f \u2764", health / 2.0f);
+                    getFontRenderer().drawString(hpText, (int)(x + width - 10 - getFontRenderer().getStringWidth(hpText)), (int)y + 5, hpThemeRgba);
+                }
                 
                 org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
             }
@@ -292,10 +346,13 @@ public class HUD extends Module {
     // --- Other Indicators ---
 
     private String getWatermarkText() {
-        String base = Arcadium.name + " | FPS: " + Minecraft.getDebugFPS() + " | v" + Arcadium.version;
+        String base = Arcadium.name;
+        if (wmShowFPS.getValue()) base += " | FPS: " + Minecraft.getDebugFPS();
+        if (wmShowVersion.getValue()) base += " | v" + Arcadium.version;
         if (arcadium.auth.WebClient.isLoggedIn) {
             String role = arcadium.auth.WebClient.currentRole != null && !arcadium.auth.WebClient.currentRole.isEmpty() ? arcadium.auth.WebClient.currentRole : "User";
-            base += " | " + arcadium.auth.WebClient.currentUsername + " | UID: " + arcadium.auth.WebClient.currentUid + " | " + role;
+            if (wmShowUsername.getValue()) base += " | " + arcadium.auth.WebClient.currentUsername + " | UID: " + arcadium.auth.WebClient.currentUid;
+            if (wmShowRole.getValue()) base += " | " + role;
         }
         return base;
     }
@@ -305,7 +362,7 @@ public class HUD extends Module {
         
         int x = watermarkX.getValue();
         int y = watermarkY.getValue();
-        int width = getFontRenderer().getStringWidth(text) + 12;
+        int width = getWatermarkWidth();
         int height = 18;
 
         // ClickGui style background
@@ -315,7 +372,15 @@ public class HUD extends Module {
         int themeColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
         net.minecraft.client.gui.Gui.drawRect(x, y, x + width, y + 2, themeColor);
         
-        getFontRenderer().drawString(text, x + 6, y + 6, -1);
+        int textX = x + 6;
+        if (wmShowLogo.getValue()) {
+            if (Arcadium.fontManager != null && Arcadium.fontManager.getIconFont(20) != null) {
+                Arcadium.fontManager.getIconFont(20).drawString("\uf17b", textX, y + 5, themeColor);
+                textX += Arcadium.fontManager.getIconFont(20).getStringWidth("\uf17b") + 5;
+            }
+        }
+        
+        getFontRenderer().drawString(text, textX, y + 6, -1);
     }
 
     public void drawRageBotIndicator(boolean isEditMode) {
@@ -330,8 +395,8 @@ public class HUD extends Module {
         String rbText = "RageBot";
         if (rb instanceof RageBot) {
             RageBot rageBot = (RageBot) rb;
-            if (rageBot.swap.getValue()) rbText += " | Swap";
-            if (rageBot.silentAim.getValue()) rbText += " | SilentAim";
+            if (rbShowSwap.getValue() && rageBot.swap.getValue()) rbText += " | Swap";
+            if (rbShowSilentAim.getValue() && rageBot.silentAim.getValue()) rbText += " | SilentAim";
         }
         
         int x = rageBotX.getValue();
@@ -441,6 +506,25 @@ public class HUD extends Module {
         }
     }
     
+    public int getZombiesInfoHeight(boolean isEditMode) {
+        int h = 5;
+        if (ziShowRound.getValue() || ziShowDifficulty.getValue()) h += 15;
+        if (ziShowZombiesLeft.getValue() || ziShowArea.getValue()) h += 15;
+        
+        if (h > 5) h += 10;
+        else h = 5;
+        
+        if (isEditMode) {
+            h += 2 * 35;
+        } else {
+            arcadium.util.ZombiesInfoHelper.GameInfo info = arcadium.util.ZombiesInfoHelper.parse();
+            if (info != null && info.players != null) {
+                h += info.players.size() * 35;
+            }
+        }
+        return h + 5;
+    }
+
     public void drawZombiesInfoIndicator(boolean isEditMode) {
         arcadium.util.ZombiesInfoHelper.GameInfo info = null;
         if (!isEditMode) {
@@ -478,27 +562,53 @@ public class HUD extends Module {
         net.minecraft.client.gui.Gui.drawRect(x, y, x + width, y + height, new Color(20, 20, 20, 200).getRGB());
         int themeColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
         
+        int row1Y = 10;
+        int row2Y = 25;
+        if (!ziShowRound.getValue() && !ziShowDifficulty.getValue()) {
+            row2Y = 10;
+        }
+        
         if (isRight) {
             net.minecraft.client.gui.Gui.drawRect(x + width - 2, y, x + width, y + height, themeColor);
             
-            String r = info.round;
-            String zl = "Zombies Left: " + info.zombiesLeft;
-            getFontRenderer().drawString(r, x + width - 10 - getFontRenderer().getStringWidth(r), y + 10, -1);
-            getFontRenderer().drawString(zl, x + width - 10 - getFontRenderer().getStringWidth(zl), y + 25, -1);
+            if (ziShowRound.getValue()) {
+                String r = info.round;
+                getFontRenderer().drawString(r, x + width - 10 - getFontRenderer().getStringWidth(r), y + row1Y, -1);
+            }
+            if (ziShowZombiesLeft.getValue()) {
+                String zl = "Zombies Left: " + info.zombiesLeft;
+                getFontRenderer().drawString(zl, x + width - 10 - getFontRenderer().getStringWidth(zl), y + row2Y, -1);
+            }
             
-            getFontRenderer().drawString("Diff: " + info.difficulty, x + 10, y + 10, -1);
-            getFontRenderer().drawString("Area: " + info.area, x + 10, y + 25, -1);
+            if (ziShowDifficulty.getValue()) {
+                getFontRenderer().drawString("Diff: " + info.difficulty, x + 10, y + row1Y, -1);
+            }
+            if (ziShowArea.getValue()) {
+                getFontRenderer().drawString("Area: " + info.area, x + 10, y + row2Y, -1);
+            }
         } else {
             net.minecraft.client.gui.Gui.drawRect(x, y, x + 2, y + height, themeColor);
             
-            getFontRenderer().drawString(info.round, x + 10, y + 10, -1);
-            getFontRenderer().drawString("Zombies Left: " + info.zombiesLeft, x + 10, y + 25, -1);
+            if (ziShowRound.getValue()) {
+                getFontRenderer().drawString(info.round, x + 10, y + row1Y, -1);
+            }
+            if (ziShowZombiesLeft.getValue()) {
+                getFontRenderer().drawString("Zombies Left: " + info.zombiesLeft, x + 10, y + row2Y, -1);
+            }
             
-            getFontRenderer().drawString("Diff: " + info.difficulty, x + 120, y + 10, -1);
-            getFontRenderer().drawString("Area: " + info.area, x + 120, y + 25, -1);
+            if (ziShowDifficulty.getValue()) {
+                getFontRenderer().drawString("Diff: " + info.difficulty, x + 120, y + row1Y, -1);
+            }
+            if (ziShowArea.getValue()) {
+                getFontRenderer().drawString("Area: " + info.area, x + 120, y + row2Y, -1);
+            }
         }
         
-        int currentY = y + 50;
+        int currentY = y + 5;
+        if (ziShowRound.getValue() || ziShowDifficulty.getValue()) currentY += 15;
+        if (ziShowZombiesLeft.getValue() || ziShowArea.getValue()) currentY += 15;
+        if (currentY > y + 5) currentY += 10;
+
         
         for (arcadium.util.ZombiesInfoHelper.PlayerInfo p : info.players) {
             boolean dead = p.goldText.equalsIgnoreCase("DEAD") || p.goldText.equalsIgnoreCase("QUIT");
@@ -542,7 +652,8 @@ public class HUD extends Module {
     }
 
     public int getWatermarkWidth() {
-        return getFontRenderer() != null ? getFontRenderer().getStringWidth(getWatermarkText()) + 12 : 150;
+        int logoSize = wmShowLogo.getValue() ? 18 : 0;
+        return getFontRenderer() != null ? getFontRenderer().getStringWidth(getWatermarkText()) + 12 + logoSize : 150;
     }
 
     public int getRageBotWidth() {
@@ -551,14 +662,137 @@ public class HUD extends Module {
         String rbText = "RageBot";
         if (rb instanceof RageBot) {
             RageBot rageBot = (RageBot) rb;
-            if (rageBot.swap.getValue()) rbText += " | Swap";
-            if (rageBot.silentAim.getValue()) rbText += " | SilentAim";
+            if (rbShowSwap.getValue() && rageBot.swap.getValue()) rbText += " | Swap";
+            if (rbShowSilentAim.getValue() && rageBot.silentAim.getValue()) rbText += " | SilentAim";
         }
         return getFontRenderer() != null ? getFontRenderer().getStringWidth(rbText) + 20 : 90;
     }
 
     public int getGoldWidth(boolean isEditMode) {
-        String text = "+" + (isEditMode ? 10 : lastGold) + " Gold";
+        String text = (goldShowText.getValue() ? " Gold" : "");
+        text = "+" + (isEditMode ? 10 : lastGold) + text;
         return getFontRenderer() != null ? getFontRenderer().getStringWidth(text) + 20 : 100;
+    }
+
+    public int getPowerUpWidth(boolean isEditMode) {
+        String name = currentPowerUpName;
+        String time = currentPowerUpTime;
+        if (isEditMode) {
+            name = "Insta-Kill";
+            time = "0:10";
+        }
+        String text = "";
+        if (puShowName.getValue() && !name.isEmpty()) text += name;
+        if (puShowTime.getValue() && !time.isEmpty()) text += (text.isEmpty() ? "" : " ") + time;
+        if (text.isEmpty()) text = "Power-Up";
+        int txtW = getFontRenderer() != null ? getFontRenderer().getStringWidth(text) : mc.fontRendererObj.getStringWidth(text);
+        return txtW + 20;
+    }
+
+    public void drawPowerUpIndicator(boolean isEditMode) {
+        String rawBossName = "";
+        int bossTime = 0;
+        if (net.minecraft.entity.boss.BossStatus.bossName != null && net.minecraft.entity.boss.BossStatus.statusBarTime > 0) {
+            rawBossName = net.minecraft.entity.boss.BossStatus.bossName;
+            bossTime = net.minecraft.entity.boss.BossStatus.statusBarTime;
+        }
+        
+        boolean hasPowerUp = false;
+        String nameStr = "";
+        String timeStr = "";
+        
+        if (isEditMode) {
+            hasPowerUp = true;
+            nameStr = "Insta-Kill";
+            timeStr = "0:10";
+        } else if (!rawBossName.isEmpty()) {
+            String unformatted = net.minecraft.util.StringUtils.stripControlCodes(rawBossName);
+            if (unformatted.contains("0:") || unformatted.contains("Insta-Kill") || unformatted.contains("Double Gold") || unformatted.contains("Shopping Spree") || unformatted.contains("Max Ammo") || unformatted.contains("Carpenter") || unformatted.contains("Bonus gold")) {
+                hasPowerUp = true;
+                String[] parts = unformatted.split("[:\\-]", 2);
+                if (parts.length == 2 && parts[1].trim().startsWith("0:")) {
+                    nameStr = parts[0].trim();
+                    timeStr = parts[1].trim();
+                } else {
+                    nameStr = unformatted;
+                }
+            }
+        }
+        
+        if (hasPowerUp) {
+            currentPowerUpName = nameStr;
+            currentPowerUpTime = timeStr;
+        }
+        
+        powerUpAnim.update();
+        powerUpAnim.setVisible(hasPowerUp, !hudAnimations.getValue());
+        if (powerUpAnim.isCompletelyHidden()) return;
+        
+        float alpha = powerUpAnim.getValue();
+        float x = powerUpX.getValue();
+        float y = powerUpY.getValue();
+        float height = 22;
+        float width = getPowerUpWidth(isEditMode);
+        
+        ScaledResolution sr = new ScaledResolution(mc);
+        boolean isLeftAligned = (x + width / 2) < (sr.getScaledWidth() / 2);
+        
+        float currentBgWidth = width * alpha;
+        
+        String text = "";
+        if (puShowName.getValue() && !currentPowerUpName.isEmpty()) text += currentPowerUpName;
+        if (puShowTime.getValue() && !currentPowerUpTime.isEmpty()) text += (text.isEmpty() ? "" : " ") + currentPowerUpTime;
+        if (text.isEmpty()) text = "Power-Up";
+        
+        int textRgba = new Color(255, 255, 255, (int)(255 * alpha)).getRGB();
+        int lineRgba = ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
+        Color c = new Color(lineRgba);
+        lineRgba = new Color(c.getRed(), c.getGreen(), c.getBlue(), (int)(255 * alpha)).getRGB();
+        
+        float textY = y + (height - (getFontRenderer() != null ? 18 : 8)) / 2;
+        
+        if (isLeftAligned) {
+            net.minecraft.client.gui.Gui.drawRect((int)x, (int)y, (int)(x + 2), (int)(y + height), lineRgba);
+            if (alpha > 0.05f) {
+                net.minecraft.client.gui.Gui.drawRect((int)x + 2, (int)y, (int)(x + 2 + currentBgWidth), (int)(y + height), new Color(20, 20, 20, (int)(240 * alpha)).getRGB());
+                
+                org.lwjgl.opengl.GL11.glPushMatrix();
+                doScissorBox(x + 2, y, currentBgWidth, height);
+                org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+                
+                float textX = x + 10;
+                
+                if (getFontRenderer() != null) {
+                    getFontRenderer().drawString(text, (int)textX, (int)textY, textRgba);
+                } else {
+                    mc.fontRendererObj.drawStringWithShadow(text, textX, textY + 4, textRgba);
+                }
+                
+                org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+                org.lwjgl.opengl.GL11.glPopMatrix();
+            }
+        } else {
+            net.minecraft.client.gui.Gui.drawRect((int)(x + width - 2), (int)y, (int)(x + width), (int)(y + height), lineRgba);
+            if (alpha > 0.05f) {
+                float bgStartX = (x + width - 2) - currentBgWidth;
+                net.minecraft.client.gui.Gui.drawRect((int)bgStartX, (int)y, (int)(x + width - 2), (int)(y + height), new Color(20, 20, 20, (int)(240 * alpha)).getRGB());
+                
+                org.lwjgl.opengl.GL11.glPushMatrix();
+                doScissorBox(bgStartX, y, currentBgWidth, height);
+                org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+                
+                int txtW = getFontRenderer() != null ? getFontRenderer().getStringWidth(text) : mc.fontRendererObj.getStringWidth(text);
+                float textX = x + width - 10 - txtW;
+                
+                if (getFontRenderer() != null) {
+                    getFontRenderer().drawString(text, (int)textX, (int)textY, textRgba);
+                } else {
+                    mc.fontRendererObj.drawStringWithShadow(text, textX, textY + 4, textRgba);
+                }
+                
+                org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+                org.lwjgl.opengl.GL11.glPopMatrix();
+            }
+        }
     }
 }

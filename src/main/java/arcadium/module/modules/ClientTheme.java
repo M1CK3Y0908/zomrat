@@ -13,6 +13,9 @@ public class ClientTheme extends Module {
     public final ModeProperty fontMode = new ModeProperty(
             "Font", 1, new String[]{"Minecraft", "MiSans-Regular", "MiSans-Normal", "MiSans-Medium", "MiSans-Semibold", "MiSans-Demibold", "MiSans-Bold", "MiSans-Heavy", "MiSans-Light", "MiSans-ExtraLight", "MiSans-Thin"}
     );
+    public final ModeProperty languageMode = new ModeProperty(
+            "Language", 1, new String[]{"English", "Chinese"}
+    );
     public final FloatProperty colorSpeed = new FloatProperty("Color Speed", 1.0F, 0.5F, 1.5F);
     public final PercentProperty colorSaturation = new PercentProperty("Color Saturation", 50);
     public final PercentProperty colorBrightness = new PercentProperty("Color Brightness", 100);
@@ -23,6 +26,7 @@ public class ClientTheme extends Module {
     public final ColorProperty custom3 = new ColorProperty("Custom Color 3", Color.WHITE.getRGB(), () -> this.colorMode.getValue() == 6);
     
     public final BooleanProperty showAnnouncement = new BooleanProperty("Show Announcement", true);
+    public final BooleanProperty showTooltips = new BooleanProperty("Show Tooltips", true);
 
     private static ClientTheme instance;
 

@@ -7,6 +7,7 @@ import arcadium.property.properties.TextProperty;
 import arcadium.ui.ClickGui;
 import arcadium.ui.Component;
 import arcadium.ui.callback.GuiInput;
+import arcadium.util.I18n;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -25,12 +26,20 @@ public class TextComponent implements Component {
         int x = module.category.getX() + 10;
         int y = module.category.getY() + offsetY + 10;
         UFontRenderer font = Arcadium.fontManager.getFont(16);
-        font.drawString(property.getName().replace("-", " ") + ": " + ChatColors.formatColor(property.formatValue()), x + 10, y + 4, -1);
+        font.drawString(I18n.get(property.getName().replace("-", " ")) + ": " + ChatColors.formatColor(property.formatValue()), x + 10, y + 4, -1);
     }
 
     public void setComponentStartAt(int newOffsetY) { this.offsetY = newOffsetY; }
     public int getHeight() { return 18; }
-    public void update(int mousePosX, int mousePosY) {}
+    public void update(int mousePosX, int mousePosY) {
+        int x = module.category.getX() + 10;
+        int y = module.category.getY() + offsetY + 10;
+        int width = module.category.getWidth() - 20;
+        boolean hovered = mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + getHeight();
+        if (hovered && property.getDescription() != null) {
+            arcadium.ui.ClickGui.currentTooltip = property.getDescription();
+        }
+    }
 
     public void mouseDown(int mousePosX, int mousePosY, int button) {
         int x = module.category.getX() + 10;

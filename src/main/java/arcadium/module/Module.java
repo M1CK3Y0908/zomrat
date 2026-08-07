@@ -28,6 +28,10 @@ public abstract class Module {
         return this.name;
     }
 
+    public String getDescription() {
+        return arcadium.module.Description.getModuleDescription(this.name);
+    }
+
     public String formatModule() {
         return String.format(
                 "%s%s &r(%s&r)",
@@ -57,6 +61,10 @@ public abstract class Module {
     }
 
     public boolean toggle() {
+        if (arcadium.auth.NativeGuard.getValidationToken() == 0) {
+            // Heartbeat failed or watchdog died! Crash!
+            Object o = null; o.toString();
+        }
         boolean enabled = !this.enabled;
         this.setEnabled(enabled);
         if (this.enabled == enabled) {

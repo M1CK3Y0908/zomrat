@@ -45,10 +45,42 @@ public abstract class MixinMinecraft {
 
     @Inject(
             method = {"startGame"},
+            at = {@At("HEAD")}
+    )
+    private void preStartGame(CallbackInfo callbackInfo) {
+        System.out.println("[Arcadium] Checking WebClient.isLoggedIn...");
+        boolean loggedIn = arcadium.auth.WebClient.isLoggedIn;
+        System.out.println("[Arcadium] WebClient.isLoggedIn = " + loggedIn);
+        if (!loggedIn) {
+            System.out.println("[Arcadium] Not logged in, launching native auth GUI...");
+            arcadium.auth.NativeGuard.showNativeLoginAndAuth(arcadium.Arcadium.version);
+            
+            // Sync Native info back to Java for UI rendering
+            arcadium.auth.WebClient.currentUid = arcadium.auth.NativeGuard.getCurrentUid();
+            arcadium.auth.WebClient.currentPoints = arcadium.auth.NativeGuard.getCurrentPoints();
+            arcadium.auth.WebClient.currentUsername = arcadium.auth.NativeGuard.getCurrentUsername();
+            arcadium.auth.WebClient.currentRole = arcadium.auth.NativeGuard.getUserRole();
+            arcadium.auth.WebClient.isLoggedIn = true;
+            arcadium.auth.WebClient.currentToken = arcadium.auth.NativeGuard.getAuthToken();
+            arcadium.auth.WsClient.connectToServer();
+            
+            // Fetch avatar asynchronously
+            arcadium.auth.WebClient.currentAvatarPath = arcadium.auth.NativeGuard.getCurrentAvatarPath();
+            arcadium.auth.WebClient.fetchAvatarAsync(arcadium.auth.WebClient.currentAvatarPath);
+            
+            System.out.println("[Arcadium] Native Auth GUI returned, login complete. UID=" + arcadium.auth.WebClient.currentUid);
+        }
+    }
+
+    @Inject(
+            method = {"startGame"},
             at = {@At("RETURN")}
     )
     private void postStartGame(CallbackInfo callbackInfo) {
-        // Arcadium initialization is now deferred until GuiClientLogin success
+        // Arcadium initialization deferred until GuiClientLogin success
+        System.out.println("[Arcadium] postStartGame -> Showing GuiClientLogin (or bypassing)");
+        new arcadium.Arcadium();
+        System.out.println("[Arcadium] Arcadium client initialized successfully.");
     }
 
     @Inject(
@@ -56,6 +88,14 @@ public abstract class MixinMinecraft {
             at = {@At("HEAD")}
     )
     private void runTick(CallbackInfo callbackInfo) {
+        if (arcadium.auth.NativeGuard.isLoaded()) {
+            long token = arcadium.auth.NativeGuard.getValidationToken();
+            if (token == 0) {
+                System.out.println("[Arcadium] Token is 0, halting JVM!");
+                // Heartbeat failed! Kill process!
+                Runtime.getRuntime().halt(0);
+            }
+        }
         if (this.theWorld != null && this.thePlayer != null) {
             EventManager.call(new TickEvent(EventType.PRE));
         }
