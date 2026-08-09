@@ -1,6 +1,6 @@
 {
-  "input": "D:/Google/OpenArcadium-main/build/libs/Arcadium-073026-allatori.jar",
-  "output": "D:/Google/OpenArcadium-main/build/libs/Arcadium.jar",
+  "input": "D:/Google/OpenArcadium-main/build/libs/Arcadium-allatori.jar",
+  "output": "D:/Google/OpenArcadium-main/build/libs/Arcadium-obf.jar",
   "createMode": "ONE_FOR_ALL",
   "location": "ONE_PACKAGE",
   "mutateMode": "ALL_RANDOM_INT",
@@ -25,39 +25,39 @@
   "vmIntegrityCheck": true,
   "vmIntegrityCheckRatio": 1.0,
   "superInstruction": true,
-  "superInstructionCombineRange": [2, 5],
+  "superInstructionCombineRange": [
+    2,
+    5
+  ],
   "superInstructionMode": "HYBRID",
   "superInstructionMaxHandlers": 128,
   "superInstructionMinFrequency": 2,
   "vmCount": 4,
   "includes": {
     "all": [
-      "arcadium/auth/*",
-      "arcadium.auth.*",
-      "arcadium/auth/* *(*)*",
-      "arcadium.auth.* *(*)*"
+      "arcadium/clientmisc/auth/*",
+      "arcadium.clientmisc.auth.*",
+      "arcadium/clientmisc/auth/* *(*)*",
+      "arcadium.clientmisc.auth.* *(*)*"
     ],
-    "superInstruction": [
-    ]
+    "superInstruction": []
   },
   "exclusions": {
     "all": [
-      "arcadium/mixin/* *(*)*",
-      "arcadium/module/* *(*)*",
-      "arcadium.mixin.* *(*)*",
-      "arcadium.module.* *(*)*",
-      "arcadium/auth/WebClient *lambda$*(*)*",
-      "arcadium.auth.WebClient *lambda$*(*)*",
-      "arcadium/auth/WebClient login*(*)*",
-      "arcadium.auth.WebClient login*(*)*",
-      "arcadium/auth/WebClient startHeartbeat*(*)*",
-      "arcadium.auth.WebClient startHeartbeat*(*)*",
-      "arcadium/auth/WebClient <clinit>*(*)*",
-      "arcadium.auth.WebClient <clinit>*(*)*",
-      "arcadium/auth/WebClient <init>*(*)*",
-      "arcadium.auth.WebClient <init>*(*)*",
-      "arcadium/auth/SwingAuthGUI* *(*)*",
-      "arcadium.auth.SwingAuthGUI* *(*)*"
+      "arcadium/clientmain/mixin/* *(*)*",
+      "arcadium/clientother/module/* *(*)*",
+      "arcadium.clientmain.mixin.* *(*)*",
+      "arcadium.clientother.module.* *(*)*",
+      "arcadium/clientmisc/auth/WebClient *lambda$*(*)*",
+      "arcadium.clientmisc.auth.WebClient *lambda$*(*)*",
+      "arcadium/clientmisc/auth/WebClient login*(*)*",
+      "arcadium.clientmisc.auth.WebClient login*(*)*",
+      "arcadium/clientmisc/auth/WebClient startHeartbeat*(*)*",
+      "arcadium.clientmisc.auth.WebClient startHeartbeat*(*)*",
+      "arcadium/clientmisc/auth/WebClient <clinit>*(*)*",
+      "arcadium.clientmisc.auth.WebClient <clinit>*(*)*",
+      "arcadium/clientmisc/auth/WebClient <init>*(*)*",
+      "arcadium.clientmisc.auth.WebClient <init>*(*)*"
     ]
   }
 }

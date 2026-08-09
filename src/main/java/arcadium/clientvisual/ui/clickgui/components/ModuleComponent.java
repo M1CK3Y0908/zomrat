@@ -1,0 +1,205 @@
+package arcadium.clientvisual.ui.clickgui.components;
+
+import arcadium.Arcadium;
+import arcadium.clientvisual.font.UFontRenderer;
+import arcadium.clientother.module.Module;
+import arcadium.clientother.module.modules.ClientTheme;
+import arcadium.clientother.property.Property;
+import arcadium.clientother.property.properties.*;
+import arcadium.clientvisual.ui.Component;
+import arcadium.clientvisual.ui.clickgui.dataset.impl.*;
+import arcadium.clientother.util.render.Animation;
+import arcadium.clientother.util.render.RenderUtil;
+import arcadium.clientother.util.text.I18n;
+import net.minecraft.client.Minecraft;
+
+import java.awt.Color;
+import java.util.ArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class ModuleComponent implements Component {
+    public Module mod;
+    public CategoryComponent category;
+    public int offsetY;
+    public final ArrayList<Component> settings;
+    public boolean panelExpand;
+    private Animation hoverAnim = new Animation(0, 0, 0.2f);
+    public boolean hideHeader = false;
+
+    public ModuleComponent(Module mod, CategoryComponent category, int offsetY) {
+        this.mod = mod;
+        this.category = category;
+        this.offsetY = offsetY;
+        this.settings = new ArrayList<>();
+        this.panelExpand = false;
+        
+        if (!Arcadium.propertyManager.properties.get(mod.getClass()).isEmpty()) {
+            for (Property<?> baseProperty : Arcadium.propertyManager.properties.get(mod.getClass())) {
+                if (baseProperty instanceof BooleanProperty) {
+                    this.settings.add(new CheckBoxComponent((BooleanProperty) baseProperty, this, 0));
+                } else if (baseProperty instanceof FloatProperty) {
+                    this.settings.add(new SliderComponent(new FloatSlider((FloatProperty) baseProperty), this, 0));
+                } else if (baseProperty instanceof IntProperty) {
+                    this.settings.add(new SliderComponent(new IntSlider((IntProperty) baseProperty), this, 0));
+                } else if (baseProperty instanceof PercentProperty) {
+                    this.settings.add(new SliderComponent(new PercentageSlider((PercentProperty) baseProperty), this, 0));
+                } else if (baseProperty instanceof ModeProperty) {
+                    this.settings.add(new ModeComponent((ModeProperty) baseProperty, this, 0));
+                } else if (baseProperty instanceof ColorProperty) {
+                    this.settings.add(new ColorSliderComponent((ColorProperty) baseProperty, this, 0));
+                } else if (baseProperty instanceof TextProperty) {
+                    this.settings.add(new TextComponent((TextProperty) baseProperty, this, 0));
+                }
+            }
+        }
+        this.settings.add(new BindComponent(this, 0));
+    }
+
+    public void setComponentStartAt(int newOffsetY) {
+        this.offsetY = newOffsetY;
+        int currentY = this.offsetY + (hideHeader ? 0 : 25);
+        for (Component c : this.settings) {
+            c.setComponentStartAt(currentY);
+            if (c.isVisible()) {
+                currentY += c.getHeight();
+            }
+        }
+    }
+
+    public int getHeight() {
+        if (hideHeader) {
+            int h = 0;
+            for (Component c : settings) {
+                if (c.isVisible()) h += c.getHeight();
+            }
+            return h;
+        }
+        if (!panelExpand) return 25;
+        int h = 25;
+        for (Component c : settings) {
+            if (c.isVisible()) h += c.getHeight();
+        }
+        return h;
+    }
+
+    public void draw(AtomicInteger offset) {
+        hoverAnim.update();
+        
+        int x = category.getX() + 10;
+        int y = category.getY() + offsetY + 10;
+        int width = category.getWidth() - 20;
+        int height = 25;
+
+        if (hideHeader) {
+            for (Component c : settings) {
+                if (c.isVisible()) {
+                    c.draw(offset);
+                    offset.incrementAndGet();
+                }
+            }
+            return;
+        }
+        
+        int clientColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), offsetY * 5L);
+        
+        net.minecraft.client.gui.Gui.drawRect(x, y, x + width, y + height, new Color(30, 30, 30, 255).getRGB());
+        
+        if (mod.isEnabled()) {
+            net.minecraft.client.gui.Gui.drawRect(x, y, x + width, y + height, new Color(clientColor).darker().darker().getRGB());
+        }
+
+        UFontRenderer font = Arcadium.fontManager.getFont(18);
+        font.drawString(I18n.get(mod.getName()), x + 10, y + 6, mod.isEnabled() ? -1 : new Color(170, 170, 170).getRGB());
+        
+        if (panelExpand) {
+            net.minecraft.client.gui.Gui.drawRect(x, y + 25, x + width, y + getHeight(), new Color(25, 25, 25, 255).getRGB());
+            for (Component c : settings) {
+                if (c.isVisible()) {
+                    c.draw(offset);
+                    offset.incrementAndGet();
+                }
+            }
+        }
+    }
+
+    public void update(int mousePosX, int mousePosY) {
+        if (hideHeader) {
+            for (Component c : settings) {
+                if (c.isVisible()) c.update(mousePosX, mousePosY);
+            }
+            return;
+        }
+
+        int x = category.getX() + 10;
+        int y = category.getY() + offsetY + 10;
+        int width = category.getWidth() - 20;
+        
+        boolean hovered = mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + 25;
+        hoverAnim.setTarget(hovered ? 1 : 0);
+        
+        if (hovered && mod.getDescription() != null) {
+            arcadium.clientvisual.ui.ClickGui.currentTooltip = mod.getDescription();
+        }
+        
+        if (panelExpand) {
+            for (Component c : settings) {
+                if (c.isVisible()) c.update(mousePosX, mousePosY);
+            }
+        }
+    }
+
+    public void mouseDown(int mousePosX, int mousePosY, int button) {
+        if (hideHeader) {
+            for (Component c : settings) {
+                if (c.isVisible()) c.mouseDown(mousePosX, mousePosY, button);
+            }
+            return;
+        }
+
+        int x = category.getX() + 10;
+        int y = category.getY() + offsetY + 10;
+        int width = category.getWidth() - 20;
+        boolean hovered = mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + 25;
+        
+        if (hovered) {
+            if (button == 0) mod.toggle();
+            else if (button == 1) panelExpand = !panelExpand;
+        }
+        
+        if (panelExpand) {
+            for (Component c : settings) {
+                if (c.isVisible()) c.mouseDown(mousePosX, mousePosY, button);
+            }
+        }
+    }
+
+    public void mouseReleased(int x, int y, int button) {
+        if (hideHeader) {
+            for (Component c : settings) {
+                if (c.isVisible()) c.mouseReleased(x, y, button);
+            }
+            return;
+        }
+        if (panelExpand) {
+            for (Component c : settings) {
+                if (c.isVisible()) c.mouseReleased(x, y, button);
+            }
+        }
+    }
+
+    public void keyTyped(char chatTyped, int keyCode) {
+        if (hideHeader) {
+            for (Component c : settings) {
+                if (c.isVisible()) c.keyTyped(chatTyped, keyCode);
+            }
+            return;
+        }
+        if (panelExpand) {
+            for (Component c : settings) {
+                if (c.isVisible()) c.keyTyped(chatTyped, keyCode);
+            }
+        }
+    }
+
+    public boolean isVisible() { return true; }
+}

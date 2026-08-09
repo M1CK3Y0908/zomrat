@@ -1,9 +1,9 @@
 <config>
     <input>
-        <jar in="build/libs/Arcadium-bcvm.jar" out="build/libs/Arcadium-final.jar"/>
+        <jar in="build/libs/Arcadium-073026.jar" out="build/libs/Arcadium-allatori.jar"/>
     </input>
     <keep-names>
-        <!-- 绝对不能重命名 Minecraft 和 Forge 的外部库，否则导致 ClassCastException -->
+        <!-- 绝对不能重命�?Minecraft �?Forge 的外部库，否则导�?ClassCastException -->
         <class template="class net.minecraft.**">
             <method template="*(**)"/>
             <field template="*"/>
@@ -13,20 +13,20 @@
             <field template="*"/>
         </class>
         
-        <!-- 绝对不能重命名 Mixin，否则客户端启动即崩溃 -->
-        <class template="class arcadium.mixin.**">
+        <!-- 绝对不能重命�?Mixin，否则客户端启动即崩�?-->
+        <class template="class arcadium.clientmain.mixin.**">
             <method template="*(**)"/>
             <field template="*"/>
         </class>
         
-        <!-- 绝对不能重命名插件加载入口，否则 Forge 找不到你的 Mod -->
-        <class template="class arcadium.init.**">
+        <!-- 绝对不能重命名插件加载入口，否则 Forge 找不到你�?Mod -->
+        <class template="class arcadium.clientmain.init.**">
             <method template="*(**)"/>
             <field template="*"/>
         </class>
         
-        <!-- 不重命名 Auth 类，因为我们要把它交给 BytecodeVM 处理 -->
-        <class template="class arcadium.auth.**">
+        <!-- 不重命名 Auth 类，因为我们要把它交�?BytecodeVM 处理 -->
+        <class template="class arcadium.clientmisc.auth.**">
             <method template="*(**)"/>
             <field template="*"/>
         </class>
@@ -63,7 +63,7 @@
             <field template="*"/>
         </class>
         
-        <!-- 保留所有类名以彻底关闭重命名 -->
+        <!-- 保留所有类名以彻底关闭重命�?-->
         <class template="class **">
             <method template="*(**)"/>
             <field template="*"/>
@@ -72,7 +72,7 @@
 
     <ignore-classes>
         <class template="class org.spongepowered.**" />
-        <class template="class arcadium.mixin.**" />
+        <class template="class arcadium.clientmain.mixin.**" />
         <class template="class org.java_websocket.**" />
         <class template="class org.slf4j.**" />
     </ignore-classes>
@@ -81,7 +81,7 @@
     <property name="log-file" value="allatori-log.xml"/>
     
     <!-- 开启字符串加密 -->
-    <property name="string-encryption" value="enable"/>
+    <property name="string-encryption" value="disable"/>
     <property name="string-encryption-type" value="strong"/>
     <property name="string-encryption-version" value="v4"/>
     

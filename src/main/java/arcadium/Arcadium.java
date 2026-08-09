@@ -2,16 +2,16 @@ package arcadium;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import arcadium.config.Config;
-import arcadium.config.GuiConfig;
-import arcadium.event.EventManager;
-import arcadium.management.*;
-import arcadium.module.Module;
-import arcadium.module.ModuleManager;
-import arcadium.module.modules.*;
+import arcadium.clientmisc.config.Config;
+import arcadium.clientmisc.config.GuiConfig;
+import arcadium.clientmisc.event.EventManager;
+import arcadium.clientother.management.*;
+import arcadium.clientother.module.Module;
+import arcadium.clientother.module.ModuleManager;
+import arcadium.clientother.module.modules.*;
 
-import arcadium.property.Property;
-import arcadium.property.PropertyManager;
+import arcadium.clientother.property.Property;
+import arcadium.clientother.property.PropertyManager;
 
 
 import java.io.InputStreamReader;
@@ -27,7 +27,7 @@ public class Arcadium {
     public static String CL_DEV = "xing_diao|M1CK3Y";
     public static String FD_DEV = "M1CK3Y";
     public static String BK_DEV = "xing_diao";
-    public static arcadium.auth.WebClient webClient;
+    public static arcadium.clientmisc.auth.WebClient webClient;
     public static RotationManager rotationManager;
     public static FloatManager floatManager;
     public static BlinkManager blinkManager;
@@ -38,7 +38,7 @@ public class Arcadium {
     public static TargetManager targetManager;
     public static PropertyManager propertyManager;
     public static ModuleManager moduleManager;
-    public static arcadium.font.FontManager fontManager;
+    public static arcadium.clientvisual.font.FontManager fontManager;
 
     public Arcadium() {
         this.init();
@@ -55,7 +55,7 @@ public class Arcadium {
         targetManager = new TargetManager();
         propertyManager = new PropertyManager();
         moduleManager = new ModuleManager();
-        fontManager = new arcadium.font.FontManager();
+        fontManager = new arcadium.clientvisual.font.FontManager();
         fontManager.init();
         EventManager.register(rotationManager);
         EventManager.register(floatManager);
@@ -131,7 +131,7 @@ public class Arcadium {
         // Check version
         new Thread(() -> {
             try {
-                java.net.URL url = new java.net.URL(arcadium.auth.WebClient.API_BASE + "/public/version");
+                java.net.URL url = new java.net.URL(arcadium.clientmisc.auth.WebClient.API_BASE + "/public/version");
                 java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
                 conn.setConnectTimeout(5000);
