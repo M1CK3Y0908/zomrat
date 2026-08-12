@@ -21,12 +21,12 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class WsClient extends WebSocketClient {
     private static WsClient instance;
-    private boolean authenticated = false;
-    private boolean needsJoinSync = false;
+    private volatile boolean authenticated = false;
+    private volatile int syncDelayTicks = -1;
     
     // Map of InGameName -> ClientSyncData
     public final Map<String, ClientSyncData> syncedPlayers = new ConcurrentHashMap<>();
-    public final List<IrcMessage> ircMessages = new ArrayList<>();
+    public final List<IrcMessage> ircMessages = new java.util.concurrent.CopyOnWriteArrayList<>();
     
     public static class ClientSyncData {
         public String username;
@@ -68,6 +68,9 @@ public class WsClient extends WebSocketClient {
         
         String wsBase = WebClient.API_BASE.replace("http://", "ws://").replace("https://", "wss://").replace("/api", "");
         try {
+            if (instance != null) {
+                EventManager.unregister(instance);
+            }
             // Using /api/ws for consistency with backend
             instance = new WsClient(new URI(wsBase + "/api/ws"));
             EventManager.register(instance);
@@ -94,18 +97,22 @@ public class WsClient extends WebSocketClient {
             
             if ("AUTH_SUCCESS".equals(type)) {
                 authenticated = true;
-                needsJoinSync = true; // Send initial server join if already in-game
+                syncDelayTicks = 400; // Send initial server join after 20s delay
             } else if ("SYNC_PLAYERS".equals(type)) {
-                syncedPlayers.clear();
                 if (json.has("players")) {
+                    Map<String, ClientSyncData> newMap = new ConcurrentHashMap<>();
                     JsonArray players = json.getAsJsonArray("players");
                     for (JsonElement elem : players) {
                         JsonObject p = elem.getAsJsonObject();
-                        String ign = p.get("inGameName").getAsString();
-                        String uname = p.get("username").getAsString();
-                        String role = p.get("role").getAsString();
-                        syncedPlayers.put(ign, new ClientSyncData(uname, role));
+                        String ign = p.has("inGameName") ? p.get("inGameName").getAsString() : "";
+                        String uname = p.has("username") ? p.get("username").getAsString() : "";
+                        String role = p.has("role") ? p.get("role").getAsString() : "User";
+                        if (!ign.isEmpty()) {
+                            newMap.put(ign, new ClientSyncData(uname, role));
+                        }
                     }
+                    syncedPlayers.clear();
+                    syncedPlayers.putAll(newMap);
                 }
             } else if ("IRC_BROADCAST".equals(type)) {
                 String uname = json.get("username").getAsString();
@@ -125,24 +132,40 @@ public class WsClient extends WebSocketClient {
     public void onClose(int code, String reason, boolean remote) {
         authenticated = false;
         syncedPlayers.clear();
-        // Optional: attempt reconnect after a delay
+        scheduleReconnect();
     }
 
     @Override
     public void onError(Exception ex) {
         ex.printStackTrace();
+        scheduleReconnect();
+    }
+    
+    private void scheduleReconnect() {
+        if (!WebClient.isLoggedIn) return;
+        new Thread(() -> {
+            try {
+                Thread.sleep(5000); // 5 seconds delay
+                if (instance != null && !instance.isOpen()) {
+                    System.out.println("[Arcadium] Attempting to reconnect WebSocket...");
+                    connectToServer();
+                }
+            } catch (InterruptedException ignored) {}
+        }).start();
     }
     
     @EventTarget
     public void onWorldLoad(LoadWorldEvent event) {
-        needsJoinSync = true;
+        syncDelayTicks = 400; // 20 seconds at 20 TPS
     }
     
     @EventTarget
     public void onTick(TickEvent event) {
-        if (needsJoinSync && Minecraft.getMinecraft().thePlayer != null) {
-            sendJoinServer();
-            needsJoinSync = false;
+        if (syncDelayTicks > 0 && Minecraft.getMinecraft().thePlayer != null) {
+            syncDelayTicks--;
+            if (syncDelayTicks == 0) {
+                sendJoinServer();
+            }
         }
     }
     
@@ -152,12 +175,11 @@ public class WsClient extends WebSocketClient {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.theWorld == null || mc.thePlayer == null) return;
         
-        String serverIp = "singleplayer";
-        if (mc.getCurrentServerData() != null) {
-            serverIp = mc.getCurrentServerData().serverIP;
-        }
+        // We use "global" because proxy IPs can isolate users.
+        String serverIp = "global";
         
-        String ign = mc.getSession().getUsername();
+        // Use the actual in-game name instead of the session username to support Nick plugins
+        String ign = mc.thePlayer.getName();
         
         JsonObject packet = new JsonObject();
         packet.addProperty("type", "JOIN_SERVER");
