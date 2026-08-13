@@ -180,7 +180,7 @@ public class NameTags extends Module {
                                 }
                         }
                         String color = ChatColors.formatColor(String.format("%s&f%s&r%s", distanceText, teamName, healText));
-                        int width = mc.fontRendererObj.getStringWidth(color);
+                        int width = arcadium.Arcadium.fontManager.getFont(18).getStringWidth(color);
                         if (this.backgroundOpacity.getValue() > 0) {
                             Color textColor = !entity.isSneaking() && !entity.isInvisible()
                                     ? new Color(0.0F, 0.0F, 0.0F, (float) this.backgroundOpacity.getValue() / 100.0F)
@@ -188,7 +188,7 @@ public class NameTags extends Module {
                             RenderUtil.enableRenderState();
                             RenderUtil.drawRect(
                                     (float) (-width) / 2.0F - 1.0F,
-                                    (float) (-mc.fontRendererObj.FONT_HEIGHT) - 1.0F,
+                                    (float) (-arcadium.Arcadium.fontManager.getFont(18).getHeight()) - 1.0F,
                                     (float) width / 2.0F + (this.shadow.getValue() ? 1.0F : 0.0F),
                                     this.shadow.getValue() ? 0.0F : -1.0F,
                                     textColor.getRGB()
@@ -196,17 +196,17 @@ public class NameTags extends Module {
                             RenderUtil.disableRenderState();
                         }
                         GlStateManager.disableDepth();
-                        mc.fontRendererObj
+                        arcadium.Arcadium.fontManager.getFont(18)
                                 .drawString(
                                         color,
                                         (float) (-width) / 2.0F,
-                                        (float) (-mc.fontRendererObj.FONT_HEIGHT),
+                                        (float) (-arcadium.Arcadium.fontManager.getFont(18).getHeight()),
                                         ColorUtil.getHealthBlend(percent).getRGB(),
                                         this.shadow.getValue()
                                 );
                         GlStateManager.enableDepth();
                         if (entity instanceof EntityPlayer) {
-                            int height = mc.fontRendererObj.FONT_HEIGHT + 2;
+                            int height = arcadium.Arcadium.fontManager.getFont(18).getHeight() + 2;
                             if (this.armor.getValue()) {
                                 ArrayList<ItemStack> renderingItems = new ArrayList<>();
                                 for (int i = 4; i >= 0; i--) {
@@ -247,7 +247,7 @@ public class NameTags extends Module {
                             if (TeamUtil.isFriend((EntityPlayer) entity)) {
                                 RenderUtil.enableRenderState();
                                 float x1 = (float) (-width) / 2.0F - 1.0F;
-                                view = (float) (-mc.fontRendererObj.FONT_HEIGHT) - 1.0F;
+                                view = (float) (-arcadium.Arcadium.fontManager.getFont(18).getHeight()) - 1.0F;
                                 float y1 = (float) width / 2.0F + 1.0F;
                                 float offset = this.shadow.getValue() ? 0.0F : -1.0F;
                                 int friendColor = Arcadium.friendManager.getColor().getRGB();
@@ -256,7 +256,7 @@ public class NameTags extends Module {
                             } else if (TeamUtil.isTarget((EntityPlayer) entity)) {
                                 RenderUtil.enableRenderState();
                                 float x1 = (float) (-width) / 2.0F - 1.0F;
-                                view = (float) (-mc.fontRendererObj.FONT_HEIGHT) - 1.0F;
+                                view = (float) (-arcadium.Arcadium.fontManager.getFont(18).getHeight()) - 1.0F;
                                 float y1 = (float) width / 2.0F + 1.0F;
                                 float offset = this.shadow.getValue() ? 0.0F : -1.0F;
                                 int targetColor = Arcadium.targetManager.getColor().getRGB();

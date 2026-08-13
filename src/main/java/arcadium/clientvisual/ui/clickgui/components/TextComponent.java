@@ -25,12 +25,12 @@ public class TextComponent implements Component {
     public void draw(AtomicInteger offset) {
         int x = module.category.getX() + 10;
         int y = module.category.getY() + offsetY + 10;
-        UFontRenderer font = Arcadium.fontManager.getFont(16);
-        font.drawString(I18n.get(property.getName().replace("-", " ")) + ": " + ChatColors.formatColor(property.formatValue()), x + 10, y + 4, -1);
+        UFontRenderer font = Arcadium.fontManager.getFont(36);
+        font.drawString(I18n.get(property.getName().replace("-", " ")) + ": " + ChatColors.formatColor(property.formatValue()), x + 10, y + 8, -1);
     }
 
     public void setComponentStartAt(int newOffsetY) { this.offsetY = newOffsetY; }
-    public int getHeight() { return 18; }
+    public int getHeight() { return 36; }
     public void update(int mousePosX, int mousePosY) {
         int x = module.category.getX() + 10;
         int y = module.category.getY() + offsetY + 10;
@@ -48,7 +48,7 @@ public class TextComponent implements Component {
         
         boolean isExpanded = module.panelExpand || module.hideHeader;
         
-        if (mousePosX > x && mousePosX < x + width && mousePosY > y && mousePosY < y + 18 && button == 0 && isExpanded) {
+        if (mousePosX > x && mousePosX < x + width && mousePosY > y && mousePosY < y + 36 && button == 0 && isExpanded) {
             GuiInput.prompt(property.getName().replace("-", " "), property.getValue(), property::setValue, ClickGui.getInstance());
         }
     }

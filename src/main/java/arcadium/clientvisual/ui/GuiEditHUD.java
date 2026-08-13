@@ -32,8 +32,8 @@ public class GuiEditHUD extends GuiScreen {
         if (hud.goldY.getValue() == -1) hud.goldY.setValue(sr.getScaledHeight() / 2 + 30);
         
         // Dynamic width elements
-        if (hud.showRageBot.getValue()) {
-            elements.add(new DraggableElement("RageBot Indicator", hud.rageBotX, hud.rageBotY, () -> hud.getRageBotWidth(), () -> 22, () -> hud.drawRageBotIndicator(true), Arrays.asList(hud.rbShowSwap, hud.rbShowSilentAim)));
+        if (hud.showRage.getValue()) {
+            elements.add(new DraggableElement("Rage Indicator", hud.rageX, hud.rageY, () -> hud.getRageWidth(), () -> 22, () -> hud.drawRageIndicator(true), Arrays.asList(hud.rbShowSwap, hud.rbShowSilentAim)));
         }
         
         if (hud.showGold.getValue()) {

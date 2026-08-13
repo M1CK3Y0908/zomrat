@@ -14,7 +14,7 @@ public class Description {
         // ==========================================
         
         // --- \u6a21\u5757 (Modules) ---
-        ZH_DESCRIPTIONS.put("RageBot", "\u5f3a\u5927\u7684\u6218\u6597\u8f85\u52a9\u6a21\u5757\u3002\u5305\u542b\u81ea\u52a8\u9501\u5b9a\u3001\u9884\u5224\u3001\u81ea\u52a8\u5f00\u706b\u3001\u6b66\u5668\u72ec\u7acb\u914d\u7f6e\u7b49\u5168\u5957\u6218\u6597\u903b\u8f91\u3002");
+        ZH_DESCRIPTIONS.put("Rage", "\u5f3a\u5927\u7684\u6218\u6597\u8f85\u52a9\u6a21\u5757\u3002\u5305\u542b\u81ea\u52a8\u9501\u5b9a\u3001\u9884\u5224\u3001\u81ea\u52a8\u5f00\u706b\u3001\u6b66\u5668\u72ec\u7acb\u914d\u7f6e\u7b49\u5168\u5957\u6218\u6597\u903b\u8f91\u3002");
         ZH_DESCRIPTIONS.put("AutoRevive", "\u5728\u961f\u53cb\u5012\u5730\u65f6\u81ea\u52a8\u9760\u8fd1\u5e76\u8fdb\u884c\u590d\u6d3b\u4ea4\u4e92\uff0c\u6781\u5927\u5730\u51cf\u5c11\u624b\u52a8\u590d\u6d3b\u7684\u5931\u8bef\u3002");
         ZH_DESCRIPTIONS.put("BabyZombieWarning", "\u5728\u5c4f\u5e55\u4e0a\u7528\u663e\u773c\u7684\u8b66\u544a\u6807\u8bb0\u63d0\u793a\u9644\u8fd1\u7684\u5c0f\u50f5\u5c38\uff0c\u9632\u4e0d\u80dc\u9632\u7684\u6740\u624b\u4e0d\u518d\u53ef\u6015\u3002");
         ZH_DESCRIPTIONS.put("BulletTrails", "\u6e32\u67d3\u51fa\u6bcf\u4e00\u53d1\u5b50\u5f39\u7684\u98de\u884c\u8f68\u8ff9\uff0c\u5e2e\u52a9\u4f60\u4fee\u6b63\u5f39\u9053\u548c\u9884\u5224\u3002");
@@ -33,7 +33,7 @@ public class Description {
         ZH_DESCRIPTIONS.put("ViewClip", "\u5141\u8bb8\u5728\u7b2c\u4e09\u4eba\u79f0\u89c6\u89d2\u4e0b\uff0c\u955c\u5934\u7a7f\u900f\u5899\u58c1\u800c\u4e0d\u662f\u88ab\u5899\u58c1\u63a8\u8fd1\u3002");
         ZH_DESCRIPTIONS.put("ClientTheme", "\u81ea\u5b9a\u4e49\u5ba2\u6237\u7aef\u7684\u5168\u5c40\u4e3b\u9898\u8272\u548c\u52a8\u753b\u5916\u89c2\u3002");
 
-        // --- RageBot \u901a\u7528\u8bbe\u7f6e (RageBot Settings) ---
+        // --- Rage \u901a\u7528\u8bbe\u7f6e (Rage Settings) ---
         ZH_DESCRIPTIONS.put("SilentAim", "\u9759\u9ed8\u81ea\u7784\uff1a\u5728\u670d\u52a1\u5668\u7aef\u81ea\u52a8\u5bf9\u51c6\u654c\u4eba\u5e76\u5f00\u706b\uff0c\u4f46\u5728\u4f60\u672c\u5730\u7684\u5c4f\u5e55\u4e0a\u89c6\u89d2\u5b8c\u5168\u4e0d\u6539\u53d8\uff08\u53ef\u6b63\u5e38\u8d70\u8def\uff09\u3002");
         ZH_DESCRIPTIONS.put("AutoFire", "\u5f53\u4f60\u6216\u8005\u81ea\u7784\u5c06\u51c6\u661f\u5bf9\u51c6\u6709\u6548\u76ee\u6807\u65f6\uff0c\u81ea\u52a8\u6309\u4e0b\u5de6\u952e\u5f00\u706b\u3002");
         ZH_DESCRIPTIONS.put("ForceFire", "\u65e0\u89c6\u4e00\u5207\u6761\u4ef6\u5f3a\u5236\u5f00\u706b\uff0c\u54ea\u6015\u51c6\u661f\u8fd8\u6ca1\u5b8c\u5168\u5bf9\u51c6\uff0c\u9002\u5408\u8fd1\u6218\u7cca\u8138\u3002");
@@ -76,7 +76,7 @@ public class Description {
         ZH_DESCRIPTIONS.put("opacity", "\u63a7\u5236\u80cc\u666f\u6216\u586b\u5145\u989c\u8272\u7684\u900f\u660e\u5ea6\uff080\u4e3a\u5b8c\u5168\u900f\u660e\uff0c255\u4e3a\u5b8c\u5168\u4e0d\u900f\u660e\uff09\u3002");
         ZH_DESCRIPTIONS.put("outline-color", "\u7ed8\u5236 2D \u6846\u6216\u5f62\u72b6\u8fb9\u7f18\u65f6\u7684\u63cf\u8fb9\u989c\u8272\u3002");
         ZH_DESCRIPTIONS.put("Animations", "HUD \u52a8\u753b\uff1a\u63a7\u5236\u754c\u9762\u5143\u7d20\u7684\u6de1\u5165\u6de1\u51fa\u3001\u6ed1\u52a8\u7b49\u5e73\u6ed1\u8fc7\u6e21\u52a8\u753b\u3002");
-        ZH_DESCRIPTIONS.put("RageBot Indicator", "\u66b4\u529b\u6307\u793a\u5668\uff1a\u5728\u5c4f\u5e55\u51c6\u661f\u9644\u8fd1\u663e\u793a\u5f53\u524d\u81ea\u7784\u72b6\u6001\u3001\u89c6\u91ce\u8303\u56f4\u6216\u9501\u5b9a\u76ee\u6807\u7684\u7b80\u6613\u6807\u8bc6\u3002");
+        ZH_DESCRIPTIONS.put("Rage Indicator", "\u66b4\u529b\u6307\u793a\u5668\uff1a\u5728\u5c4f\u5e55\u51c6\u661f\u9644\u8fd1\u663e\u793a\u5f53\u524d\u81ea\u7784\u72b6\u6001\u3001\u89c6\u91ce\u8303\u56f4\u6216\u9501\u5b9a\u76ee\u6807\u7684\u7b80\u6613\u6807\u8bc6\u3002");
         ZH_DESCRIPTIONS.put("Gold Indicator", "\u91d1\u94b1\u6307\u793a\u5668\uff1a\u5b9e\u65f6\u8ffd\u8e2a\u5e76\u5728\u5c4f\u5e55\u4e0a\u4ee5\u7279\u6b8a\u52a8\u753b\u663e\u793a\u4f60\u7684\u91d1\u94b1\u6570\u91cf\u53ca\u589e\u51cf\u53d8\u52a8\u3002");
         ZH_DESCRIPTIONS.put("Zombies Info", "\u50f5\u5c38\u4fe1\u606f\u770b\u677f\uff1a\u7efc\u5408\u663e\u793a\u56de\u5408\u6570\u3001\u5f53\u524d\u5b58\u6d3b\u7684\u50f5\u5c38\u6570\u91cf\u3001\u6240\u5c5e\u533a\u57df\uff0c\u4ee5\u53ca\u961f\u53cb\u5217\u8868\u3002");
         ZH_DESCRIPTIONS.put("TargetHUD", "\u76ee\u6807\u9762\u677f\uff1a\u5f53\u4f60\u653b\u51fb\u5b9e\u4f53\u65f6\uff0c\u5728\u5c4f\u5e55\u4e0a\u5f39\u51fa\u4e00\u4e2a\u7cbe\u7f8e\u7684\u9762\u677f\uff0c\u5c55\u793a\u8be5\u76ee\u6807\u7684 3D \u5934\u50cf\u3001\u8840\u91cf\u3001\u62a4\u7532\u548c\u540d\u79f0\u3002");
@@ -103,7 +103,7 @@ public class Description {
                 ZH_DESCRIPTIONS.put("DefaultAimPos", "\u8bbe\u7f6e\u81ea\u7784\u9ed8\u8ba4\u7784\u51c6\u7684\u90e8\u4f4d\uff08\u5982\u5934\u90e8\u3001\u80f8\u90e8\u7b49\uff09\u3002");
                 ZH_DESCRIPTIONS.put("ClickGUI", "\u8bbe\u7f6e\u548c\u7ba1\u7406\u6240\u6709\u7684\u529f\u80fd\u6a21\u5757\uff0c\u63d0\u4f9b\u53ef\u89c6\u5316\u7684\u4ea4\u4e92\u754c\u9762\u3002");
                 ZH_DESCRIPTIONS.put("Show Tooltips", "\u5f00\u542f\u540e\uff0c\u5f53\u9f20\u6807\u60ac\u505c\u5728\u6a21\u5757\u6216\u8bbe\u7f6e\u4e0a\u65f6\uff0c\u4f1a\u663e\u793a\u8be6\u7ec6\u7684\u529f\u80fd\u4ecb\u7ecd\u63d0\u793a\u6846\u3002");
-        EN_DESCRIPTIONS.put("RageBot", "Powerful combat assistant. Features aim locking, prediction, auto-fire, and specific weapon configs.");
+        EN_DESCRIPTIONS.put("Rage", "Powerful combat assistant. Features aim locking, prediction, auto-fire, and specific weapon configs.");
         EN_DESCRIPTIONS.put("AutoRevive", "Automatically approaches and revives downed teammates to minimize manual errors.");
         EN_DESCRIPTIONS.put("BabyZombieWarning", "Renders a highly visible warning around dangerous baby zombies.");
         EN_DESCRIPTIONS.put("BulletTrails", "Draws visual trails behind fired bullets to help you analyze ballistics and prediction.");
@@ -122,7 +122,7 @@ public class Description {
         EN_DESCRIPTIONS.put("ViewClip", "Allows the third-person camera to clip through walls instead of zooming in.");
         EN_DESCRIPTIONS.put("ClientTheme", "Customizes the global color palette, animations, and stylistic feel of the client.");
 
-        // --- RageBot Settings ---
+        // --- Rage Settings ---
         EN_DESCRIPTIONS.put("SilentAim", "Silent Aim: Aims and fires server-side without snapping your local camera view.");
         EN_DESCRIPTIONS.put("AutoFire", "Automatically clicks the attack button when the crosshair or aimbot targets an entity.");
         EN_DESCRIPTIONS.put("ForceFire", "Forces the weapon to fire even if the aim is not fully locked. Good for close quarters.");
@@ -164,7 +164,7 @@ public class Description {
         EN_DESCRIPTIONS.put("opacity", "Alpha transparency of backgrounds or filled shapes (0-255).");
         EN_DESCRIPTIONS.put("outline-color", "Color of the outer border lines.");
         EN_DESCRIPTIONS.put("Animations", "Enables smooth transitional animations for HUD overlays (slide, fade in/out).");
-        EN_DESCRIPTIONS.put("RageBot Indicator", "Displays your current RageBot state, FOV circle, or locked target near the crosshair.");
+        EN_DESCRIPTIONS.put("Rage Indicator", "Displays your current Rage state, FOV circle, or locked target near the crosshair.");
         EN_DESCRIPTIONS.put("Gold Indicator", "Tracks and beautifully animates your current money/gold balance and changes.");
         EN_DESCRIPTIONS.put("Zombies Info", "A board showing the current round, remaining zombies, zone, and teammate status.");
         EN_DESCRIPTIONS.put("TargetHUD", "An overlay that pops up when attacking, displaying a 3D head, health, armor, and name of the victim.");
@@ -212,7 +212,7 @@ public class Description {
     public static String getPropertyDescription(String moduleName, String propertyName) {
         Map<String, String> dict = getDict();
         
-        // 1. \u5c1d\u8bd5\u5b8c\u5168\u7cbe\u786e\u5339\u914d (\u5982 RageBot.Swap)
+        // 1. \u5c1d\u8bd5\u5b8c\u5168\u7cbe\u786e\u5339\u914d (\u5982 Rage.Swap)
         if (moduleName != null && !moduleName.isEmpty()) {
             String exactKey = moduleName + "." + propertyName;
             if (dict.containsKey(exactKey)) {

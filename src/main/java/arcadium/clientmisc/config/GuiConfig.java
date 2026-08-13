@@ -32,8 +32,8 @@ public class GuiConfig {
             HUD hud = (HUD) Arcadium.moduleManager.getModule(HUD.class);
             if (hud != null && jsonObject.has("HUD")) {
                 JsonObject hudObj = jsonObject.getAsJsonObject("HUD");
-                if (hudObj.has("rageBotX")) hud.rageBotX.setValue(hudObj.get("rageBotX").getAsInt());
-                if (hudObj.has("rageBotY")) hud.rageBotY.setValue(hudObj.get("rageBotY").getAsInt());
+                if (hudObj.has("rageX")) hud.rageX.setValue(hudObj.get("rageX").getAsInt());
+                if (hudObj.has("rageY")) hud.rageY.setValue(hudObj.get("rageY").getAsInt());
                 if (hudObj.has("goldX")) hud.goldX.setValue(hudObj.get("goldX").getAsInt());
                 if (hudObj.has("goldY")) hud.goldY.setValue(hudObj.get("goldY").getAsInt());
                 if (hudObj.has("zombiesInfoX")) hud.zombiesInfoX.setValue(hudObj.get("zombiesInfoX").getAsInt());
@@ -66,8 +66,8 @@ public class GuiConfig {
             HUD hud = (HUD) Arcadium.moduleManager.getModule(HUD.class);
             if (hud != null) {
                 JsonObject hudObj = new JsonObject();
-                hudObj.addProperty("rageBotX", hud.rageBotX.getValue());
-                hudObj.addProperty("rageBotY", hud.rageBotY.getValue());
+                hudObj.addProperty("rageX", hud.rageX.getValue());
+                hudObj.addProperty("rageY", hud.rageY.getValue());
                 hudObj.addProperty("goldX", hud.goldX.getValue());
                 hudObj.addProperty("goldY", hud.goldY.getValue());
                 hudObj.addProperty("zombiesInfoX", hud.zombiesInfoX.getValue());

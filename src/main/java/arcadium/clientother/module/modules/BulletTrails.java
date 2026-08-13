@@ -81,7 +81,7 @@ public class BulletTrails extends Module {
     /**
      * Legacy method for manual triggering, no longer needed since we hook the packet directly.
      */
-    public void onRageBotFire() {
+    public void onRageFire() {
         // Handled by PacketEvent now!
     }
 

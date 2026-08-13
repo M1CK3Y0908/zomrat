@@ -39,9 +39,9 @@ public class ConfigCategoryComponent extends CategoryComponent {
 
     @Override
     public void render(int mouseX, int mouseY) {
-        UFontRenderer font = Arcadium.fontManager.getFont(18);
+        UFontRenderer font = Arcadium.fontManager.getFont(36);
         int padding = 10;
-        int listWidth = 180;
+        int listWidth = 360;
         
         // Draw Config List
         int listX = x + padding;
@@ -52,17 +52,17 @@ public class ConfigCategoryComponent extends CategoryComponent {
         for (int i = 0; i < configs.size(); i++) {
             String cfg = configs.get(i);
             if (i == selectedConfigIndex) {
-                net.minecraft.client.gui.Gui.drawRect(listX + 2, currentY - 2, listX + listWidth - 2, currentY + 12, new Color(60, 60, 60, 255).getRGB());
+                net.minecraft.client.gui.Gui.drawRect(listX + 2, currentY - 4, listX + listWidth - 2, currentY + 24, new Color(60, 60, 60, 255).getRGB());
             }
             font.drawString(cfg, listX + 5, currentY, -1);
-            currentY += 15;
+            currentY += 30;
         }
 
         // Draw Buttons
         int btnX = listX + listWidth + padding;
         int btnWidth = width - listWidth - padding * 3;
         int btnY = listY;
-        int btnHeight = 25;
+        int btnHeight = 50;
 
         drawButton("Load", btnX, btnY, btnWidth, btnHeight, mouseX, mouseY);
         btnY += btnHeight + 5;
@@ -78,8 +78,8 @@ public class ConfigCategoryComponent extends CategoryComponent {
     private void drawButton(String text, int bx, int by, int bw, int bh, int mouseX, int mouseY) {
         boolean hovered = mouseX >= bx && mouseX <= bx + bw && mouseY >= by && mouseY <= by + bh;
         net.minecraft.client.gui.Gui.drawRect(bx, by, bx + bw, by + bh, hovered ? new Color(50, 50, 50, 255).getRGB() : new Color(40, 40, 40, 255).getRGB());
-        UFontRenderer font = Arcadium.fontManager.getFont(18);
-        font.drawString(text, bx + (bw - font.getStringWidth(text)) / 2, by + 6, -1);
+        UFontRenderer font = Arcadium.fontManager.getFont(36);
+        font.drawString(text, bx + (bw - font.getStringWidth(text)) / 2, by + 12, -1);
     }
 
     @Override
@@ -87,13 +87,13 @@ public class ConfigCategoryComponent extends CategoryComponent {
         if (button != 0) return;
 
         int padding = 10;
-        int listWidth = 180;
+        int listWidth = 360;
         int listX = x + padding;
         int listY = y + padding;
 
         // Check list click
         if (mouseX >= listX && mouseX <= listX + listWidth && mouseY >= listY && mouseY <= y + height - padding) {
-            int clickedIndex = (mouseY - listY - 5) / 15;
+            int clickedIndex = (mouseY - listY - 5) / 30;
             if (clickedIndex >= 0 && clickedIndex < configs.size()) {
                 selectedConfigIndex = clickedIndex;
             }
@@ -104,7 +104,7 @@ public class ConfigCategoryComponent extends CategoryComponent {
         int btnX = listX + listWidth + padding;
         int btnWidth = width - listWidth - padding * 3;
         int btnY = listY;
-        int btnHeight = 25;
+        int btnHeight = 50;
 
         String[] buttons = {"Load", "Save", "New", "Delete", "Refresh"};
         for (String btn : buttons) {

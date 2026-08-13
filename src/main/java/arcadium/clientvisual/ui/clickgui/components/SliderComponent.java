@@ -32,26 +32,32 @@ public class SliderComponent implements Component {
         int y = parentModule.category.getY() + offsetY + 10;
         int width = parentModule.category.getWidth() - 20;
 
-        UFontRenderer font = Arcadium.fontManager.getFont(16);
-        font.drawString(I18n.get(slider.getName()), x + 10, y + 2, -1);
-        String valStr = slider.getValueColorString();
-        font.drawString(valStr, x + width - 10 - font.getStringWidth(valStr), y + 2, -1);
+        UFontRenderer font = Arcadium.fontManager.getFont(36);
+        int h = getHeight();
+        int fontH = font.getHeight();
+        float textY = y + (h - fontH) / 2.0f;
+        
+        font.drawString(I18n.get(slider.getName()), x + 10, textY, -1);
+        
+        int maxSliderWidth = (width - 20) / 2;
+        int sliderStartX = x + width - 10 - maxSliderWidth;
+        
+        String valStr = slider.getValueString();
+        float valX = sliderStartX - 5 - font.getStringWidth(valStr);
+        font.drawString(valStr, valX, textY, new java.awt.Color(170, 170, 170).getRGB());
 
-        int sliderY = y + 15;
+        int sliderY = y + (h - fontH) / 2;
+        int sliderH = fontH;
         int sliderBgColor = new Color(45, 45, 45, 255).getRGB();
         int clientColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), (parentModule.offsetY + offsetY) * 5L);
         
-        // Slim Background track
-        net.minecraft.client.gui.Gui.drawRect(x + 10, sliderY + 1, x + width - 10, sliderY + 3, sliderBgColor);
+        // Background track (thickness same as text)
+        net.minecraft.client.gui.Gui.drawRect(sliderStartX, sliderY, sliderStartX + maxSliderWidth, sliderY + sliderH, sliderBgColor);
         
         // Filled track
         if (sliderWidth > 0) {
-            net.minecraft.client.gui.Gui.drawRect(x + 10, sliderY + 1, x + 10 + (int)sliderWidth, sliderY + 3, clientColor);
+            net.minecraft.client.gui.Gui.drawRect(sliderStartX, sliderY, sliderStartX + (int)sliderWidth, sliderY + sliderH, clientColor);
         }
-        
-        // Minimalist geometric handle (small bright square matching theme)
-        int handleX = x + 10 + (int)sliderWidth;
-        net.minecraft.client.gui.Gui.drawRect(handleX - 2, sliderY, handleX + 2, sliderY + 4, clientColor);
     }
 
     public void setComponentStartAt(int newOffsetY) {
@@ -59,7 +65,7 @@ public class SliderComponent implements Component {
     }
 
     public int getHeight() {
-        return 22;
+        return arcadium.Arcadium.fontManager.getFont(36).getHeight() * 2;
     }
 
     public void update(int mousePosX, int mousePosY) {
@@ -71,9 +77,10 @@ public class SliderComponent implements Component {
             arcadium.clientvisual.ui.ClickGui.currentTooltip = arcadium.clientother.module.Description.getPropertyDescription(parentModule.mod.getName(), slider.getName());
         }
 
-        int maxSliderWidth = width - 20;
+        int maxSliderWidth = (width - 20) / 2;
+        int sliderStartX = x + width - 10 - maxSliderWidth;
 
-        double d = Math.min(maxSliderWidth, Math.max(0, mousePosX - (x + 10)));
+        double d = Math.min(maxSliderWidth, Math.max(0, mousePosX - sliderStartX));
         this.sliderWidth = maxSliderWidth * (slider.getInput() - slider.getMin()) / (slider.getMax() - slider.getMin());
 
         if (this.dragging) {
@@ -102,8 +109,11 @@ public class SliderComponent implements Component {
         int y = parentModule.category.getY() + offsetY + 10;
         int width = parentModule.category.getWidth() - 20;
 
-        boolean hoveredSlider = mouseX >= x + 10 && mouseX <= x + width - 10 && mouseY >= y + 10 && mouseY <= y + 22;
-        boolean hoveredText = mouseX >= x + 10 && mouseX <= x + width - 10 && mouseY >= y && mouseY <= y + 10;
+        int maxSliderWidth = (width - 20) / 2;
+        int sliderStartX = x + width - 10 - maxSliderWidth;
+
+        boolean hoveredSlider = mouseX >= sliderStartX && mouseX <= x + width - 10 && mouseY >= y && mouseY <= y + getHeight();
+        boolean hoveredText = mouseX >= x + 10 && mouseX <= sliderStartX - 5 && mouseY >= y && mouseY <= y + getHeight();
         
         boolean isExpanded = parentModule.panelExpand || parentModule.hideHeader;
         

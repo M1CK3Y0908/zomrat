@@ -25,11 +25,11 @@ public class BindComponent implements Component {
         int x = parentModule.category.getX() + 10;
         int y = parentModule.category.getY() + offsetY + 10;
 
-        UFontRenderer font = Arcadium.fontManager.getFont(16);
+        UFontRenderer font = Arcadium.fontManager.getFont(36);
         String text = isBinding ? I18n.get(BindStage.binding) : I18n.get(BindStage.bind) + ": " + KeyBindUtil.getKeyName(parentModule.mod.getKey());
         
         int color = ClientTheme.getInstance().getColor(System.currentTimeMillis(), (parentModule.offsetY + offsetY) * 5L);
-        font.drawString(text, x + 10, y + 4, color);
+        font.drawString(text, x + 10, y + 8, color);
     }
 
     public void update(int mousePosX, int mousePosY) {}
@@ -39,7 +39,7 @@ public class BindComponent implements Component {
         int y = parentModule.category.getY() + offsetY + 10;
         int width = parentModule.category.getWidth() - 20;
         
-        boolean hovered = mousePosX > x && mousePosX < x + width && mousePosY > y && mousePosY < y + 18;
+        boolean hovered = mousePosX > x && mousePosX < x + width && mousePosY > y && mousePosY < y + 36;
         
         boolean isExpanded = parentModule.panelExpand || parentModule.hideHeader;
         
@@ -74,6 +74,6 @@ public class BindComponent implements Component {
     }
 
     public void setComponentStartAt(int newOffsetY) { this.offsetY = newOffsetY; }
-    public int getHeight() { return 18; }
+    public int getHeight() { return 36; }
     public boolean isVisible() { return true; }
 }

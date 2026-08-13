@@ -63,7 +63,7 @@ public class Arcadium {
         EventManager.register(delayManager);
         EventManager.register(lagManager);
         EventManager.register(moduleManager);
-        moduleManager.modules.put(RageBot.class, new RageBot());
+        moduleManager.modules.put(Rage.class, new Rage());
         moduleManager.modules.put(Chams.class, new Chams());
         moduleManager.modules.put(ESP.class, new ESP());
         moduleManager.modules.put(TeamESP.class, new TeamESP());

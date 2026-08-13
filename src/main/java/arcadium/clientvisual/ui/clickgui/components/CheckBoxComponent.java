@@ -17,6 +17,7 @@ public class CheckBoxComponent implements Component {
     private final ModuleComponent module;
     private int offsetY;
     private Animation toggleAnim = new Animation(0, 0, 0.2f);
+    private boolean isHovered = false;
 
     public CheckBoxComponent(BooleanProperty property, ModuleComponent parentModule, int offsetY) {
         this.property = property;
@@ -31,23 +32,26 @@ public class CheckBoxComponent implements Component {
         int x = module.category.getX() + 10;
         int y = module.category.getY() + offsetY + 10;
         
-        UFontRenderer font = Arcadium.fontManager.getFont(16);
-        font.drawString(I18n.get(property.getName()), x + 10, y + 5, -1);
+        UFontRenderer font = Arcadium.fontManager.getFont(36);
+        int h = getHeight();
+        int fontH = font.getHeight();
+        font.drawString(I18n.get(property.getName()), x + 10, y + (h - fontH) / 2.0f, -1);
         
-        int switchX = module.category.getX() + module.category.getWidth() - 35;
-        int switchY = y + 4;
+        int width = module.category.getWidth() - 20;
         int clientColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), (module.offsetY + offsetY) * 5L);
+        int boxSize = 18;
+        int boxX = x + width - 10 - boxSize;
+        int boxY = y + (h - boxSize) / 2;
         
-        // Minimalist thin track
-        net.minecraft.client.gui.Gui.drawRect(switchX, switchY + 4, switchX + 20, switchY + 6, new Color(45, 45, 45).getRGB());
-        if (toggleAnim.getValue() > 0.01f) {
-            net.minecraft.client.gui.Gui.drawRect(switchX, switchY + 4, switchX + (int)(20 * toggleAnim.getValue()), switchY + 6, clientColor);
-        }
+        Color offColor = isHovered ? new Color(56, 56, 56) : new Color(45, 45, 45);
+        Color onColor = new Color(clientColor);
         
-        // Sleek knob block
-        int knobX = switchX + (int)(16 * toggleAnim.getValue()); // track is 20px, knob is 4px wide
-        int knobColor = property.getValue() ? clientColor : new Color(150, 150, 150).getRGB();
-        net.minecraft.client.gui.Gui.drawRect(knobX, switchY + 2, knobX + 4, switchY + 8, knobColor);
+        int r = (int) (offColor.getRed() + (onColor.getRed() - offColor.getRed()) * toggleAnim.getValue());
+        int g = (int) (offColor.getGreen() + (onColor.getGreen() - offColor.getGreen()) * toggleAnim.getValue());
+        int b = (int) (offColor.getBlue() + (onColor.getBlue() - offColor.getBlue()) * toggleAnim.getValue());
+        int boxColor = new Color(r, g, b).getRGB();
+        
+        net.minecraft.client.gui.Gui.drawRect(boxX, boxY, boxX + boxSize, boxY + boxSize, boxColor);
     }
 
     public void setComponentStartAt(int newOffsetY) {
@@ -55,7 +59,7 @@ public class CheckBoxComponent implements Component {
     }
 
     public int getHeight() {
-        return 18;
+        return arcadium.Arcadium.fontManager.getFont(36).getHeight() * 2;
     }
 
     public void update(int mousePosX, int mousePosY) {
@@ -66,13 +70,19 @@ public class CheckBoxComponent implements Component {
         if (hovered && property.getDescription() != null) {
             arcadium.clientvisual.ui.ClickGui.currentTooltip = property.getDescription();
         }
+        
+        int h = getHeight();
+        int boxSize = 18;
+        int boxX = x + width - 10 - boxSize;
+        int boxY = y + (h - boxSize) / 2;
+        isHovered = mousePosX >= boxX && mousePosX <= boxX + boxSize && mousePosY >= boxY && mousePosY <= boxY + boxSize;
     }
 
     public void mouseDown(int mousePosX, int mousePosY, int button) {
         int x = module.category.getX() + 10;
         int y = module.category.getY() + offsetY + 10;
         int width = module.category.getWidth() - 20;
-        if (mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + 18 && button == 0) {
+        if (mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + getHeight() && button == 0) {
             property.setValue(!property.getValue());
         }
     }

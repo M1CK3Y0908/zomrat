@@ -29,8 +29,8 @@ public class ColorSliderComponent implements Component {
         int y = parentModule.category.getY() + offsetY + 10;
         int width = parentModule.category.getWidth() - 20;
 
-        UFontRenderer font = Arcadium.fontManager.getFont(16);
-        font.drawString(property.getName().replace("-", " ") + ": " + ChatColors.formatColor(property.formatValue()), x + 10, y + 2, -1);
+        UFontRenderer font = Arcadium.fontManager.getFont(36);
+        font.drawString(property.getName().replace("-", " ") + ": " + ChatColors.formatColor(property.formatValue()), x + 10, y + 4, -1);
 
         if (!dragging2D && !draggingHue) {
             Color color = new Color(property.getValue());
@@ -40,13 +40,17 @@ public class ColorSliderComponent implements Component {
 
         int previewColor = Color.HSBtoRGB(hue, saturation, brightness);
         
-        net.minecraft.client.gui.Gui.drawRect(x + width - 18, y, x + width - 4, y + 14, new Color(40, 40, 40).getRGB());
-        net.minecraft.client.gui.Gui.drawRect(x + width - 17, y + 1, x + width - 5, y + 13, previewColor);
+        net.minecraft.client.gui.Gui.drawRect(x + width - 36, y, x + width - 8, y + 28, new Color(40, 40, 40).getRGB());
+        net.minecraft.client.gui.Gui.drawRect(x + width - 34, y + 2, x + width - 10, y + 26, previewColor);
 
-        int pickerY = y + 16;
-        int pickerWidth = width - 20;
-        int pickerHeight = 80;
+        int pickerY = y + 32;
+        int pickerHeight = 160;
         int pickerX = x + 10;
+        int hueWidth = 20;
+        int hueX = x + width - 10 - hueWidth;
+        int hueY = pickerY;
+        int hueHeight = pickerHeight;
+        int pickerWidth = width - 20 - hueWidth - 10;
 
         // Draw 2D Color Picker (Saturation and Brightness)
         draw2DPicker(pickerX, pickerY, pickerWidth, pickerHeight, hue);
@@ -59,15 +63,13 @@ public class ColorSliderComponent implements Component {
         Gui.drawRect(pointerX - 2, pointerY - 2, pointerX + 2, pointerY + 2, Color.WHITE.getRGB());
         Gui.drawRect(pointerX - 1, pointerY - 1, pointerX + 1, pointerY + 1, Color.BLACK.getRGB());
 
-        // Draw Hue Bar
-        int hueY = pickerY + pickerHeight + 5;
-        int hueHeight = 10;
-        drawHueBar(pickerX, hueY, pickerWidth, hueHeight);
+        // Draw Hue Bar (Vertical)
+        drawHueBar(hueX, hueY, hueWidth, hueHeight);
 
         // Draw Hue Pointer
-        int huePointerX = pickerX + (int) (hue * pickerWidth);
-        Gui.drawRect(huePointerX - 2, hueY - 2, huePointerX + 2, hueY + hueHeight + 2, Color.WHITE.getRGB());
-        Gui.drawRect(huePointerX - 1, hueY - 1, huePointerX + 1, hueY + hueHeight + 1, Color.BLACK.getRGB());
+        int huePointerY = hueY + (int) (hue * hueHeight);
+        Gui.drawRect(hueX - 2, huePointerY - 2, hueX + hueWidth + 2, huePointerY + 2, Color.WHITE.getRGB());
+        Gui.drawRect(hueX - 1, huePointerY - 1, hueX + hueWidth + 1, huePointerY + 1, Color.BLACK.getRGB());
     }
 
     private void draw2DPicker(int left, int top, int width, int height, float hue) {
@@ -121,10 +123,10 @@ public class ColorSliderComponent implements Component {
     }
 
     private void drawHueBar(int x, int y, int width, int height) {
-        for (int i = 0; i < width; i++) {
-            float h = (float) i / (float) width;
+        for (int i = 0; i < height; i++) {
+            float h = (float) i / (float) height;
             int color = Color.HSBtoRGB(h, 1f, 1f);
-            Gui.drawRect(x + i, y, x + i + 1, y + height, color);
+            Gui.drawRect(x, y + i, x + width, y + i + 1, color);
         }
     }
 
@@ -137,14 +139,14 @@ public class ColorSliderComponent implements Component {
             arcadium.clientvisual.ui.ClickGui.currentTooltip = property.getDescription();
         }
 
-
+        int pickerY = y + 32;
+        int pickerHeight = 160;
         int pickerX = x + 10;
-        int pickerWidth = width - 20;
-        int pickerY = y + 16;
-        int pickerHeight = 80;
-
-        int hueY = pickerY + pickerHeight + 5;
-        int hueHeight = 10;
+        int hueWidth = 20;
+        int hueX = x + width - 10 - hueWidth;
+        int hueY = pickerY;
+        int hueHeight = pickerHeight;
+        int pickerWidth = width - 20 - hueWidth - 10;
 
         boolean changed = false;
 
@@ -155,7 +157,7 @@ public class ColorSliderComponent implements Component {
         }
 
         if (draggingHue) {
-            hue = getSliderValue(mouseX, pickerX, pickerWidth);
+            hue = getSliderValue(mouseY, hueY, hueHeight);
             changed = true;
         }
 
@@ -178,17 +180,18 @@ public class ColorSliderComponent implements Component {
         int y = parentModule.category.getY() + offsetY + 10;
         int width = parentModule.category.getWidth() - 20;
 
+        int pickerY = y + 32;
+        int pickerHeight = 160;
         int pickerX = x + 10;
-        int pickerWidth = width - 20;
-        int pickerY = y + 16;
-        int pickerHeight = 80;
-
-        int hueY = pickerY + pickerHeight + 5;
-        int hueHeight = 10;
+        int hueWidth = 20;
+        int hueX = x + width - 10 - hueWidth;
+        int hueY = pickerY;
+        int hueHeight = pickerHeight;
+        int pickerWidth = width - 20 - hueWidth - 10;
 
         if (mouseX >= pickerX && mouseX <= pickerX + pickerWidth && mouseY >= pickerY && mouseY <= pickerY + pickerHeight) {
             dragging2D = true;
-        } else if (mouseX >= pickerX && mouseX <= pickerX + pickerWidth && mouseY >= hueY && mouseY <= hueY + hueHeight) {
+        } else if (mouseX >= hueX && mouseX <= hueX + hueWidth && mouseY >= hueY && mouseY <= hueY + hueHeight) {
             draggingHue = true;
         }
     }
@@ -200,5 +203,5 @@ public class ColorSliderComponent implements Component {
     public boolean isVisible() { return property.isVisible(); }
     public void keyTyped(char chatTyped, int keyCode) {}
     public void setComponentStartAt(int newOffsetY) { offsetY = newOffsetY; }
-    public int getHeight() { return 115; }
+    public int getHeight() { return 200; } // Reduced from 230 to 200
 }

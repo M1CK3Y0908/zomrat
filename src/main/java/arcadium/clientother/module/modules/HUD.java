@@ -22,12 +22,12 @@ public class HUD extends Module {
     
     // Switch Properties
     public final BooleanProperty hudAnimations = new BooleanProperty("Animations", true);
-    public final BooleanProperty showRageBot = new BooleanProperty("RageBot Indicator", true);
+    public final BooleanProperty showRage = new BooleanProperty("Rage Indicator", true);
     public final BooleanProperty goldShowText = new BooleanProperty("Gold Show Text", true, () -> false);
     
-    // RageBot Properties
-    public final BooleanProperty rbShowSwap = new BooleanProperty("RageBot Swap", true, () -> false);
-    public final BooleanProperty rbShowSilentAim = new BooleanProperty("RageBot SilentAim", true, () -> false);
+    // Rage Properties
+    public final BooleanProperty rbShowSwap = new BooleanProperty("Rage Swap", true, () -> false);
+    public final BooleanProperty rbShowSilentAim = new BooleanProperty("Rage SilentAim", true, () -> false);
     
     // ZombiesInfo Properties
     public final BooleanProperty ziShowRound = new BooleanProperty("Show Round", true, () -> false);
@@ -56,8 +56,8 @@ public class HUD extends Module {
     public final BooleanProperty showPowerUp = new BooleanProperty("Power-Up Indicator", true);
     
     // Position Properties (Hidden from ClickGui)
-    public final IntProperty rageBotX = new IntProperty("RageBot X", 10, -4000, 4000, () -> false);
-    public final IntProperty rageBotY = new IntProperty("RageBot Y", 10, -4000, 4000, () -> false);
+    public final IntProperty rageX = new IntProperty("Rage X", 10, -4000, 4000, () -> false);
+    public final IntProperty rageY = new IntProperty("Rage Y", 10, -4000, 4000, () -> false);
     public final IntProperty goldX = new IntProperty("Gold X", -1, -4000, 4000, () -> false); // -1 = center
     public final IntProperty goldY = new IntProperty("Gold Y", -1, -4000, 4000, () -> false);
     public final IntProperty zombiesInfoX = new IntProperty("Zombies Info X", 10, -4000, 4000, () -> false);
@@ -71,7 +71,7 @@ public class HUD extends Module {
     
     private arcadium.clientvisual.font.UFontRenderer getFontRenderer() {
         if (Arcadium.fontManager != null) {
-            return Arcadium.fontManager.getFont(20);
+            return Arcadium.fontManager.getFont(18);
         }
         return null;
     }
@@ -194,8 +194,8 @@ public class HUD extends Module {
         
         boolean isDebug = arcadium.clientvisual.ui.ClickGui.debugHudMode;
         
-        if (showRageBot.getValue()) {
-            drawRageBotIndicator(isDebug);
+        if (showRage.getValue()) {
+            drawRageIndicator(isDebug);
         } else {
             rbAnim.setVisible(false, true);
         }
@@ -229,9 +229,9 @@ public class HUD extends Module {
     
     // --- TargetHUD Render Logic ---
     private net.minecraft.entity.EntityLivingBase resolveTarget() {
-        RageBot rageBot = (RageBot) Arcadium.moduleManager.getModule(RageBot.class);
-        if (rageBot != null && rageBot.isEnabled() && arcadium.clientother.util.TeamUtil.isEntityLoaded(rageBot.getTarget())) {
-            return rageBot.getTarget();
+        Rage rage = (Rage) Arcadium.moduleManager.getModule(Rage.class);
+        if (rage != null && rage.isEnabled() && arcadium.clientother.util.TeamUtil.isEntityLoaded(rage.getTarget())) {
+            return rage.getTarget();
         } else if (!this.lastAttackTimer.hasTimeElapsed(1500L) && arcadium.clientother.util.TeamUtil.isEntityLoaded(this.lastTarget)) {
             return this.lastTarget;
         }
@@ -374,17 +374,17 @@ public class HUD extends Module {
         
         int textX = x + 6;
         if (wmShowLogo.getValue()) {
-            if (Arcadium.fontManager != null && Arcadium.fontManager.getIconFont(20) != null) {
-                Arcadium.fontManager.getIconFont(20).drawString("\uf17b", textX, y + 5, themeColor);
-                textX += Arcadium.fontManager.getIconFont(20).getStringWidth("\uf17b") + 5;
+            if (Arcadium.fontManager != null && Arcadium.fontManager.getIconFont(18) != null) {
+                Arcadium.fontManager.getIconFont(18).drawString("\uf17b", textX, y + 5, themeColor);
+                textX += Arcadium.fontManager.getIconFont(18).getStringWidth("\uf17b") + 5;
             }
         }
         
         getFontRenderer().drawString(text, textX, y + 6, -1);
     }
 
-    public void drawRageBotIndicator(boolean isEditMode) {
-        Module rb = Arcadium.moduleManager.getModule(RageBot.class);
+    public void drawRageIndicator(boolean isEditMode) {
+        Module rb = Arcadium.moduleManager.getModule(Rage.class);
         boolean rbOn = rb != null && rb.isEnabled();
         
         rbAnim.setVisible(rbOn || isEditMode, isEditMode || !hudAnimations.getValue());
@@ -392,16 +392,16 @@ public class HUD extends Module {
         
         if (rbAnim.isCompletelyHidden()) return;
         
-        String rbText = "RageBot";
-        if (rb instanceof RageBot) {
-            RageBot rageBot = (RageBot) rb;
-            if (rbShowSwap.getValue() && rageBot.swap.getValue()) rbText += " | Swap";
-            if (rbShowSilentAim.getValue() && rageBot.silentAim.getValue()) rbText += " | SilentAim";
+        String rbText = "Rage";
+        if (rb instanceof Rage) {
+            Rage rage = (Rage) rb;
+            if (rbShowSwap.getValue() && rage.swap.getValue()) rbText += " | Swap";
+            if (rbShowSilentAim.getValue() && rage.silentAim.getValue()) rbText += " | SilentAim";
         }
         
-        int x = rageBotX.getValue();
-        int y = rageBotY.getValue();
-        int width = getRageBotWidth();
+        int x = rageX.getValue();
+        int y = rageY.getValue();
+        int width = getRageWidth();
         int height = 22;
         
         ScaledResolution sr = new ScaledResolution(mc);
@@ -656,14 +656,14 @@ public class HUD extends Module {
         return getFontRenderer() != null ? getFontRenderer().getStringWidth(getWatermarkText()) + 12 + logoSize : 150;
     }
 
-    public int getRageBotWidth() {
-        Module rb = Arcadium.moduleManager.getModule(RageBot.class);
+    public int getRageWidth() {
+        Module rb = Arcadium.moduleManager.getModule(Rage.class);
         boolean rbOn = rb != null && rb.isEnabled();
-        String rbText = "RageBot";
-        if (rb instanceof RageBot) {
-            RageBot rageBot = (RageBot) rb;
-            if (rbShowSwap.getValue() && rageBot.swap.getValue()) rbText += " | Swap";
-            if (rbShowSilentAim.getValue() && rageBot.silentAim.getValue()) rbText += " | SilentAim";
+        String rbText = "Rage";
+        if (rb instanceof Rage) {
+            Rage rage = (Rage) rb;
+            if (rbShowSwap.getValue() && rage.swap.getValue()) rbText += " | Swap";
+            if (rbShowSilentAim.getValue() && rage.silentAim.getValue()) rbText += " | SilentAim";
         }
         return getFontRenderer() != null ? getFontRenderer().getStringWidth(rbText) + 20 : 90;
     }

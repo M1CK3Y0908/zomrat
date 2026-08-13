@@ -12,36 +12,51 @@ public class FontManager {
         // Removed aggressive pre-loading to save memory and startup time
     }
 
-    private UFontRenderer vanillaWrapper = null;
-
     public UFontRenderer getFont(int size) {
         String[] paths = getPathsForCurrentMode();
         if (paths[0] == null) {
-            if (vanillaWrapper == null) {
-                vanillaWrapper = new UFontRenderer("Minecraft", size) {
-                    @Override
-                    public int drawString(String text, float x, float y, int color) {
-                        return net.minecraft.client.Minecraft.getMinecraft().fontRendererObj.drawString(text, x, y, color, false);
-                    }
-                    @Override
-                    public int drawString(String text, float x, float y, int color, boolean dropShadow) {
+            Map<Integer, UFontRenderer> sizeMap = fontCache.computeIfAbsent("Minecraft", k -> new HashMap<>());
+            return sizeMap.computeIfAbsent(size, s -> new UFontRenderer("Minecraft", s) {
+                private float getScale() { return s / 18.0f; }
+
+                @Override
+                public int drawString(String text, float x, float y, int color) {
+                    return drawString(text, x, y, color, false);
+                }
+
+                @Override
+                public int drawString(String text, float x, float y, int color, boolean dropShadow) {
+                    float scale = getScale();
+                    if (scale == 1.0f) {
                         return net.minecraft.client.Minecraft.getMinecraft().fontRendererObj.drawString(text, x, y, color, dropShadow);
                     }
-                    @Override
-                    public int getStringWidth(String text) {
-                        return net.minecraft.client.Minecraft.getMinecraft().fontRendererObj.getStringWidth(text);
-                    }
-                    @Override
-                    public void drawCenteredString(String text, float x, float y, int color) {
-                        net.minecraft.client.Minecraft.getMinecraft().fontRendererObj.drawString(text, x - getStringWidth(text) / 2f, y, color, false);
-                    }
-                    @Override
-                    public int getHeight() {
-                        return net.minecraft.client.Minecraft.getMinecraft().fontRendererObj.FONT_HEIGHT;
-                    }
-                };
-            }
-            return vanillaWrapper; // Minecraft vanilla font
+                    org.lwjgl.opengl.GL11.glPushMatrix();
+                    org.lwjgl.opengl.GL11.glScalef(scale, scale, scale);
+                    int res = net.minecraft.client.Minecraft.getMinecraft().fontRendererObj.drawString(text, x / scale, y / scale, color, dropShadow);
+                    org.lwjgl.opengl.GL11.glPopMatrix();
+                    return (int)(res * scale);
+                }
+
+                @Override
+                public int drawStringWithShadow(String text, float x, float y, int color) {
+                    return drawString(text, x, y, color, true);
+                }
+
+                @Override
+                public int getStringWidth(String text) {
+                    return (int)(net.minecraft.client.Minecraft.getMinecraft().fontRendererObj.getStringWidth(text) * getScale());
+                }
+
+                @Override
+                public void drawCenteredString(String text, float x, float y, int color) {
+                    drawString(text, x - getStringWidth(text) / 2f, y, color, false);
+                }
+
+                @Override
+                public int getHeight() {
+                    return (int)(net.minecraft.client.Minecraft.getMinecraft().fontRendererObj.FONT_HEIGHT * getScale());
+                }
+            });
         }
         
 

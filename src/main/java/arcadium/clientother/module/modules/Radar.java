@@ -140,9 +140,10 @@ public class Radar extends Module {
             GlStateManager.enableTexture2D();
             GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             GlStateManager.scale(0.5f, 0.5f, 1.0f);
-            mc.fontRendererObj.drawString("PVP",
-                    (float) (px - mc.fontRendererObj.getStringWidth("PVP") / 2.0F),
-                    (float) (py - mc.fontRendererObj.FONT_HEIGHT / 2.0F),
+            arcadium.clientvisual.font.UFontRenderer font = arcadium.Arcadium.fontManager.getFont(18);
+            font.drawString("PVP",
+                    (float) (px - font.getStringWidth("PVP") / 2.0F),
+                    (float) (py - font.getHeight() / 2.0F),
                     Color.WHITE.getRGB(), true);
             GlStateManager.popMatrix();
         }
@@ -212,21 +213,22 @@ public class Radar extends Module {
             GlStateManager.enableTexture2D();
             GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             int color = arcadium.clientother.module.modules.ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
-            mc.fontRendererObj.drawString("N",
-                    (float) (x - dx1 * (radius + 5)) - mc.fontRendererObj.getStringWidth("N") / 2.0F,
-                    (float) (y - dy1 * (radius + 5)) - mc.fontRendererObj.FONT_HEIGHT / 2.0F,
+            arcadium.clientvisual.font.UFontRenderer font = arcadium.Arcadium.fontManager.getFont(18);
+            font.drawString("N",
+                    (float) (x - dx1 * (radius + 5)) - font.getStringWidth("N") / 2.0F,
+                    (float) (y - dy1 * (radius + 5)) - font.getHeight() / 2.0F,
                     color, true);
-            mc.fontRendererObj.drawString("E",
-                    (float) (x + dx2 * (radius + 5)) - mc.fontRendererObj.getStringWidth("E") / 2.0F,
-                    (float) (y + dy2 * (radius + 5)) - mc.fontRendererObj.FONT_HEIGHT / 2.0F,
+            font.drawString("E",
+                    (float) (x + dx2 * (radius + 5)) - font.getStringWidth("E") / 2.0F,
+                    (float) (y + dy2 * (radius + 5)) - font.getHeight() / 2.0F,
                     color, true);
-            mc.fontRendererObj.drawString("S",
-                    (float) (x + dx1 * (radius + 5)) - mc.fontRendererObj.getStringWidth("S") / 2.0F,
-                    (float) (y + dy1 * (radius + 5)) - mc.fontRendererObj.FONT_HEIGHT / 2.0F,
+            font.drawString("S",
+                    (float) (x + dx1 * (radius + 5)) - font.getStringWidth("S") / 2.0F,
+                    (float) (y + dy1 * (radius + 5)) - font.getHeight() / 2.0F,
                     color, true);
-            mc.fontRendererObj.drawString("W",
-                    (float) (x - dx2 * (radius + 5)) - mc.fontRendererObj.getStringWidth("W") / 2.0F,
-                    (float) (y - dy2 * (radius + 5)) - mc.fontRendererObj.FONT_HEIGHT / 2.0F,
+            font.drawString("W",
+                    (float) (x - dx2 * (radius + 5)) - font.getStringWidth("W") / 2.0F,
+                    (float) (y - dy2 * (radius + 5)) - font.getHeight() / 2.0F,
                     color, true);
             GlStateManager.disableTexture2D();
             GlStateManager.disableBlend();

@@ -42,6 +42,7 @@ public class CategoryComponent {
     public int getX() { return x; }
     public int getY() { return y; }
     public int getWidth() { return width; }
+    public double getAnimScroll() { return animScroll; }
 
     public void update(int mouseX, int mouseY) {
         int currentY = 0;
@@ -61,10 +62,17 @@ public class CategoryComponent {
         animScroll += (scroll - animScroll) * 0.2;
         
         ScaledResolution sr = new ScaledResolution(Minecraft.getMinecraft());
-        double scale = sr.getScaleFactor();
+        int themeScaleSetting = arcadium.clientother.module.modules.ClientTheme.getInstance().clickGuiScale.getValue();
+        float userScale = 1.0f;
+        if (themeScaleSetting == 0) userScale = 0.5f;
+        else if (themeScaleSetting == 1) userScale = 1.0f;
+        else if (themeScaleSetting == 2) userScale = 1.5f;
+        else if (themeScaleSetting == 3) userScale = 2.0f;
+        float customScale = (1.0f / sr.getScaleFactor()) * userScale;
+        double scale = sr.getScaleFactor() * customScale;
         
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        GL11.glScissor((int) (x * scale), (int) ((sr.getScaledHeight() - (y + height)) * scale), (int) (width * scale), (int) (height * scale));
+        GL11.glScissor((int) (x * scale), Minecraft.getMinecraft().displayHeight - (int) ((y + height) * scale), (int) (width * scale), (int) (height * scale));
         
         GL11.glPushMatrix();
         GL11.glTranslatef(0, (float)-animScroll, 0);

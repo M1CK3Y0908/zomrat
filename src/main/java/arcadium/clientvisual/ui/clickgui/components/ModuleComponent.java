@@ -57,7 +57,7 @@ public class ModuleComponent implements Component {
 
     public void setComponentStartAt(int newOffsetY) {
         this.offsetY = newOffsetY;
-        int currentY = this.offsetY + (hideHeader ? 0 : 25);
+        int currentY = this.offsetY + (hideHeader ? 0 : 50);
         for (Component c : this.settings) {
             c.setComponentStartAt(currentY);
             if (c.isVisible()) {
@@ -74,8 +74,8 @@ public class ModuleComponent implements Component {
             }
             return h;
         }
-        if (!panelExpand) return 25;
-        int h = 25;
+        if (!panelExpand) return 50;
+        int h = 50;
         for (Component c : settings) {
             if (c.isVisible()) h += c.getHeight();
         }
@@ -88,7 +88,7 @@ public class ModuleComponent implements Component {
         int x = category.getX() + 10;
         int y = category.getY() + offsetY + 10;
         int width = category.getWidth() - 20;
-        int height = 25;
+        int height = 50;
 
         if (hideHeader) {
             for (Component c : settings) {
@@ -108,11 +108,11 @@ public class ModuleComponent implements Component {
             net.minecraft.client.gui.Gui.drawRect(x, y, x + width, y + height, new Color(clientColor).darker().darker().getRGB());
         }
 
-        UFontRenderer font = Arcadium.fontManager.getFont(18);
-        font.drawString(I18n.get(mod.getName()), x + 10, y + 6, mod.isEnabled() ? -1 : new Color(170, 170, 170).getRGB());
+        UFontRenderer font = Arcadium.fontManager.getFont(36);
+        font.drawString(I18n.get(mod.getName()), x + 10, y + 12, mod.isEnabled() ? -1 : new Color(170, 170, 170).getRGB());
         
         if (panelExpand) {
-            net.minecraft.client.gui.Gui.drawRect(x, y + 25, x + width, y + getHeight(), new Color(25, 25, 25, 255).getRGB());
+            net.minecraft.client.gui.Gui.drawRect(x, y + 50, x + width, y + getHeight(), new Color(25, 25, 25, 255).getRGB());
             for (Component c : settings) {
                 if (c.isVisible()) {
                     c.draw(offset);
@@ -134,7 +134,7 @@ public class ModuleComponent implements Component {
         int y = category.getY() + offsetY + 10;
         int width = category.getWidth() - 20;
         
-        boolean hovered = mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + 25;
+        boolean hovered = mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + 50;
         hoverAnim.setTarget(hovered ? 1 : 0);
         
         if (hovered && mod.getDescription() != null) {
@@ -159,7 +159,7 @@ public class ModuleComponent implements Component {
         int x = category.getX() + 10;
         int y = category.getY() + offsetY + 10;
         int width = category.getWidth() - 20;
-        boolean hovered = mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + 25;
+        boolean hovered = mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + 50;
         
         if (hovered) {
             if (button == 0) mod.toggle();

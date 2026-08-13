@@ -6,207 +6,290 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class I18n {
-    private static final Map<String, String> dict = new HashMap<>();
+    private static final Map<String, String> EN_DICT = new HashMap<>();
+    private static final Map<String, String> CN_DICT = new HashMap<>();
 
     static {
         // Categories
-        dict.put("RageBot", "\u66b4\u529b");
-        dict.put("Arsenal", "\u6b66\u5668\u5e93");
-        dict.put("Render", "\u6e32\u67d3");
-        dict.put("Player", "\u73a9\u5bb6");
-        dict.put("Theme", "\u4e3b\u9898");
-        dict.put("Configs", "\u914d\u7f6e");
-        dict.put("Edit HUD", "\u7f16\u8f91 HUD");
+        add("Rage", "Rage", "暴力");
+        add("Arsenal", "Arsenal", "武器库");
+        add("Render", "Render", "渲染");
+        add("Player", "Player", "玩家");
+        add("Theme", "Theme", "主题");
+        add("Configs", "Configs", "配置");
+        add("Edit HUD", "Edit HUD", "编辑 HUD");
 
         // Modules
-        dict.put("AutoRevive", "\u81ea\u52a8\u590d\u6d3b");
-        dict.put("BabyZombieWarning", "\u5c0f\u50f5\u5c38\u8b66\u544a");
-        dict.put("BulletTrails", "\u5b50\u5f39\u8f68\u8ff9");
-        dict.put("Chams", "\u4eba\u7269\u4e0a\u8272");
-        dict.put("DownedESP", "\u5012\u5730\u900f\u89c6");
-        dict.put("ESP", "\u900f\u89c6");
-        dict.put("FullBright", "\u591c\u89c6");
-        dict.put("NameTags", "\u73a9\u5bb6\u6807\u7b7e");
-        dict.put("NoHurtCam", "\u9632\u53cd\u80c3");
-        dict.put("Radar", "\u96f7\u8fbe");
-        dict.put("TeamESP", "\u961f\u4f0d\u900f\u89c6");
-        dict.put("Tracers", "\u8ffd\u8e2a\u7ebf");
-        dict.put("ViewClip", "\u89c6\u89d2\u7a7f\u5899");
-        dict.put("GuiModule", "\u56fe\u5f62\u754c\u9762");
-        dict.put("HUD", "\u5e73\u89c6\u663e\u793a\u5668");
+        add("AutoRevive", "AutoRevive", "自动复活");
+        add("BabyZombieWarning", "BabyZombieWarning", "小僵尸警告");
+        add("BulletTrails", "BulletTrails", "子弹轨迹");
+        add("Chams", "Chams", "人物上色");
+        add("DownedESP", "DownedESP", "倒地透视");
+        add("ESP", "ESP", "透视");
+        add("FullBright", "FullBright", "夜视");
+        add("NameTags", "NameTags", "玩家标签");
+        add("NoHurtCam", "NoHurtCam", "防反胃");
+        add("Radar", "Radar", "雷达");
+        add("TeamESP", "TeamESP", "队伍透视");
+        add("Tracers", "Tracers", "追踪线");
+        add("ViewClip", "ViewClip", "视角穿墙");
+        add("GuiModule", "GuiModule", "图形界面");
+        add("HUD", "HUD", "平视显示器");
+        add("ClientTheme", "ClientTheme", "客户端主题");
 
         // Target Types & Common
-        dict.put("players", "\u73a9\u5bb6");
-        dict.put("friends", "\u597d\u53cb");
-        dict.put("enemies", "\u654c\u4eba");
-        dict.put("bosses", "Boss");
-        dict.put("mobs", "\u602a\u7269");
-        dict.put("creepers", "\u82e6\u529b\u6015");
-        dict.put("endermen", "\u672b\u5f71\u4eba");
-        dict.put("blazes", "\u70c8\u7130\u4eba");
-        dict.put("animals", "\u52a8\u7269");
-        dict.put("self", "\u81ea\u8eab");
-        dict.put("bots", "\u5047\u4eba");
+        add("players", "players", "玩家");
+        add("friends", "friends", "好友");
+        add("enemies", "enemies", "敌人");
+        add("bosses", "bosses", "Boss");
+        add("mobs", "mobs", "怪物");
+        add("creepers", "creepers", "苦力怕");
+        add("endermen", "endermen", "末影人");
+        add("blazes", "blazes", "烈焰人");
+        add("animals", "animals", "动物");
+        add("self", "self", "自身");
+        add("bots", "bots", "假人");
 
-        // RageBot Settings
-        dict.put("SilentAim", "\u9759\u9ed8\u7784\u51c6");
-        dict.put("AutoFire", "\u81ea\u52a8\u5f00\u706b");
-        dict.put("ForceFire", "\u5f3a\u5236\u5f00\u706b");
-        dict.put("FireDelay(ms)", "\u5f00\u706b\u5ef6\u8fdf(ms)");
-        dict.put("Swap", "\u81ea\u52a8\u5207\u67aa");
-        dict.put("Prediction", "\u9884\u5224\u7784\u51c6");
-        dict.put("PredictDelay(ms)", "\u9884\u5224\u5ef6\u8fdf(ms)");
-        dict.put("SaveOne", "\u4fdd\u7559\u4e00\u67aa");
-        dict.put("WallCheck", "\u7a7f\u5899\u68c0\u6d4b");
-        dict.put("MovementFix", "\u79fb\u52a8\u4fee\u590d");
-        dict.put("QuadraticRandom", "\u4e8c\u6b21\u968f\u673a\u5e73\u6ed1");
-        dict.put("FOV", "\u7784\u51c6\u89c6\u91ce");
-        dict.put("AimJitter", "\u7784\u51c6\u6296\u52a8");
-        dict.put("Humanized", "\u62df\u4eba\u5316");
-        dict.put("SwapDelay(ms)", "\u5207\u67aa\u5ef6\u8fdf(ms)");
-
-        dict.put("DefaultRange", "\u9ed8\u8ba4\u8303\u56f4");
-        dict.put("DefaultSmooth", "\u9ed8\u8ba4\u5e73\u6ed1");
-        dict.put("DefaultDelay", "\u9ed8\u8ba4\u5ef6\u8fdf");
-        dict.put("DefaultPredict", "\u9ed8\u8ba4\u9884\u5224");
-
-        dict.put("PistolRange", "\u624b\u67aa\u8303\u56f4");
-        dict.put("PistolSmooth", "\u624b\u67aa\u5e73\u6ed1");
-        dict.put("PistolDelay", "\u624b\u67aa\u5ef6\u8fdf");
-        dict.put("PistolPredict", "\u624b\u67aa\u9884\u5224");
-
-        dict.put("RifleRange", "\u6b65\u67aa\u8303\u56f4");
-        dict.put("RifleSmooth", "\u6b65\u67aa\u5e73\u6ed1");
-        dict.put("RifleDelay", "\u6b65\u67aa\u5ef6\u8fdf");
-        dict.put("RiflePredict", "\u6b65\u67aa\u9884\u5224");
-
-        dict.put("ShotgunRange", "\u9730\u5f39\u67aa\u8303\u56f4");
-        dict.put("ShotgunSmooth", "\u9730\u5f39\u67aa\u5e73\u6ed1");
-        dict.put("ShotgunDelay", "\u9730\u5f39\u67aa\u5ef6\u8fdf");
-        dict.put("ShotgunPredict", "\u9730\u5f39\u67aa\u9884\u5224");
-
-        dict.put("FlameRange", "\u55b7\u706b\u5668\u8303\u56f4");
-        dict.put("FlameSmooth", "\u55b7\u706b\u5668\u5e73\u6ed1");
-        dict.put("FlameDelay", "\u55b7\u706b\u5668\u5ef6\u8fdf");
-        dict.put("FlamePredict", "\u55b7\u706b\u5668\u9884\u5224");
-
-        dict.put("RainbowRange", "\u5f69\u8679\u67aa\u8303\u56f4");
-        dict.put("RainbowSmooth", "\u5f69\u8679\u67aa\u5e73\u6ed1");
-        dict.put("RainbowDelay", "\u5f69\u8679\u67aa\u5ef6\u8fdf");
-        dict.put("RainbowPredict", "\u5f69\u8679\u67aa\u9884\u5224");
-
-        dict.put("ElectricRange", "\u7535\u51fb\u67aa\u8303\u56f4");
-        dict.put("ElectricSmooth", "\u7535\u51fb\u67aa\u5e73\u6ed1");
-        dict.put("ElectricDelay", "\u7535\u51fb\u67aa\u5ef6\u8fdf");
-        dict.put("ElectricPredict", "\u7535\u51fb\u67aa\u9884\u5224");
-
-        dict.put("DBarrelRange", "\u53cc\u7ba1\u730e\u67aa\u8303\u56f4");
-        dict.put("DBarrelSmooth", "\u53cc\u7ba1\u730e\u67aa\u5e73\u6ed1");
-        dict.put("DBarrelDelay", "\u53cc\u7ba1\u730e\u67aa\u5ef6\u8fdf");
-        dict.put("DBarrelPredict", "\u53cc\u7ba1\u730e\u67aa\u9884\u5224");
+        // Rage Settings
+        add("SilentAim", "SilentAim", "静默自瞄");
+        add("AutoFire", "AutoFire", "自动开火");
+        add("ForceFire", "ForceFire", "强制开火");
+        add("FireDelay(ms)", "FireDelay(ms)", "开火延迟(ms)");
+        add("Swap", "Swap", "自动切换武器");
+        add("Prediction", "Prediction", "预测");
+        add("PredictDelay(ms)", "PredictDelay(ms)", "预测延迟");
+        add("SaveOne", "SaveOne", "保留一个");
+        add("WallCheck", "WallCheck", "穿墙检测");
+        add("MovementFix", "MovementFix", "移动修复");
+        add("QuadraticRandom", "QuadraticRandom", "二次随机平滑");
+        add("FOV", "Fov", "Fov");
+        add("AimJitter", "AimJitter", "抖动");
+        add("Humanized", "Humanized", "拟人化");
+        add("SwapDelay(ms)", "SwapDelay(ms)", "切换武器延迟");
 
         // Render & HUD Settings
-        dict.put("FadeTime(s)", "\u6d88\u5931\u65f6\u95f4(\u79d2)");
-        dict.put("Thickness", "\u7c97\u7ec6\u5ea6");
-        dict.put("Glow", "\u53d1\u5149\u6548\u679c");
-        dict.put("mode", "\u6a21\u5f0f");
-        dict.put("color", "\u989c\u8272");
-        dict.put("health-bar", "\u8840\u91cf\u6761");
-        dict.put("scale", "\u7f29\u653e\u6bd4\u4f8b");
-        dict.put("auto-scale", "\u81ea\u52a8\u7f29\u653e");
-        dict.put("background", "\u80cc\u666f");
-        dict.put("shadow", "\u9634\u5f71");
-        dict.put("distance", "\u8ddd\u79bb");
-        dict.put("health", "\u8840\u91cf");
-        dict.put("armor", "\u62a4\u7532");
-        dict.put("effects", "\u72b6\u6001\u6548\u679c");
-        dict.put("lines", "\u8fde\u7ebf");
-        dict.put("arrows", "\u7bad\u5934");
-        dict.put("opacity", "\u900f\u660e\u5ea6");
-        dict.put("multiplier", "\u4e58\u6570\u5927\u5c0f");
-        dict.put("dot-radius", "\u5706\u70b9\u534a\u5f84");
-        dict.put("fill-color", "\u586b\u5145\u989c\u8272");
-        dict.put("outline-color", "\u63cf\u8fb9\u989c\u8272");
-        dict.put("cross-color", "\u5341\u5b57\u51c6\u661f\u989c\u8272");
-        dict.put("show-pvp", "\u663e\u793a PVP");
+        add("FadeTime(s)", "FadeTime(s)", "消失时间(秒)");
+        add("Thickness", "Thickness", "粗细度");
+        add("Glow", "Glow", "发光效果");
+        add("mode", "mode", "模式");
+        add("color", "color", "颜色");
+        add("health-bar", "health-bar", "血量条");
+        add("scale", "scale", "缩放比例");
+        add("auto-scale", "auto-scale", "自动缩放");
+        add("background", "background", "背景");
+        add("shadow", "shadow", "阴影");
+        add("distance", "distance", "距离");
+        add("health", "health", "血量");
+        add("armor", "armor", "护甲");
+        add("effects", "effects", "状态效果");
+        add("lines", "lines", "连线");
+        add("arrows", "arrows", "箭头");
+        add("opacity", "opacity", "透明度");
+        add("multiplier", "multiplier", "乘数大小");
+        add("dot-radius", "dot-radius", "圆点半径");
+        add("fill-color", "fill-color", "填充颜色");
+        add("outline-color", "outline-color", "描边颜色");
+        add("cross-color", "cross-color", "十字准星颜色");
+        add("show-pvp", "show-pvp", "显示 PVP");
         
-        dict.put("Animations", "\u754c\u9762\u52a8\u753b");
-        dict.put("RageBot Indicator", "\u66b4\u529b\u6a21\u5757\u6307\u793a\u5668");
-        dict.put("Gold Indicator", "\u8d44\u6e90\u6307\u793a\u5668");
-        dict.put("Zombies Info", "\u50f5\u5c38\u4fe1\u606f");
-        dict.put("TargetHUD", "\u76ee\u6807\u9762\u677f");
-        dict.put("Watermark", "\u5ba2\u6237\u7aef\u6c34\u5370");
+        add("Animations", "Animations", "界面动画");
+        add("Rage Indicator", "Rage Indicator", "暴力模块指示器");
+        add("Gold Indicator", "Gold Indicator", "资源指示器");
+        add("Zombies Info", "Zombies Info", "僵尸信息");
+        add("TargetHUD", "TargetHUD", "目标面板");
+        add("Watermark", "Watermark", "客户端水印");
 
         // Theme Settings
-        dict.put("Color Mode", "\u989c\u8272\u6a21\u5f0f");
-        dict.put("Font", "\u5b57\u4f53");
-        dict.put("Language", "\u8bed\u8a00");
-        dict.put("Color Speed", "\u6e10\u53d8\u901f\u5ea6");
-        dict.put("Color Saturation", "\u9971\u548c\u5ea6");
-        dict.put("Color Brightness", "\u4eae\u5ea6");
-        dict.put("Single Color", "\u5355\u4e00\u989c\u8272");
-        dict.put("Custom Color 1", "\u81ea\u5b9a\u4e49\u989c\u8272 1");
-        dict.put("Custom Color 2", "\u81ea\u5b9a\u4e49\u989c\u8272 2");
-        dict.put("Custom Color 3", "\u81ea\u5b9a\u4e49\u989c\u8272 3");
-        dict.put("Show Announcement", "\u663e\u793a\u516c\u544a");
+        add("Color Mode", "Color Mode", "颜色模式");
+        add("Font", "Font", "字体");
+        add("Language", "Language", "语言");
+        add("Color Speed", "Color Speed", "渐变速度");
+        add("Color Saturation", "Color Saturation", "饱和度");
+        add("Color Brightness", "Color Brightness", "亮度");
+        add("Single Color", "Single Color", "单一颜色");
+        add("Custom Color 1", "Custom Color 1", "自定义颜色 1");
+        add("Custom Color 2", "Custom Color 2", "自定义颜色 2");
+        add("Custom Color 3", "Custom Color 3", "自定义颜色 3");
+        add("Show Announcement", "Show Announcement", "显示公告");
 
-                dict.put("Priority", "\u76ee\u6807\u4f18\u5148\u7ea7");
-                dict.put("Crosshair", "\u81ea\u5b9a\u4e49\u51c6\u661f");
-                dict.put("DefaultAimPos", "\u9ed8\u8ba4\u7784\u51c6\u90e8\u4f4d");
-                dict.put("ClickGUI", "\u56fe\u5f62\u754c\u9762");
-                dict.put("ItemESP", "\u7269\u54c1\u900f\u89c6");
-                dict.put("Show Tooltips", "\u663e\u793a\u63d0\u793a\u6846");
-                dict.put("Miner", "\u9ec4\u91d1\u77ff\u67aa");
-                dict.put("Sniper", "\u72d9\u51fb\u67aa");
-                dict.put("MinerRange", "\u77ff\u67aa\u8303\u56f4");
-                dict.put("MinerSmooth", "\u77ff\u67aa\u5e73\u6ed1");
-                dict.put("MinerDelay", "\u77ff\u67aa\u5ef6\u8fdf");
-                dict.put("MinerPredict", "\u77ff\u67aa\u9884\u5224");
-                dict.put("SniperRange", "\u72d9\u51fb\u8303\u56f4");
-                dict.put("SniperSmooth", "\u72d9\u51fb\u5e73\u6ed1");
-                dict.put("SniperDelay", "\u72d9\u51fb\u5ef6\u8fdf");
-                dict.put("SniperPredict", "\u72d9\u51fb\u9884\u5224");
-                // SwapRange (Per-weapon swap fire distance)
-                dict.put("DefaultSwapRange", "\u9ed8\u8ba4\u5207\u67aa\u5c04\u7a0b");
-                dict.put("PistolSwapRange", "\u624b\u67aa\u5207\u67aa\u5c04\u7a0b");
-                dict.put("RifleSwapRange", "\u6b65\u67aa\u5207\u67aa\u5c04\u7a0b");
-                dict.put("ShotgunSwapRange", "\u9730\u5f39\u67aa\u5207\u67aa\u5c04\u7a0b");
-                dict.put("FlameSwapRange", "\u55b7\u706b\u5668\u5207\u67aa\u5c04\u7a0b");
-                dict.put("RainbowSwapRange", "\u5f69\u8679\u67aa\u5207\u67aa\u5c04\u7a0b");
-                dict.put("ElectricSwapRange", "\u7535\u51fb\u67aa\u5207\u67aa\u5c04\u7a0b");
-                dict.put("DBarrelSwapRange", "\u53cc\u7ba1\u730e\u67aa\u5207\u67aa\u5c04\u7a0b");
-                dict.put("MinerSwapRange", "\u77ff\u67aa\u5207\u67aa\u5c04\u7a0b");
-                dict.put("SniperSwapRange", "\u72d9\u51fb\u5207\u67aa\u5c04\u7a0b");
+        add("Priority", "Priority", "目标优先级");
+        add("Crosshair", "Crosshair", "自定义准星");
+        add("ClickGUI", "ClickGUI", "图形界面");
+        add("ItemESP", "ItemESP", "物品透视");
+        add("Show Tooltips", "Show Tooltips", "显示提示框");
+
         // UI Texts
-        dict.put("Announcement", "\u516c\u544a");
-        dict.put("IRC Chat", "IRC \u804a\u5929");
-        dict.put("Info", "\u5173\u4e8e");
-        dict.put("Version: ", "\u7248\u672c: ");
-        dict.put("Client Dev: ", "\u5ba2\u6237\u7aef\u4f5c\u8005: ");
-        dict.put("Frontend Dev: ", "\u524d\u7aef\u5f00\u53d1: ");
-        dict.put("Backend Dev: ", "\u540e\u7aef\u5f00\u53d1: ");
-        dict.put("User", "\u7528\u6237");
-        dict.put("Pts: ", "\u79ef\u5206: ");
-        dict.put("UID: ", "UID: ");
-        dict.put("Loading...", "\u52a0\u8f7d\u4e2d...");
-        dict.put("Failed to fetch announcement.", "\u83b7\u53d6\u516c\u544a\u5931\u8d25\u3002");
+        add("Announcement", "Announcement", "公告");
+        add("IRC Chat", "IRC Chat", "IRC 聊天");
+        add("Info", "Info", "关于");
+        add("Version: ", "Version: ", "版本: ");
+        add("Client Dev: ", "Client Dev: ", "客户端作者: ");
+        add("Frontend Dev: ", "Frontend Dev: ", "前端开发: ");
+        add("Backend Dev: ", "Backend Dev: ", "后端开发: ");
+        add("User", "User", "用户");
+        add("Pts: ", "Pts: ", "积分: ");
+        add("UID: ", "UID: ", "UID: ");
+        add("Loading...", "Loading...", "加载中...");
+        add("Failed to fetch announcement.", "Failed to fetch announcement.", "获取公告失败。");
 
         // Bind Strings
-        dict.put("Binding...", "\u7ed1\u5b9a\u4e2d...");
-        dict.put("Bind", "\u7ed1\u5b9a\u6309\u952e");
+        add("Binding...", "Binding...", "绑定中...");
+        add("Bind", "Bind", "绑定按键");
+
+        // --- Weapon Specific Settings ---
+
+        // Global
+        add("global", "Global", "全局");
+        add("globalRange", "Global Range", "全局开火距离");
+        add("globalSmooth", "Global Smooth", "全局平滑度");
+        add("globalDelay", "Global Delay", "全局开火延迟");
+        add("globalPrediction", "Global Prediction", "全局预测");
+        add("globalHitbox", "Global Hitbox", "全局射击部位");
+        add("globalSwapRange", "Global Swap Range", "全局切换射程");
+
+        // Pistol
+        add("pistol", "Pistol", "手枪");
+        add("pistolRange", "Pistol Range", "手枪开火距离");
+        add("pistolSmooth", "Pistol Smooth", "手枪平滑度");
+        add("pistolDelay", "Pistol Delay", "手枪开火延迟");
+        add("pistolPrediction", "Pistol Prediction", "手枪预测");
+        add("pistolHitbox", "Pistol Hitbox", "手枪射击部位");
+        add("pistolSwapRange", "Pistol Swap Range", "手枪切换射程");
+
+        // Rifle
+        add("rifle", "Rifle", "步枪");
+        add("rifleRange", "Rifle Range", "步枪开火距离");
+        add("rifleSmooth", "Rifle Smooth", "步枪平滑度");
+        add("rifleDelay", "Rifle Delay", "步枪开火延迟");
+        add("riflePrediction", "Rifle Prediction", "步枪预测");
+        add("rifleHitbox", "Rifle Hitbox", "步枪射击部位");
+        add("rifleSwapRange", "Rifle Swap Range", "步枪切换射程");
+
+        // Shotgun
+        add("shotgun", "Shotgun", "霰弹枪");
+        add("shotgunRange", "Shotgun Range", "霰弹枪开火距离");
+        add("shotgunSmooth", "Shotgun Smooth", "霰弹枪平滑度");
+        add("shotgunDelay", "Shotgun Delay", "霰弹枪开火延迟");
+        add("shotgunPrediction", "Shotgun Prediction", "霰弹枪预测");
+        add("shotgunHitbox", "Shotgun Hitbox", "霰弹枪射击部位");
+        add("shotgunSwapRange", "Shotgun Swap Range", "霰弹枪切换射程");
+
+        // Flame
+        add("flame", "Flame", "火焰喷射器");
+        add("flameRange", "Flame Range", "火焰喷射器开火距离");
+        add("flameSmooth", "Flame Smooth", "火焰喷射器平滑度");
+        add("flameDelay", "Flame Delay", "火焰喷射器开火延迟");
+        add("flamePrediction", "Flame Prediction", "火焰喷射器预测");
+        add("flameHitbox", "Flame Hitbox", "火焰喷射器射击部位");
+        add("flameSwapRange", "Flame Swap Range", "火焰喷射器切换射程");
+
+        // Soaker
+        add("soaker", "Soaker", "水枪");
+        add("soakerRange", "Soaker Range", "水枪开火距离");
+        add("soakerSmooth", "Soaker Smooth", "水枪平滑度");
+        add("soakerDelay", "Soaker Delay", "水枪开火延迟");
+        add("soakerPrediction", "Soaker Prediction", "水枪预测");
+        add("soakerHitbox", "Soaker Hitbox", "水枪射击部位");
+        add("soakerSwapRange", "Soaker Swap Range", "水枪切换射程");
+
+        // Sniper
+        add("sniper", "Sniper", "狙击枪");
+        add("sniperRange", "Sniper Range", "狙击枪开火距离");
+        add("sniperSmooth", "Sniper Smooth", "狙击枪平滑度");
+        add("sniperDelay", "Sniper Delay", "狙击枪开火延迟");
+        add("sniperPrediction", "Sniper Prediction", "狙击枪预测");
+        add("sniperHitbox", "Sniper Hitbox", "狙击枪射击部位");
+        add("sniperSwapRange", "Sniper Swap Range", "狙击枪切换射程");
+
+        // Rocket
+        add("rocket", "Rocket", "火箭发射器");
+        add("rocketRange", "Rocket Range", "火箭发射器开火距离");
+        add("rocketSmooth", "Rocket Smooth", "火箭发射器平滑度");
+        add("rocketDelay", "Rocket Delay", "火箭发射器开火延迟");
+        add("rocketPrediction", "Rocket Prediction", "火箭发射器预测");
+        add("rocketHitbox", "Rocket Hitbox", "火箭发射器射击部位");
+        add("rocketSwapRange", "Rocket Swap Range", "火箭发射器切换射程");
+
+        // Dart
+        add("dart", "Dart", "吹箭");
+        add("dartRange", "Dart Range", "吹箭开火距离");
+        add("dartSmooth", "Dart Smooth", "吹箭平滑度");
+        add("dartDelay", "Dart Delay", "吹箭开火延迟");
+        add("dartPrediction", "Dart Prediction", "吹箭预测");
+        add("dartHitbox", "Dart Hitbox", "吹箭射击部位");
+        add("dartSwapRange", "Dart Swap Range", "吹箭切换射程");
+
+        // Rainbow
+        add("rainbow", "Rainbow", "彩虹步枪");
+        add("rainbowRange", "Rainbow Range", "彩虹步枪开火距离");
+        add("rainbowSmooth", "Rainbow Smooth", "彩虹步枪平滑度");
+        add("rainbowDelay", "Rainbow Delay", "彩虹步枪开火延迟");
+        add("rainbowPrediction", "Rainbow Prediction", "彩虹步枪预测");
+        add("rainbowHitbox", "Rainbow Hitbox", "彩虹步枪射击部位");
+        add("rainbowSwapRange", "Rainbow Swap Range", "彩虹步枪切换射程");
+
+        // GoldDigger
+        add("goldDigger", "Gold Digger", "黄金矿枪");
+        add("goldDiggerRange", "GoldDigger Range", "黄金矿枪开火距离");
+        add("goldDiggerSmooth", "GoldDigger Smooth", "黄金矿枪平滑度");
+        add("goldDiggerDelay", "GoldDigger Delay", "黄金矿枪开火延迟");
+        add("goldDiggerPrediction", "GoldDigger Prediction", "黄金矿枪预测");
+        add("goldDiggerHitbox", "GoldDigger Hitbox", "黄金矿枪射击部位");
+        add("goldDiggerSwapRange", "GoldDigger Swap Range", "黄金矿枪切换射程");
+
+        // Zapper
+        add("zapper", "Zapper", "僵尸电击器");
+        add("zapperRange", "Zapper Range", "僵尸电击器开火距离");
+        add("zapperSmooth", "Zapper Smooth", "僵尸电击器平滑度");
+        add("zapperDelay", "Zapper Delay", "僵尸电击器开火延迟");
+        add("zapperPrediction", "Zapper Prediction", "僵尸电击器预测");
+        add("zapperHitbox", "Zapper Hitbox", "僵尸电击器射击部位");
+        add("zapperSwapRange", "Zapper Swap Range", "僵尸电击器切换射程");
+
+        // Elder
+        add("elder", "Elder", "接骨木枪");
+        add("elderRange", "Elder Range", "接骨木枪开火距离");
+        add("elderSmooth", "Elder Smooth", "接骨木枪平滑度");
+        add("elderDelay", "Elder Delay", "接骨木枪开火延迟");
+        add("elderPrediction", "Elder Prediction", "接骨木枪预测");
+        add("elderHitbox", "Elder Hitbox", "接骨木枪射击部位");
+        add("elderSwapRange", "Elder Swap Range", "接骨木枪切换射程");
+
+        // Dbarrel
+        add("dbarrel", "Dbarrel", "双管霰弹枪");
+        add("dbarrelRange", "Dbarrel Range", "双管霰弹枪开火距离");
+        add("dbarrelSmooth", "Dbarrel Smooth", "双管霰弹枪平滑度");
+        add("dbarrelDelay", "Dbarrel Delay", "双管霰弹枪开火延迟");
+        add("dbarrelPrediction", "Dbarrel Prediction", "双管霰弹枪预测");
+        add("dbarrelHitbox", "Dbarrel Hitbox", "双管霰弹枪射击部位");
+        add("dbarrelSwapRange", "Dbarrel Swap Range", "双管霰弹枪切换射程");
+
+        // Electric
+        add("electric", "Electric", "电击枪");
+        add("electricRange", "Electric Range", "电击枪开火距离");
+        add("electricSmooth", "Electric Smooth", "电击枪平滑度");
+        add("electricDelay", "Electric Delay", "电击枪开火延迟");
+        add("electricPrediction", "Electric Prediction", "电击枪预测");
+        add("electricHitbox", "Electric Hitbox", "电击枪射击部位");
+        add("electricSwapRange", "Electric Swap Range", "电击枪切换射程");
+
+
+    }
+
+    private static void add(String key, String en, String cn) {
+        EN_DICT.put(key, en);
+        CN_DICT.put(key, cn);
     }
 
     public static String get(String key) {
         if (key == null) return null;
         ClientTheme theme = ClientTheme.getInstance();
-        if (theme != null && theme.languageMode != null) {
-            // Index 0: English, 1: Chinese
-            if (theme.languageMode.getValue() == 1) {
-                return dict.getOrDefault(key, key);
-            }
+        boolean isChinese = (theme != null && theme.languageMode != null && theme.languageMode.getValue() == 1);
+
+        if (isChinese) {
+            return CN_DICT.getOrDefault(key, key);
+        } else {
+            return EN_DICT.getOrDefault(key, key);
         }
-        return key;
     }
 }
-
-

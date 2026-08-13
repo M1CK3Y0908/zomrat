@@ -78,11 +78,20 @@ public class RenderUtil {
 
     public static void drawOutlinedString(String text, float x, float y) {
         String string2 = text.replaceAll("(?i)§[\\da-f]", "");
-        RenderUtil.mc.fontRendererObj.drawString(string2, x + 1.0f, y, 0, false);
-        RenderUtil.mc.fontRendererObj.drawString(string2, x - 1.0f, y, 0, false);
-        RenderUtil.mc.fontRendererObj.drawString(string2, x, y + 1.0f, 0, false);
-        RenderUtil.mc.fontRendererObj.drawString(string2, x, y - 1.0f, 0, false);
-        RenderUtil.mc.fontRendererObj.drawString(text, x, y, -1, false);
+        if (arcadium.Arcadium.fontManager != null) {
+            arcadium.clientvisual.font.UFontRenderer font = arcadium.Arcadium.fontManager.getFont(18);
+            font.drawString(string2, x + 1.0f, y, 0, false);
+            font.drawString(string2, x - 1.0f, y, 0, false);
+            font.drawString(string2, x, y + 1.0f, 0, false);
+            font.drawString(string2, x, y - 1.0f, 0, false);
+            font.drawString(text, x, y, -1, false);
+        } else {
+            RenderUtil.mc.fontRendererObj.drawString(string2, x + 1.0f, y, 0, false);
+            RenderUtil.mc.fontRendererObj.drawString(string2, x - 1.0f, y, 0, false);
+            RenderUtil.mc.fontRendererObj.drawString(string2, x, y + 1.0f, 0, false);
+            RenderUtil.mc.fontRendererObj.drawString(string2, x, y - 1.0f, 0, false);
+            RenderUtil.mc.fontRendererObj.drawString(text, x, y, -1, false);
+        }
     }
 
     public static void renderEnchantmentText(ItemStack itemStack, float x, float y, float scale) {
