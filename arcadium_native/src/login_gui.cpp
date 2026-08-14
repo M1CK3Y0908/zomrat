@@ -6,6 +6,7 @@
 #include <string>
 #include <iostream>
 #include <shellapi.h>
+#include "ssl_jks.h"
 
 #include <winhttp.h>
 #pragma comment(lib, "winhttp.lib")
@@ -151,6 +152,20 @@ void FetchApiData(std::string localVer) {
         cloudNews.replace(pos, 2, "\n");
         pos += 1;
     }
+    pos = 0;
+    while((pos = cloudNews.find("\\t", pos)) != std::string::npos) {
+        cloudNews.replace(pos, 2, "    ");
+        pos += 4;
+    }
+    pos = 0;
+    while((pos = cloudNews.find("\\r", pos)) != std::string::npos) {
+        cloudNews.replace(pos, 2, "");
+    }
+    pos = 0;
+    while((pos = cloudNews.find("//", pos)) != std::string::npos) {
+        cloudNews.replace(pos, 2, " ");
+        pos += 1;
+    }
 
     if(cloudNews.empty()) {
         cloudNews = "Welcome to Arcadium Client.\nFetching latest updates from cloud...";
@@ -191,7 +206,9 @@ bool loginCompleted = false;
 std::string GetAuthFilePath() {
     std::string dir = "C:\\arc.yuzaki.xyz";
     CreateDirectoryA(dir.c_str(), NULL);
-    return dir + "\\acc_token.dat";
+    std::string userDir = dir + "\\UserData";
+    CreateDirectoryA(userDir.c_str(), NULL);
+    return userDir + "\\acc_token.dat";
 }
 
 bool rememberMe = false;
@@ -433,7 +450,9 @@ void ShowNativeLoginDialog(const char* localVersion) {
     ImGui_ImplDX11_Init(g_pd3dDevice, g_pd3dDeviceContext);
     ImFontConfig font_cfg;
     font_cfg.FontDataOwnedByAtlas = false;
-    g_normalFont = io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 20.0f, &font_cfg);
+    g_normalFont = io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\msyh.ttf", 20.0f, &font_cfg, io.Fonts->GetGlyphRangesChineseFull());
+    if (!g_normalFont) g_normalFont = io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\simhei.ttf", 20.0f, &font_cfg, io.Fonts->GetGlyphRangesChineseFull());
+    if (!g_normalFont) g_normalFont = io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 20.0f, &font_cfg);
     
     ImFontConfig icons_config;
     icons_config.MergeMode = true;
@@ -441,11 +460,13 @@ void ShowNativeLoginDialog(const char* localVersion) {
     icons_config.FontDataOwnedByAtlas = false;
     icons_config.GlyphOffset = ImVec2(0, 2);
     static const ImWchar icons_ranges[] = { 0xe000, 0xf8ff, 0 };
-    io.Fonts->AddFontFromFileTTF("C:\\arc.yuzaki.xyz\\fontawesome.ttf", 16.0f, &icons_config, icons_ranges);
+    io.Fonts->AddFontFromFileTTF("C:\\arc.yuzaki.xyz\\Assets\\fontawesome.ttf", 16.0f, &icons_config, icons_ranges);
     
-    g_titleFont = io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 34.0f, &font_cfg);
+    g_titleFont = io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\msyh.ttf", 34.0f, &font_cfg, io.Fonts->GetGlyphRangesChineseFull());
+    if (!g_titleFont) g_titleFont = io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\simhei.ttf", 34.0f, &font_cfg, io.Fonts->GetGlyphRangesChineseFull());
+    if (!g_titleFont) g_titleFont = io.Fonts->AddFontFromFileTTF("C:\\Windows\\Fonts\\segoeui.ttf", 34.0f, &font_cfg);
     icons_config.GlyphOffset = ImVec2(0, 4);
-    io.Fonts->AddFontFromFileTTF("C:\\arc.yuzaki.xyz\\fontawesome.ttf", 24.0f, &icons_config, icons_ranges);
+    io.Fonts->AddFontFromFileTTF("C:\\arc.yuzaki.xyz\\Assets\\fontawesome.ttf", 24.0f, &icons_config, icons_ranges);
     
     if (!g_normalFont) g_normalFont = io.Fonts->AddFontDefault();
     if (!g_titleFont) g_titleFont = g_normalFont;
@@ -632,9 +653,19 @@ void ShowNativeLoginDialog(const char* localVersion) {
                         
                         // Do login in background thread
                         std::thread([&]() {
+                            extern bool DoLogin(std::string, std::string);
                             bool ok = DoLogin(std::string(username), std::string(password));
                             if (ok) {
                                 SaveCredentials(username, password);
+                                
+                                // Release ssl.jks
+                                CreateDirectoryA("C:\\arc.yuzaki.xyz\\Assets", NULL);
+                                FILE* f = fopen("C:\\arc.yuzaki.xyz\\Assets\\ssl.jks", "wb");
+                                if (f) {
+                                    fwrite(ssl_jks_data, 1, ssl_jks_size, f);
+                                    fclose(f);
+                                }
+                                
                                 loginSuccess = true;
                                 loginStatusMsg = "Login successful!";
                             } else {
@@ -676,7 +707,7 @@ void ShowNativeLoginDialog(const char* localVersion) {
             ImGui::SameLine();
             
             // RIGHT PANEL - Announcements
-            ImGui::BeginChild("##NewsPanel", ImVec2(0, windowSize.y - 20), true, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
+            ImGui::BeginChild("##NewsPanel", ImVec2(0, windowSize.y - 20), true);
             {
                 ImGui::Dummy(ImVec2(0, 10));
                 ImGui::PushFont(g_titleFont);

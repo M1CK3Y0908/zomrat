@@ -73,98 +73,84 @@ public class Rage extends Module {
     public final FloatProperty defaultDelay = new FloatProperty("globalDelay", 0.0f, 0.0f, 1000.0f);
     public final arcadium.clientother.property.properties.ModeProperty defaultAimPos = new arcadium.clientother.property.properties.ModeProperty("globalHitbox", 0, new String[]{"Head", "Body", "Legs"});
     public final BooleanProperty defaultPredict = new BooleanProperty("globalPrediction", true);
-    public final FloatProperty defaultSwapRange = new FloatProperty("globalSwapRange", 30.0f, 1.0f, 100.0f);
 
     public final FloatProperty pistolRange = new FloatProperty("pistolRange", 30.0f, 1.0f, 50.0f);
     public final FloatProperty pistolSmooth = new FloatProperty("pistolSmooth", 0.0f, 0.0f, 1.0f);
     public final FloatProperty pistolDelay = new FloatProperty("pistolDelay", 0.0f, 0.0f, 1000.0f);
     public final arcadium.clientother.property.properties.ModeProperty pistolAimPos = new arcadium.clientother.property.properties.ModeProperty("pistolHitbox", 0, new String[]{"Head", "Body", "Legs"});
     public final BooleanProperty pistolPredict = new BooleanProperty("pistolPrediction", true);
-    public final FloatProperty pistolSwapRange = new FloatProperty("pistolSwapRange", 25.0f, 1.0f, 100.0f);
 
     public final FloatProperty rifleRange = new FloatProperty("rifleRange", 30.0f, 1.0f, 50.0f);
     public final FloatProperty rifleSmooth = new FloatProperty("rifleSmooth", 0.0f, 0.0f, 1.0f);
     public final FloatProperty rifleDelay = new FloatProperty("rifleDelay", 0.0f, 0.0f, 1000.0f);
     public final arcadium.clientother.property.properties.ModeProperty rifleAimPos = new arcadium.clientother.property.properties.ModeProperty("rifleHitbox", 0, new String[]{"Head", "Body", "Legs"});
     public final BooleanProperty riflePredict = new BooleanProperty("riflePrediction", true);
-    public final FloatProperty rifleSwapRange = new FloatProperty("rifleSwapRange", 40.0f, 1.0f, 100.0f);
 
     public final FloatProperty shotgunRange = new FloatProperty("shotgunRange", 5.0f, 1.0f, 15.0f);
     public final FloatProperty shotgunSmooth = new FloatProperty("shotgunSmooth", 0.0f, 0.0f, 1.0f);
     public final FloatProperty shotgunDelay = new FloatProperty("shotgunDelay", 0.0f, 0.0f, 1000.0f);
     public final arcadium.clientother.property.properties.ModeProperty shotgunAimPos = new arcadium.clientother.property.properties.ModeProperty("shotgunHitbox", 1, new String[]{"Head", "Body", "Legs"});
     public final BooleanProperty shotgunPredict = new BooleanProperty("shotgunPrediction", true);
-    public final FloatProperty shotgunSwapRange = new FloatProperty("shotgunSwapRange", 8.0f, 1.0f, 100.0f);
 
     public final FloatProperty flameRange = new FloatProperty("flameRange", 15.0f, 1.0f, 30.0f);
     public final FloatProperty flameSmooth = new FloatProperty("flameSmooth", 0.0f, 0.0f, 1.0f);
     public final FloatProperty flameDelay = new FloatProperty("flameDelay", 0.0f, 0.0f, 1000.0f);
     public final arcadium.clientother.property.properties.ModeProperty flameAimPos = new arcadium.clientother.property.properties.ModeProperty("flameHitbox", 1, new String[]{"Head", "Body", "Legs"});
     public final BooleanProperty flamePredict = new BooleanProperty("flamePrediction", true);
-    public final FloatProperty flameSwapRange = new FloatProperty("flameSwapRange", 15.0f, 1.0f, 100.0f);
 
     public final FloatProperty soakerRange = new FloatProperty("soakerRange", 15.0f, 1.0f, 30.0f);
     public final FloatProperty soakerSmooth = new FloatProperty("soakerSmooth", 0.0f, 0.0f, 1.0f);
     public final FloatProperty soakerDelay = new FloatProperty("soakerDelay", 0.0f, 0.0f, 1000.0f);
     public final arcadium.clientother.property.properties.ModeProperty soakerAimPos = new arcadium.clientother.property.properties.ModeProperty("soakerHitbox", 1, new String[]{"Head", "Body", "Legs"});
     public final BooleanProperty soakerPredict = new BooleanProperty("soakerPrediction", true);
-    public final FloatProperty soakerSwapRange = new FloatProperty("soakerSwapRange", 15.0f, 1.0f, 100.0f);
 
     public final FloatProperty sniperRange = new FloatProperty("sniperRange", 50.0f, 1.0f, 100.0f);
     public final FloatProperty sniperSmooth = new FloatProperty("sniperSmooth", 0.0f, 0.0f, 1.0f);
     public final FloatProperty sniperDelay = new FloatProperty("sniperDelay", 0.0f, 0.0f, 1000.0f);
     public final arcadium.clientother.property.properties.ModeProperty sniperAimPos = new arcadium.clientother.property.properties.ModeProperty("sniperHitbox", 0, new String[]{"Head", "Body", "Legs"});
     public final BooleanProperty sniperPredict = new BooleanProperty("sniperPrediction", true);
-    public final FloatProperty sniperSwapRange = new FloatProperty("sniperSwapRange", 60.0f, 1.0f, 100.0f);
 
     public final FloatProperty rocketRange = new FloatProperty("rocketRange", 30.0f, 1.0f, 100.0f);
     public final FloatProperty rocketSmooth = new FloatProperty("rocketSmooth", 0.0f, 0.0f, 1.0f);
     public final FloatProperty rocketDelay = new FloatProperty("rocketDelay", 0.0f, 0.0f, 1000.0f);
     public final arcadium.clientother.property.properties.ModeProperty rocketAimPos = new arcadium.clientother.property.properties.ModeProperty("rocketHitbox", 1, new String[]{"Head", "Body", "Legs"});
     public final BooleanProperty rocketPredict = new BooleanProperty("rocketPrediction", true);
-    public final FloatProperty rocketSwapRange = new FloatProperty("rocketSwapRange", 30.0f, 1.0f, 100.0f);
 
     public final FloatProperty dartRange = new FloatProperty("dartRange", 30.0f, 1.0f, 50.0f);
     public final FloatProperty dartSmooth = new FloatProperty("dartSmooth", 0.0f, 0.0f, 1.0f);
     public final FloatProperty dartDelay = new FloatProperty("dartDelay", 0.0f, 0.0f, 1000.0f);
     public final arcadium.clientother.property.properties.ModeProperty dartAimPos = new arcadium.clientother.property.properties.ModeProperty("dartHitbox", 0, new String[]{"Head", "Body", "Legs"});
     public final BooleanProperty dartPredict = new BooleanProperty("dartPrediction", true);
-    public final FloatProperty dartSwapRange = new FloatProperty("dartSwapRange", 25.0f, 1.0f, 100.0f);
 
     public final FloatProperty rainbowRange = new FloatProperty("rainbowRange", 30.0f, 1.0f, 50.0f);
     public final FloatProperty rainbowSmooth = new FloatProperty("rainbowSmooth", 0.0f, 0.0f, 1.0f);
     public final FloatProperty rainbowDelay = new FloatProperty("rainbowDelay", 0.0f, 0.0f, 1000.0f);
     public final arcadium.clientother.property.properties.ModeProperty rainbowAimPos = new arcadium.clientother.property.properties.ModeProperty("rainbowHitbox", 0, new String[]{"Head", "Body", "Legs"});
     public final BooleanProperty rainbowPredict = new BooleanProperty("rainbowPrediction", true);
-    public final FloatProperty rainbowSwapRange = new FloatProperty("rainbowSwapRange", 30.0f, 1.0f, 100.0f);
 
     public final FloatProperty goldDiggerRange = new FloatProperty("goldDiggerRange", 30.0f, 1.0f, 50.0f);
     public final FloatProperty goldDiggerSmooth = new FloatProperty("goldDiggerSmooth", 0.0f, 0.0f, 1.0f);
     public final FloatProperty goldDiggerDelay = new FloatProperty("goldDiggerDelay", 0.0f, 0.0f, 1000.0f);
     public final arcadium.clientother.property.properties.ModeProperty goldDiggerAimPos = new arcadium.clientother.property.properties.ModeProperty("goldDiggerHitbox", 0, new String[]{"Head", "Body", "Legs"});
     public final BooleanProperty goldDiggerPredict = new BooleanProperty("goldDiggerPrediction", true);
-    public final FloatProperty goldDiggerSwapRange = new FloatProperty("goldDiggerSwapRange", 30.0f, 1.0f, 100.0f);
 
     public final FloatProperty zapperRange = new FloatProperty("zapperRange", 30.0f, 1.0f, 50.0f);
     public final FloatProperty zapperSmooth = new FloatProperty("zapperSmooth", 0.0f, 0.0f, 1.0f);
     public final FloatProperty zapperDelay = new FloatProperty("zapperDelay", 0.0f, 0.0f, 1000.0f);
     public final arcadium.clientother.property.properties.ModeProperty zapperAimPos = new arcadium.clientother.property.properties.ModeProperty("zapperHitbox", 0, new String[]{"Head", "Body", "Legs"});
     public final BooleanProperty zapperPredict = new BooleanProperty("zapperPrediction", true);
-    public final FloatProperty zapperSwapRange = new FloatProperty("zapperSwapRange", 30.0f, 1.0f, 100.0f);
 
     public final FloatProperty elderRange = new FloatProperty("elderRange", 30.0f, 1.0f, 50.0f);
     public final FloatProperty elderSmooth = new FloatProperty("elderSmooth", 0.0f, 0.0f, 1.0f);
     public final FloatProperty elderDelay = new FloatProperty("elderDelay", 0.0f, 0.0f, 1000.0f);
     public final arcadium.clientother.property.properties.ModeProperty elderAimPos = new arcadium.clientother.property.properties.ModeProperty("elderHitbox", 0, new String[]{"Head", "Body", "Legs"});
     public final BooleanProperty elderPredict = new BooleanProperty("elderPrediction", true);
-    public final FloatProperty elderSwapRange = new FloatProperty("elderSwapRange", 30.0f, 1.0f, 100.0f);
 
     public final FloatProperty dbarrelRange = new FloatProperty("dbarrelRange", 8.0f, 1.0f, 20.0f);
     public final FloatProperty dbarrelSmooth = new FloatProperty("dbarrelSmooth", 0.0f, 0.0f, 1.0f);
     public final FloatProperty dbarrelDelay = new FloatProperty("dbarrelDelay", 0.0f, 0.0f, 1000.0f);
     public final arcadium.clientother.property.properties.ModeProperty dbarrelAimPos = new arcadium.clientother.property.properties.ModeProperty("dbarrelHitbox", 1, new String[]{"Head", "Body", "Legs"});
     public final BooleanProperty dbarrelPredict = new BooleanProperty("dbarrelPrediction", true);
-    public final FloatProperty dbarrelSwapRange = new FloatProperty("dbarrelSwapRange", 8.0f, 1.0f, 100.0f);
 
     private EntityLivingBase target = null;
     private EntityLivingBase lastTarget = null;
@@ -311,9 +297,26 @@ public class Rage extends Module {
         if (item == net.minecraft.init.Items.flint_and_steel) return dbarrelPredict.getValue();
         return defaultPredict.getValue();
     }
+    private float getMaxAvailableRange() {
+        if (!this.swap.getValue()) return getActiveRange();
+        
+        float maxRange = getActiveRange();
+        int[] targetSlots = {1, 2, 3};
+        for (int slot : targetSlots) {
+            net.minecraft.item.ItemStack stack = mc.thePlayer.inventory.mainInventory[slot];
+            if (isGun(stack)) {
+                float r = getRangeForSlot(slot);
+                if (r > maxRange) {
+                    maxRange = r;
+                }
+            }
+        }
+        return maxRange;
+    }
+
     private boolean isValidTarget(EntityLivingBase entity) {
         if (entity.deathTime > 0 || entity.isDead || entity.getHealth() <= 0) return false;
-        if (mc.thePlayer.getDistanceToEntity(entity) > getActiveRange()) return false;
+        if (mc.thePlayer.getDistanceToEntity(entity) > getMaxAvailableRange()) return false;
         
         // Filter invisible Wither entities
         if (entity instanceof EntityWither && entity.isInvisible()) {
@@ -421,6 +424,8 @@ public class Rage extends Module {
                block instanceof net.minecraft.block.BlockLadder ||
                block instanceof net.minecraft.block.BlockTorch ||
                block instanceof net.minecraft.block.BlockSign ||
+               block instanceof net.minecraft.block.BlockSlab ||
+               block instanceof net.minecraft.block.BlockStairs ||
                block instanceof net.minecraft.block.BlockCarpet;
     }
 
@@ -537,6 +542,10 @@ public class Rage extends Module {
                 }
             } else {
                 this.target = newTarget;
+            }
+
+            if (this.swap.getValue()) {
+                doSwapLogic(false);
             }
 
             if (this.target != null) {
@@ -797,7 +806,7 @@ public class Rage extends Module {
                         this.consecutiveMisses = 0; // Reset miss counter on successful fire
                         
                         if (this.swap.getValue()) {
-                            doSwapLogic();
+                            doSwapLogic(true);
                         }
                     }
                 } else {
@@ -829,57 +838,85 @@ public class Rage extends Module {
                item == net.minecraft.init.Items.flint_and_steel;
     }
     
-        private float getSwapRangeForSlot(int slot) {
-        if (mc.thePlayer == null) return defaultSwapRange.getValue();
+    private float getRangeForSlot(int slot) {
+        if (mc.thePlayer == null) return defaultRange.getValue();
         net.minecraft.item.ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
-        if (stack == null) return defaultSwapRange.getValue();
+        if (stack == null) return defaultRange.getValue();
         net.minecraft.item.Item item = stack.getItem();
-        if (item == net.minecraft.init.Items.wooden_hoe) return pistolSwapRange.getValue();
-        if (item == net.minecraft.init.Items.stone_hoe) return rifleSwapRange.getValue();
-        if (item == net.minecraft.init.Items.iron_hoe) return shotgunSwapRange.getValue();
-        if (item == net.minecraft.init.Items.golden_hoe) return flameSwapRange.getValue();
-        if (item == net.minecraft.init.Items.diamond_hoe) return soakerSwapRange.getValue();
-        if (item == net.minecraft.init.Items.wooden_shovel) return sniperSwapRange.getValue();
-        if (item == net.minecraft.init.Items.stone_shovel) return rocketSwapRange.getValue();
-        if (item == net.minecraft.init.Items.iron_shovel) return dartSwapRange.getValue();
-        if (item == net.minecraft.init.Items.golden_shovel) return rainbowSwapRange.getValue();
-        if (item == net.minecraft.init.Items.golden_pickaxe) return goldDiggerSwapRange.getValue();
-        if (item == net.minecraft.init.Items.diamond_pickaxe) return zapperSwapRange.getValue();
-        if (item == net.minecraft.init.Items.shears) return elderSwapRange.getValue();
-        if (item == net.minecraft.init.Items.flint_and_steel) return dbarrelSwapRange.getValue();
-        return defaultSwapRange.getValue();
+        if (item == net.minecraft.init.Items.wooden_hoe) return pistolRange.getValue();
+        if (item == net.minecraft.init.Items.stone_hoe) return rifleRange.getValue();
+        if (item == net.minecraft.init.Items.iron_hoe) return shotgunRange.getValue();
+        if (item == net.minecraft.init.Items.golden_hoe) return flameRange.getValue();
+        if (item == net.minecraft.init.Items.diamond_hoe) return soakerRange.getValue();
+        if (item == net.minecraft.init.Items.wooden_shovel) return sniperRange.getValue();
+        if (item == net.minecraft.init.Items.stone_shovel) return rocketRange.getValue();
+        if (item == net.minecraft.init.Items.iron_shovel) return dartRange.getValue();
+        if (item == net.minecraft.init.Items.golden_shovel) return rainbowRange.getValue();
+        if (item == net.minecraft.init.Items.golden_pickaxe) return goldDiggerRange.getValue();
+        if (item == net.minecraft.init.Items.diamond_pickaxe) return zapperRange.getValue();
+        if (item == net.minecraft.init.Items.shears) return elderRange.getValue();
+        if (item == net.minecraft.init.Items.flint_and_steel) return dbarrelRange.getValue();
+        return defaultRange.getValue();
     }
-    private void doSwapLogic() {
-        // Only swap if the current weapon has ammo and is not reloading
-        if (mc.thePlayer.experienceLevel <= 0) {
-            return; // Gun is out of ammo or reloading, do not interrupt!
-        }
+
+    private void doSwapLogic(boolean isAfterFire) {
         if (this.target == null) return;
-        
+
         double targetDist = mc.thePlayer.getDistanceToEntity(this.target);
         int currentSlot = mc.thePlayer.inventory.currentItem;
-        float currentSwapRange = getSwapRangeForSlot(currentSlot);
-        
-        // If target is within current weapon's effective swap range, no need to switch
-        if (targetDist <= currentSwapRange) return;
-        
-        // Target is beyond current weapon's range → find a weapon that covers the distance
-        int[] targetSlots = {1, 2, 3}; // Hotbar slots 2, 3, 4 (0-indexed)
-        int bestSlot = -1;
-        float bestRange = 0;
-        
-        for (int slot : targetSlots) {
-            if (slot == currentSlot) continue;
-            ItemStack stack = mc.thePlayer.inventory.mainInventory[slot];
-            if (!isGun(stack)) continue;
-            float slotRange = getSwapRangeForSlot(slot);
-            if (slotRange >= targetDist && slotRange > bestRange) {
-                bestSlot = slot;
-                bestRange = slotRange;
+
+        boolean outOfAmmo = (mc.thePlayer.experienceLevel <= 0);
+        float currentRange = getRangeForSlot(currentSlot);
+        boolean outOfRange = (targetDist > currentRange);
+
+        // If not after fire, only swap if forced by ammo or out of range
+        if (!isAfterFire && !outOfAmmo && !outOfRange) {
+            return;
+        }
+
+        int[] targetSlots = {1, 2, 3}; // slots 2, 3, 4 (0-indexed 1, 2, 3)
+        int currentIndex = -1;
+        for (int i = 0; i < targetSlots.length; i++) {
+            if (targetSlots[i] == currentSlot) {
+                currentIndex = i;
+                break;
             }
         }
+
+        int bestSlot = -1;
         
-        if (bestSlot != -1) {
+        // Cycle through next weapons in the hotbar (DPS Cycle)
+        for (int i = 1; i <= targetSlots.length; i++) {
+            int nextIndex = (currentIndex == -1) ? 0 : (currentIndex + i) % targetSlots.length;
+            int checkSlot = targetSlots[nextIndex];
+
+            if (checkSlot == currentSlot) continue;
+
+            ItemStack stack = mc.thePlayer.inventory.mainInventory[checkSlot];
+            if (!isGun(stack)) continue;
+
+            float slotRange = getRangeForSlot(checkSlot);
+            if (slotRange >= targetDist) {
+                bestSlot = checkSlot;
+                break;
+            }
+        }
+
+        // If out of ammo and no other gun covers the distance, fallback to ANY gun just to switch
+        if (outOfAmmo && bestSlot == -1) {
+            for (int i = 1; i <= targetSlots.length; i++) {
+                int nextIndex = (currentIndex == -1) ? 0 : (currentIndex + i) % targetSlots.length;
+                int checkSlot = targetSlots[nextIndex];
+                if (checkSlot == currentSlot) continue;
+                ItemStack stack = mc.thePlayer.inventory.mainInventory[checkSlot];
+                if (isGun(stack)) {
+                    bestSlot = checkSlot;
+                    break;
+                }
+            }
+        }
+
+        if (bestSlot != -1 && this.pendingSwapSlot == -1) {
             this.pendingSwapSlot = bestSlot;
             this.swapDelayTimer.reset();
         }

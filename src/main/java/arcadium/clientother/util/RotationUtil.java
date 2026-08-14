@@ -134,9 +134,32 @@ public class RotationUtil {
         if (boundingBox.isVecInside(eyePos)) {
             return 0.0f;
         }
-        double deltaX = entity.posX - eyePos.xCoord;
-        double deltaZ = entity.posZ - eyePos.zCoord;
-        return Math.abs(MathHelper.wrapAngleTo180_float((float) (Math.atan2(deltaZ, deltaX) * 180.0 / Math.PI) - 90.0f - RotationUtil.mc.thePlayer.rotationYaw)) * 2.0f;
+        
+        // 3D Spherical FOV using dot product
+        Vec3 lookVec = RotationUtil.mc.thePlayer.getLook(1.0f);
+        
+        double cx = (boundingBox.minX + boundingBox.maxX) / 2.0;
+        double cy = (boundingBox.minY + boundingBox.maxY) / 2.0;
+        double cz = (boundingBox.minZ + boundingBox.maxZ) / 2.0;
+        
+        double dx = cx - eyePos.xCoord;
+        double dy = cy - eyePos.yCoord;
+        double dz = cz - eyePos.zCoord;
+        
+        double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (dist == 0) return 0.0f;
+        
+        dx /= dist;
+        dy /= dist;
+        dz /= dist;
+        
+        double dot = lookVec.xCoord * dx + lookVec.yCoord * dy + lookVec.zCoord * dz;
+        dot = Math.max(-1.0, Math.min(1.0, dot));
+        
+        double angleRad = Math.acos(dot);
+        double angleDeg = Math.toDegrees(angleRad);
+        
+        return (float) (angleDeg * 2.0);
     }
 
     public static float getYawBetween(double x1, double z1, double x2, double z2) {

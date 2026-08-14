@@ -38,7 +38,7 @@ public class Description {
         ZH_DESCRIPTIONS.put("AutoFire", "\u5f53\u4f60\u6216\u8005\u81ea\u7784\u5c06\u51c6\u661f\u5bf9\u51c6\u6709\u6548\u76ee\u6807\u65f6\uff0c\u81ea\u52a8\u6309\u4e0b\u5de6\u952e\u5f00\u706b\u3002");
         ZH_DESCRIPTIONS.put("ForceFire", "\u65e0\u89c6\u4e00\u5207\u6761\u4ef6\u5f3a\u5236\u5f00\u706b\uff0c\u54ea\u6015\u51c6\u661f\u8fd8\u6ca1\u5b8c\u5168\u5bf9\u51c6\uff0c\u9002\u5408\u8fd1\u6218\u7cca\u8138\u3002");
         ZH_DESCRIPTIONS.put("FireDelay(ms)", "\u6bcf\u6b21\u5f00\u706b\u4e4b\u95f4\u7684\u6700\u5c0f\u6beb\u79d2\u5ef6\u8fdf\uff0c\u9632\u6b62\u88ab\u53cd\u4f5c\u5f0a\u68c0\u6d4b\u4e3a\u53d1\u5305\u5f02\u5e38\u3002");
-        ZH_DESCRIPTIONS.put("Swap", "\u667a\u80fd\u5207\u67aa\uff1a\u5f53\u4e3b\u6b66\u5668\u5b50\u5f39\u8017\u5c3d\u65f6\uff0c\u81ea\u52a8\u5207\u6362\u5feb\u6377\u680f\u91cc\u6709\u5b50\u5f39\u7684\u6b66\u5668\u3002");
+        ZH_DESCRIPTIONS.put("Swap", "智能速切(DPS)：开火后自动切换下一把武器最大化输出；当子弹耗尽或目标超出射程时强制切枪。");
         ZH_DESCRIPTIONS.put("SwapDelay(ms)", "\u5207\u6362\u6b66\u5668\u540e\u7b49\u5f85\u591a\u4e45\u624d\u80fd\u518d\u6b21\u5c04\u51fb\u3002");
         ZH_DESCRIPTIONS.put("Prediction", "\u52a8\u6001\u9884\u5224\uff1a\u6839\u636e\u76ee\u6807\u5f53\u524d\u7684\u79fb\u52a8\u901f\u5ea6\u548c\u65b9\u5411\uff0c\u63d0\u524d\u7784\u51c6\u5176\u4e0b\u4e00\u6b65\u7684\u4f4d\u7f6e\u3002");
         ZH_DESCRIPTIONS.put("PredictDelay(ms)", "\u9884\u5224\u65f6\u8003\u8651\u7684\u5ef6\u8fdf\u8865\u507f\u65f6\u95f4\uff0cPing \u8f83\u9ad8\u65f6\u53ef\u9002\u5f53\u8c03\u5927\u3002");
@@ -55,7 +55,7 @@ public class Description {
         ZH_DESCRIPTIONS.put("Smooth", "\u7784\u51c6\u65f6\u7684\u5e73\u6ed1\u5ea6\u3002\u6570\u503c\u8d8a\u5927\u62c9\u67aa\u8d8a\u6162\u8d8a\u81ea\u7136\uff0c0\u4e3a\u77ac\u95f4\u9501\u5934\u3002");
         ZH_DESCRIPTIONS.put("Delay", "\u8be5\u7c7b\u6b66\u5668\u89e6\u53d1\u81ea\u52a8\u5f00\u706b\u7684\u5ef6\u8fdf(ms)\u3002");
         ZH_DESCRIPTIONS.put("Predict", "\u8be5\u7c7b\u6b66\u5668\u7684\u5b50\u5f39\u98de\u884c\u901f\u5ea6\u8865\u507f\u7cfb\u6570\u3002");
-        ZH_DESCRIPTIONS.put("SwapRange", "\u667a\u80fd\u5207\u67aa\u5c04\u7a0b\uff1a\u5f53\u76ee\u6807\u8ddd\u79bb\u8d85\u51fa\u8be5\u6b66\u5668\u7684\u5c04\u7a0b\u8303\u56f4\u65f6\uff0c\u81ea\u52a8\u5207\u6362\u5230\u5c04\u7a0b\u66f4\u8fdc\u7684\u6b66\u5668\u3002");
+
 
         // --- \u89c6\u89c9\u4e0e HUD \u8bbe\u7f6e (Render & HUD Settings) ---
         ZH_DESCRIPTIONS.put("FadeTime(s)", "\u8f68\u8ff9\u6d88\u5931\u7684\u65f6\u95f4\uff0c\u5355\u4f4d\u4e3a\u79d2\u3002");
@@ -127,7 +127,7 @@ public class Description {
         EN_DESCRIPTIONS.put("AutoFire", "Automatically clicks the attack button when the crosshair or aimbot targets an entity.");
         EN_DESCRIPTIONS.put("ForceFire", "Forces the weapon to fire even if the aim is not fully locked. Good for close quarters.");
         EN_DESCRIPTIONS.put("FireDelay(ms)", "Minimum delay between shots in milliseconds to avoid anti-cheat packet limits.");
-        EN_DESCRIPTIONS.put("Swap", "Auto Swap: Automatically switches to a hotbar weapon with ammo when the current one is empty.");
+        EN_DESCRIPTIONS.put("Swap", "DPS Quick-Swap: Cycles weapons after firing to maximize DPS, and forces swap on empty ammo or out of range.");
         EN_DESCRIPTIONS.put("SwapDelay(ms)", "Delay before firing after switching weapons.");
         EN_DESCRIPTIONS.put("Prediction", "Calculates target's velocity and direction to aim ahead of their current position.");
         EN_DESCRIPTIONS.put("PredictDelay(ms)", "Latency compensation parameter for prediction. Increase if you have high ping.");
@@ -144,7 +144,7 @@ public class Description {
         EN_DESCRIPTIONS.put("Smooth", "Aim smoothing speed. Higher means slower and more legit. 0 means instant snap.");
         EN_DESCRIPTIONS.put("Delay", "AutoFire delay specifically for this weapon class.");
         EN_DESCRIPTIONS.put("Predict", "Projectile speed compensation coefficient for this weapon class.");
-        EN_DESCRIPTIONS.put("SwapRange", "Swap fire range: When target distance exceeds this weapon's range, auto-swap to a longer-range weapon.");
+
 
         // --- Render & HUD Settings ---
         EN_DESCRIPTIONS.put("FadeTime(s)", "How long (in seconds) trails or temporary renders take to fade out.");

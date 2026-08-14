@@ -114,6 +114,8 @@ public class Arcadium {
             GuiConfig.save();
         }));
         
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new arcadium.clientmain.accountmanager.Events());
+        
         try {
             org.lwjgl.opengl.Display.setTitle(Arcadium.name + " v" + Arcadium.version);
             
