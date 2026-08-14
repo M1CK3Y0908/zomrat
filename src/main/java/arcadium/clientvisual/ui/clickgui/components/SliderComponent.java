@@ -20,6 +20,9 @@ public class SliderComponent implements Component {
     private int offsetY;
     private boolean dragging = false;
     private double sliderWidth;
+    private boolean isHovered = false;
+    private double hoverProgress = 0.0;
+    private long lastFrameTime = System.currentTimeMillis();
 
     public SliderComponent(Slider slider, ModuleComponent parentModule, int offsetY) {
         this.slider = slider;
@@ -46,9 +49,26 @@ public class SliderComponent implements Component {
         float valX = sliderStartX - 5 - font.getStringWidth(valStr);
         font.drawString(valStr, valX, textY, new java.awt.Color(170, 170, 170).getRGB());
 
+        long currentTime = System.currentTimeMillis();
+        long deltaTime = currentTime - lastFrameTime;
+        lastFrameTime = currentTime;
+        if (deltaTime > 100) deltaTime = 100;
+        if (deltaTime < 0) deltaTime = 0;
+        
+        if (isHovered) {
+            hoverProgress += deltaTime / 300.0;
+        } else {
+            hoverProgress -= deltaTime / 300.0;
+        }
+        hoverProgress = Math.max(0.0, Math.min(1.0, hoverProgress));
+        
+        int rBg = (int)(30 + (56 - 30) * hoverProgress);
+        int gBg = (int)(30 + (56 - 30) * hoverProgress);
+        int bBg = (int)(30 + (56 - 30) * hoverProgress);
+        
         int sliderY = y + (h - fontH) / 2;
         int sliderH = fontH;
-        int sliderBgColor = new Color(45, 45, 45, 255).getRGB();
+        int sliderBgColor = new Color(rBg, gBg, bBg, 255).getRGB();
         int clientColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), (parentModule.offsetY + offsetY) * 5L);
         
         // Background track (thickness same as text)
@@ -82,6 +102,7 @@ public class SliderComponent implements Component {
 
         double d = Math.min(maxSliderWidth, Math.max(0, mousePosX - sliderStartX));
         this.sliderWidth = maxSliderWidth * (slider.getInput() - slider.getMin()) / (slider.getMax() - slider.getMin());
+        this.isHovered = mousePosX >= sliderStartX && mousePosX <= x + width - 10 && mousePosY >= y && mousePosY <= y + getHeight();
 
         if (this.dragging) {
             if (d == 0.0D) {

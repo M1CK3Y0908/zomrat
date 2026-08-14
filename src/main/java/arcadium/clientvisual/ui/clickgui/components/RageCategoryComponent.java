@@ -22,9 +22,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class RageCategoryComponent extends CategoryComponent {
     
     private int currentTabIndex = 0;
-    private double tabScroll = 0;
+    private int tabScroll = 0;
     private double animTabScroll = 0;
     private double animTabY = 0;
+    private double animTabW = 36;
+    private double expandProgress = 0.0;
+    private long lastFrameTime = System.currentTimeMillis();
+    private double[] tabHoverProgress = new double[14];
     
     private String[] tabs = {"global", "pistol", "rifle", "shotgun", "flame", "soaker", "sniper", "rocket", "dart", "rainbow", "goldDigger", "zapper", "elder", "dbarrel"};
     private ItemStack[] tabIcons = {
@@ -64,12 +68,12 @@ public class RageCategoryComponent extends CategoryComponent {
     
     @Override
     public int getX() {
-        return super.x + 180;
+        return super.x + (int)animTabW;
     }
     
     @Override
     public int getWidth() {
-        return super.width - 180;
+        return super.width - (int)animTabW;
     }
     
     private void rebuildSettings() {
@@ -141,7 +145,32 @@ public class RageCategoryComponent extends CategoryComponent {
         
         UFontRenderer font = Arcadium.fontManager.getFont(36);
         
-        int tabW = 180;
+        boolean hoveredLeftPanel = mouseX >= x && mouseX <= x + Math.max(36, animTabW) && mouseY >= y && mouseY <= y + height;
+        
+        long currentTime = System.currentTimeMillis();
+        long deltaTime = currentTime - lastFrameTime;
+        lastFrameTime = currentTime;
+        if (deltaTime > 100) deltaTime = 100;
+        if (deltaTime < 0) deltaTime = 0;
+        
+        double progressDelta = deltaTime / 300.0;
+        
+        if (hoveredLeftPanel) {
+            expandProgress += progressDelta;
+        } else {
+            expandProgress -= progressDelta;
+        }
+        expandProgress = Math.max(0.0, Math.min(1.0, expandProgress));
+        
+        // Exaggerated non-linear easing (Ease In Out Quint)
+        double easedProgress = expandProgress < 0.5 ? 
+                               16 * Math.pow(expandProgress, 5) : 
+                               1 - Math.pow(-2 * expandProgress + 2, 5) / 2;
+        
+        animTabW = 36 + (180 - 36) * easedProgress;
+        int tabW = (int)animTabW;
+        int textAlpha = (int)(255 * easedProgress);
+        
         int tabH = font.getHeight() * 2;
         int totalTabsH = tabH * tabs.length + 15;
         
@@ -151,7 +180,7 @@ public class RageCategoryComponent extends CategoryComponent {
         animTabScroll += (tabScroll - animTabScroll) * 0.2;
         
         // --- DRAW LEFT PANEL (TABS) ---
-        net.minecraft.client.gui.Gui.drawRect(x, y, x + tabW - 15, y + height, new Color(45, 45, 45, 255).getRGB());
+        net.minecraft.client.gui.Gui.drawRect(x, y, x + tabW, y + height, new Color(30, 30, 30, 255).getRGB());
         
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
         GL11.glScissor((int) (x * scale), Minecraft.getMinecraft().displayHeight - (int) ((y + height) * scale), (int) (tabW * scale), (int) (height * scale));
@@ -166,8 +195,8 @@ public class RageCategoryComponent extends CategoryComponent {
         int clientColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
         
         // Selection Indicator and Highlight
-        net.minecraft.client.gui.Gui.drawRect(x, (int)animTabY, x + tabW - 15, (int)animTabY + tabH, new Color(65, 65, 65, 255).getRGB());
-        net.minecraft.client.gui.Gui.drawRect(x + 2, (int)animTabY, x + 4, (int)animTabY + tabH, clientColor);
+        net.minecraft.client.gui.Gui.drawRect(x, (int)animTabY, x + tabW, (int)animTabY + tabH, new Color(65, 65, 65, 255).getRGB());
+        net.minecraft.client.gui.Gui.drawRect(x, (int)animTabY, x + 2, (int)animTabY + tabH, clientColor);
         
         for (int i = 0; i < tabs.length; i++) {
             String tab = tabs[i];
@@ -177,15 +206,25 @@ public class RageCategoryComponent extends CategoryComponent {
             int btnY = y + i * tabH;
             
             int adjustedMouseY = mouseY + (int)animTabScroll;
-            boolean hovered = mouseX >= x && mouseX <= x + tabW - 15 && mouseY >= y && mouseY <= y + height && adjustedMouseY >= btnY && adjustedMouseY < btnY + tabH;
+            boolean hovered = mouseX >= x && mouseX <= x + tabW && mouseY >= y && mouseY <= y + height && adjustedMouseY >= btnY && adjustedMouseY < btnY + tabH;
             
-            if (hovered && i != currentTabIndex) {
-                net.minecraft.client.gui.Gui.drawRect(x, btnY, x + tabW - 15, btnY + tabH, new Color(56, 56, 56, 255).getRGB());
+            if (hovered) {
+                tabHoverProgress[i] += progressDelta;
+            } else {
+                tabHoverProgress[i] -= progressDelta;
+            }
+            tabHoverProgress[i] = Math.max(0.0, Math.min(1.0, tabHoverProgress[i]));
+            
+            if (i != currentTabIndex && tabHoverProgress[i] > 0) {
+                int r = (int)(30 + (56 - 30) * tabHoverProgress[i]);
+                int g = (int)(30 + (56 - 30) * tabHoverProgress[i]);
+                int b = (int)(30 + (56 - 30) * tabHoverProgress[i]);
+                net.minecraft.client.gui.Gui.drawRect(x, btnY, x + tabW, btnY + tabH, new Color(r, g, b, 255).getRGB());
             }
 
             int textWidth = font.getStringWidth(displayTab);
             int contentWidth = 20 + textWidth; 
-            int contentX = x + 15; // Left aligned with 15px margin
+            int contentX = x + 10; // Left aligned with 10px margin (centered for 36px)
             int textY = btnY + (tabH - font.getHeight()) / 2;
             
             GL11.glPushMatrix();
@@ -195,8 +234,12 @@ public class RageCategoryComponent extends CategoryComponent {
             RenderHelper.disableStandardItemLighting();
             GL11.glPopMatrix();
             
-            int shift = (ClientTheme.getInstance().fontMode.getValue() == 0) ? 0 : 2;
-            font.drawString(displayTab, contentX + 20, textY - shift, i == currentTabIndex ? -1 : new Color(170, 170, 170).getRGB());
+            if (textAlpha > 5) {
+                int shift = (ClientTheme.getInstance().fontMode.getValue() == 0) ? 0 : 2;
+                int baseColor = i == currentTabIndex ? 0xFFFFFF : new Color(170, 170, 170).getRGB();
+                int finalColor = (baseColor & 0x00FFFFFF) | (textAlpha << 24);
+                font.drawString(displayTab, contentX + 20, textY - shift, finalColor);
+            }
         }
         
         GL11.glPopMatrix();
@@ -221,7 +264,7 @@ public class RageCategoryComponent extends CategoryComponent {
     
     @Override
     public void mousePressed(int mouseX, int mouseY, int button) {
-        int tabW = 180;
+        int tabW = (int)animTabW;
         
         if (mouseX >= x && mouseX <= x + tabW && mouseY >= y && mouseY <= y + height) {
             UFontRenderer font = Arcadium.fontManager.getFont(36);
@@ -256,7 +299,7 @@ public class RageCategoryComponent extends CategoryComponent {
     
     @Override
     public void mouseReleased(int mouseX, int mouseY, int state) {
-        int tabW = 180;
+        int tabW = (int)animTabW;
         if (mouseX > x + tabW) {
             for (arcadium.clientvisual.ui.Component c : modulesInCategory) {
                 c.mouseReleased(mouseX, (int)(mouseY + animScroll), state);
@@ -266,7 +309,7 @@ public class RageCategoryComponent extends CategoryComponent {
     
     @Override
     public void onScroll(int mouseX, int mouseY, int scrollDir) {
-        int tabW = 180;
+        int tabW = (int)animTabW;
         if (mouseX >= x && mouseX <= x + tabW) {
             tabScroll -= scrollDir * 30;
         } else {

@@ -18,6 +18,8 @@ public class CheckBoxComponent implements Component {
     private int offsetY;
     private Animation toggleAnim = new Animation(0, 0, 0.2f);
     private boolean isHovered = false;
+    private double hoverProgress = 0.0;
+    private long lastFrameTime = System.currentTimeMillis();
 
     public CheckBoxComponent(BooleanProperty property, ModuleComponent parentModule, int offsetY) {
         this.property = property;
@@ -43,7 +45,24 @@ public class CheckBoxComponent implements Component {
         int boxX = x + width - 10 - boxSize;
         int boxY = y + (h - boxSize) / 2;
         
-        Color offColor = isHovered ? new Color(56, 56, 56) : new Color(45, 45, 45);
+        long currentTime = System.currentTimeMillis();
+        long deltaTime = currentTime - lastFrameTime;
+        lastFrameTime = currentTime;
+        if (deltaTime > 100) deltaTime = 100;
+        if (deltaTime < 0) deltaTime = 0;
+        
+        if (isHovered) {
+            hoverProgress += deltaTime / 300.0;
+        } else {
+            hoverProgress -= deltaTime / 300.0;
+        }
+        hoverProgress = Math.max(0.0, Math.min(1.0, hoverProgress));
+        
+        int rOff = (int)(30 + (56 - 30) * hoverProgress);
+        int gOff = (int)(30 + (56 - 30) * hoverProgress);
+        int bOff = (int)(30 + (56 - 30) * hoverProgress);
+        
+        Color offColor = new Color(rOff, gOff, bOff);
         Color onColor = new Color(clientColor);
         
         int r = (int) (offColor.getRed() + (onColor.getRed() - offColor.getRed()) * toggleAnim.getValue());

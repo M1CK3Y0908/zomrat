@@ -118,7 +118,7 @@ public class GuiEditHUD extends GuiScreen {
             int switchY = currentY + 5;
             
             // Thin track
-            net.minecraft.client.gui.Gui.drawRect(switchX, switchY + 2, switchX + 20, switchY + 4, new Color(45, 45, 45).getRGB());
+            net.minecraft.client.gui.Gui.drawRect(switchX, switchY + 2, switchX + 20, switchY + 4, new Color(30, 30, 30).getRGB());
             if (prop.getValue()) {
                 net.minecraft.client.gui.Gui.drawRect(switchX, switchY + 2, switchX + 20, switchY + 4, themeColor);
                 // Knob ON

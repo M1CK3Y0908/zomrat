@@ -51,7 +51,7 @@ public class ModeComponent implements Component {
         int boxX = x + width - 120; // Slightly wider to fit text
         
         // Header background (using lighter color as requested)
-        net.minecraft.client.gui.Gui.drawRect(boxX, boxY, x + width - 10, boxY + boxHeight, isHovered ? new java.awt.Color(56, 56, 56, 255).getRGB() : new java.awt.Color(45, 45, 45, 255).getRGB());
+        net.minecraft.client.gui.Gui.drawRect(boxX, boxY, x + width - 10, boxY + boxHeight, isHovered ? new java.awt.Color(56, 56, 56, 255).getRGB() : new java.awt.Color(30, 30, 30, 255).getRGB());
         
         // Indicator on the top
         net.minecraft.client.gui.Gui.drawRect(boxX, boxY - 2, x + width - 10, boxY, themeColor);
@@ -100,7 +100,7 @@ public class ModeComponent implements Component {
                     boolean itemHovered = lastMouseX >= boxX && lastMouseX <= x + width - 10 && lastMouseY >= currentY && lastMouseY < currentY + boxHeight;
                     if (itemHovered && expanded) hoveredIndex = i;
                     
-                    int itemBgColor = (itemHovered) ? new java.awt.Color(56, 56, 56, 255).getRGB() : new java.awt.Color(45, 45, 45, 255).getRGB();
+                    int itemBgColor = (itemHovered) ? new java.awt.Color(56, 56, 56, 255).getRGB() : new java.awt.Color(30, 30, 30, 255).getRGB();
                     
                     net.minecraft.client.gui.Gui.drawRect(boxX, currentY, x + width - 10, currentY + boxHeight, itemBgColor);
                     
