@@ -8,6 +8,9 @@ import arcadium.clientmisc.event.impl.RaytraceEvent;
 import arcadium.clientmisc.event.impl.Render3DEvent;
 import arcadium.clientother.module.modules.ViewClip;
 import arcadium.clientother.module.modules.NoHurtCam;
+import arcadium.clientother.module.modules.PerspectiveFollowing;
+import arcadium.clientother.module.modules.FreeLook;
+import arcadium.clientother.module.modules.FreeCam;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -52,6 +55,31 @@ public abstract class MixinEntityRenderer {
         if (this.mc.thePlayer != null) {
 
         }
+    }
+
+    @Redirect(
+            method = "updateCameraAndRender",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/entity/EntityPlayerSP;setAngles(FF)V"
+            )
+    )
+    private void redirectSetAngles(EntityPlayerSP entityPlayerSP, float yaw, float pitch) {
+        if (Arcadium.moduleManager != null) {
+            FreeLook freeLook = (FreeLook) Arcadium.moduleManager.modules.get(FreeLook.class);
+            if (freeLook != null && freeLook.isEnabled() && FreeLook.active) {
+                FreeLook.handleMouseDelta(yaw, pitch, freeLook.invert.getValue());
+                return;
+            }
+
+            FreeCam freeCam = (FreeCam) Arcadium.moduleManager.modules.get(FreeCam.class);
+            if (freeCam != null && freeCam.isEnabled() && FreeCam.cameraEntity != null) {
+                FreeCam.cameraEntity.setAngles(yaw, pitch);
+                FreeCam.cameraEntity.rotationYawHead = FreeCam.cameraEntity.rotationYaw;
+                return;
+            }
+        }
+        entityPlayerSP.setAngles(yaw, pitch);
     }
 
     @Inject(
@@ -188,6 +216,78 @@ public abstract class MixinEntityRenderer {
     }
 
     @Redirect(
+            method = "orientCamera",
+            at = @At(
+                    value = "FIELD",
+                    target = "Lnet/minecraft/entity/Entity;rotationYaw:F",
+                    opcode = org.objectweb.asm.Opcodes.GETFIELD
+            )
+    )
+    private float getOrientCameraYaw(Entity entity) {
+        if (Arcadium.moduleManager != null) {
+            FreeLook freeLook = (FreeLook) Arcadium.moduleManager.modules.get(FreeLook.class);
+            if (freeLook != null && freeLook.isEnabled() && FreeLook.active) {
+                return FreeLook.cameraYaw;
+            }
+        }
+        return entity.rotationYaw;
+    }
+
+    @Redirect(
+            method = "orientCamera",
+            at = @At(
+                    value = "FIELD",
+                    target = "Lnet/minecraft/entity/Entity;prevRotationYaw:F",
+                    opcode = org.objectweb.asm.Opcodes.GETFIELD
+            )
+    )
+    private float getOrientCameraPrevYaw(Entity entity) {
+        if (Arcadium.moduleManager != null) {
+            FreeLook freeLook = (FreeLook) Arcadium.moduleManager.modules.get(FreeLook.class);
+            if (freeLook != null && freeLook.isEnabled() && FreeLook.active) {
+                return FreeLook.prevCameraYaw;
+            }
+        }
+        return entity.prevRotationYaw;
+    }
+
+    @Redirect(
+            method = "orientCamera",
+            at = @At(
+                    value = "FIELD",
+                    target = "Lnet/minecraft/entity/Entity;rotationPitch:F",
+                    opcode = org.objectweb.asm.Opcodes.GETFIELD
+            )
+    )
+    private float getOrientCameraPitch(Entity entity) {
+        if (Arcadium.moduleManager != null) {
+            FreeLook freeLook = (FreeLook) Arcadium.moduleManager.modules.get(FreeLook.class);
+            if (freeLook != null && freeLook.isEnabled() && FreeLook.active) {
+                return FreeLook.cameraPitch;
+            }
+        }
+        return entity.rotationPitch;
+    }
+
+    @Redirect(
+            method = "orientCamera",
+            at = @At(
+                    value = "FIELD",
+                    target = "Lnet/minecraft/entity/Entity;prevRotationPitch:F",
+                    opcode = org.objectweb.asm.Opcodes.GETFIELD
+            )
+    )
+    private float getOrientCameraPrevPitch(Entity entity) {
+        if (Arcadium.moduleManager != null) {
+            FreeLook freeLook = (FreeLook) Arcadium.moduleManager.modules.get(FreeLook.class);
+            if (freeLook != null && freeLook.isEnabled() && FreeLook.active) {
+                return FreeLook.prevCameraPitch;
+            }
+        }
+        return entity.prevRotationPitch;
+    }
+
+    @Redirect(
             method = {"setupFog"},
             at = @At(
                     value = "INVOKE",
@@ -236,5 +336,29 @@ public abstract class MixinEntityRenderer {
     private boolean c(EntityPlayerSP entityPlayerSP, Potion potion) {
 
         return ((IAccessorEntityLivingBase) entityPlayerSP).getActivePotionsMap().containsKey(potion.id);
+    }
+
+    @Inject(
+            method = "setupViewBobbing",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private void onSetupViewBobbing(float partialTicks, CallbackInfo ci) {
+        if (Arcadium.moduleManager != null) {
+            PerspectiveFollowing pf = (PerspectiveFollowing) Arcadium.moduleManager.modules.get(PerspectiveFollowing.class);
+            if (pf != null && pf.isEnabled() && this.mc.getRenderViewEntity() instanceof net.minecraft.entity.player.EntityPlayer) {
+                ci.cancel();
+                net.minecraft.entity.player.EntityPlayer entityplayer = (net.minecraft.entity.player.EntityPlayer) this.mc.getRenderViewEntity();
+                float f = entityplayer.distanceWalkedModified - entityplayer.prevDistanceWalkedModified;
+                float f1 = -(entityplayer.distanceWalkedModified + f * partialTicks);
+                float mult = pf.level.getValue();
+                float f2 = (entityplayer.prevCameraYaw + (entityplayer.cameraYaw - entityplayer.prevCameraYaw) * partialTicks) * mult;
+                float f3 = (entityplayer.prevCameraPitch + (entityplayer.cameraPitch - entityplayer.prevCameraPitch) * partialTicks) * mult;
+                net.minecraft.client.renderer.GlStateManager.translate(net.minecraft.util.MathHelper.sin(f1 * (float) Math.PI) * f2 * 0.5F, -Math.abs(net.minecraft.util.MathHelper.cos(f1 * (float) Math.PI) * f2), 0.0F);
+                net.minecraft.client.renderer.GlStateManager.rotate(net.minecraft.util.MathHelper.sin(f1 * (float) Math.PI) * f2 * 3.0F, 0.0F, 0.0F, 1.0F);
+                net.minecraft.client.renderer.GlStateManager.rotate(Math.abs(net.minecraft.util.MathHelper.cos(f1 * (float) Math.PI - 0.2F) * f2) * 5.0F, 1.0F, 0.0F, 0.0F);
+                net.minecraft.client.renderer.GlStateManager.rotate(f3, 1.0F, 0.0F, 0.0F);
+            }
+        }
     }
 }

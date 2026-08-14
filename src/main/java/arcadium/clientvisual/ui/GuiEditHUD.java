@@ -3,6 +3,7 @@ package arcadium.clientvisual.ui;
 import arcadium.Arcadium;
 import arcadium.clientother.module.modules.HUD;
 import arcadium.clientother.property.properties.IntProperty;
+import arcadium.clientother.util.text.I18n;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 
@@ -30,6 +31,8 @@ public class GuiEditHUD extends GuiScreen {
         ScaledResolution sr = new ScaledResolution(net.minecraft.client.Minecraft.getMinecraft());
         if (hud.goldX.getValue() == -1) hud.goldX.setValue(sr.getScaledWidth() / 2 - 50);
         if (hud.goldY.getValue() == -1) hud.goldY.setValue(sr.getScaledHeight() / 2 + 30);
+        if (hud.threatIndicatorX.getValue() == -1) hud.threatIndicatorX.setValue(sr.getScaledWidth() / 2 - hud.getThreatIndicatorWidth(true) / 2);
+        if (hud.threatIndicatorY.getValue() == -1) hud.threatIndicatorY.setValue(20);
         
         // Dynamic width elements
         if (hud.showRage.getValue()) {
@@ -54,6 +57,10 @@ public class GuiEditHUD extends GuiScreen {
         
         if (hud.showPowerUp.getValue()) {
             elements.add(new DraggableElement("Power-Up Indicator", hud.powerUpX, hud.powerUpY, () -> hud.getPowerUpWidth(true), () -> 22, () -> hud.drawPowerUpIndicator(true), Arrays.asList(hud.puShowName, hud.puShowTime)));
+        }
+
+        if (hud.showThreatIndicator.getValue()) {
+            elements.add(new DraggableElement("Threat Indicator", hud.threatIndicatorX, hud.threatIndicatorY, () -> hud.getThreatIndicatorWidth(true), () -> hud.getThreatIndicatorHeight(), () -> hud.drawThreatIndicator(true), Arrays.asList(hud.tiShowName, hud.tiShowThreatLevel, hud.tiShowDistance, hud.tiShowDirection, hud.tiShowHPText, hud.tiShowHPBar)));
         }
     }
     
@@ -87,7 +94,7 @@ public class GuiEditHUD extends GuiScreen {
         if (activeMenuElement == null || activeMenuElement.properties == null || activeMenuElement.properties.isEmpty()) return;
         
         arcadium.clientvisual.font.UFontRenderer font = Arcadium.fontManager.getFont(18);
-        int menuWidth = 120;
+        int menuWidth = 130;
         int itemHeight = 16;
         int menuHeight = activeMenuElement.properties.size() * itemHeight + 6;
         
@@ -111,7 +118,11 @@ public class GuiEditHUD extends GuiScreen {
                 net.minecraft.client.gui.Gui.drawRect(renderX, currentY, renderX + menuWidth, currentY + itemHeight, new Color(40, 40, 40, 150).getRGB());
             }
             
-            font.drawString(prop.getName().replace(activeMenuElement.name.split(" ")[0], "").trim(), renderX + 5, currentY + 4, -1);
+            String label = I18n.get(prop.getName());
+            if (label == null || label.equals(prop.getName())) {
+                label = prop.getName().replace(activeMenuElement.name.split(" ")[0], "").trim();
+            }
+            font.drawString(label, renderX + 5, currentY + 4, -1);
             
             // Minimalist Toggle Switch
             int switchX = renderX + menuWidth - 25;
@@ -135,7 +146,7 @@ public class GuiEditHUD extends GuiScreen {
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) {
         if (activeMenuElement != null) {
-            int menuWidth = 120;
+            int menuWidth = 130;
             int itemHeight = 16;
             int menuHeight = activeMenuElement.properties.size() * itemHeight + 6;
             
@@ -160,10 +171,6 @@ public class GuiEditHUD extends GuiScreen {
             } else {
                 // Clicked outside, close menu
                 activeMenuElement = null;
-                if (mouseButton == 1 || mouseButton == 0) {
-                    // fallthrough to let them click other things, or just return to consume?
-                    // if it's left click, it might drag something. let it fallthrough.
-                }
             }
         }
         
@@ -188,20 +195,18 @@ public class GuiEditHUD extends GuiScreen {
         }
     }
     
-    @Override
-    public boolean doesGuiPauseGame() {
-        return false;
-    }
-    
-    private static class DraggableElement {
-        String name;
-        IntProperty xProp, yProp;
-        Supplier<Integer> widthSupplier, heightSupplier;
-        Runnable renderCallback;
-        List<BooleanProperty> properties;
+    public static class DraggableElement {
+        public String name;
+        public IntProperty xProp;
+        public IntProperty yProp;
+        public Supplier<Integer> widthSupplier;
+        public Supplier<Integer> heightSupplier;
+        public Runnable renderCallback;
+        public List<BooleanProperty> properties;
         
-        boolean dragging = false;
-        int dragOffsetX, dragOffsetY;
+        private boolean isDragging = false;
+        private int dragOffsetX = 0;
+        private int dragOffsetY = 0;
         
         public DraggableElement(String name, IntProperty xProp, IntProperty yProp, Supplier<Integer> widthSupplier, Supplier<Integer> heightSupplier, Runnable renderCallback, List<BooleanProperty> properties) {
             this.name = name;
@@ -214,31 +219,34 @@ public class GuiEditHUD extends GuiScreen {
         }
         
         public void update(int mouseX, int mouseY) {
-            if (dragging) {
+            if (isDragging) {
                 xProp.setValue(mouseX - dragOffsetX);
                 yProp.setValue(mouseY - dragOffsetY);
             }
         }
         
-        public boolean mouseClicked(int mouseX, int mouseY, int button) {
+        public boolean mouseClicked(int mouseX, int mouseY, int mouseButton) {
             int x = xProp.getValue();
             int y = yProp.getValue();
-            int w = widthSupplier.get();
-            int h = heightSupplier.get();
-            if (mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h) {
-                if (button == 0) { // Left click
-                    dragging = true;
+            int width = widthSupplier.get();
+            int height = heightSupplier.get();
+            
+            if (mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + height) {
+                if (mouseButton == 0) {
+                    isDragging = true;
                     dragOffsetX = mouseX - x;
                     dragOffsetY = mouseY - y;
+                    return true;
+                } else if (mouseButton == 1) {
+                    return true; // Context menu
                 }
-                return true; // Clicked on element, return true for both right and left click
             }
             return false;
         }
         
-        public void mouseReleased(int mouseX, int mouseY, int button) {
-            if (button == 0) {
-                dragging = false;
+        public void mouseReleased(int mouseX, int mouseY, int state) {
+            if (state == 0) {
+                isDragging = false;
             }
         }
     }

@@ -36,6 +36,11 @@ public class I18n {
         add("GuiModule", "GuiModule", "图形界面");
         add("HUD", "HUD", "平视显示器");
         add("ClientTheme", "ClientTheme", "客户端主题");
+        add("FlameTrail", "FlameTrail", "火焰拖尾");
+        add("PerspectiveFollowing", "PerspectiveFollowing", "视角随动");
+        add("FreeLook", "FreeLook", "自由环视");
+        add("FreeCam", "FreeCam", "自由相机");
+        add("AiAssistant", "AiAssistant", "AI助手");
 
         // Target Types & Common
         add("players", "players", "玩家");
@@ -91,13 +96,89 @@ public class I18n {
         add("outline-color", "outline-color", "描边颜色");
         add("cross-color", "cross-color", "十字准星颜色");
         add("show-pvp", "show-pvp", "显示 PVP");
+        add("amount", "amount", "粒子数量");
+        add("moving-only", "moving-only", "仅移动时");
         
+        // HUD Elements
         add("Animations", "Animations", "界面动画");
         add("Rage Indicator", "Rage Indicator", "暴力模块指示器");
         add("Gold Indicator", "Gold Indicator", "资源指示器");
         add("Zombies Info", "Zombies Info", "僵尸信息");
         add("TargetHUD", "TargetHUD", "目标面板");
         add("Watermark", "Watermark", "客户端水印");
+        add("Power-Up Indicator", "Power-Up Indicator", "道具指示器");
+        add("Threat Indicator", "Threat Indicator", "Boss/高危指示器");
+
+        // HUD Sub-properties
+        add("Rage Swap", "Rage Swap", "显示自动切枪");
+        add("Rage SilentAim", "Rage SilentAim", "显示静默自瞄");
+        add("Gold Show Text", "Gold Show Text", "显示金钱文本");
+        add("Show Round", "Show Round", "显示波次");
+        add("Show Zombies Left", "Show Zombies Left", "显示剩余怪物");
+        add("Show Difficulty", "Show Difficulty", "显示难度");
+        add("Show Area", "Show Area", "显示区域");
+        add("TargetHUD Name", "TargetHUD Name", "目标名称");
+        add("TargetHUD HP Text", "TargetHUD HP Text", "目标血量文本");
+        add("TargetHUD HP Bar", "TargetHUD HP Bar", "目标血量条");
+        add("Watermark Logo", "Watermark Logo", "水印图标");
+        add("Watermark FPS", "Watermark FPS", "水印 FPS");
+        add("Watermark Version", "Watermark Version", "水印版本");
+        add("Watermark Username", "Watermark Username", "水印用户名");
+        add("Watermark Role", "Watermark Role", "水印权限组");
+        add("Power-Up Name", "Power-Up Name", "道具名称");
+        add("Power-Up Time", "Power-Up Time", "道具倒计时");
+        add("Threat Name", "Threat Name", "威胁名称");
+        add("Threat Level", "Threat Level", "威胁等级");
+        add("Threat Distance", "Threat Distance", "威胁距离");
+        add("Threat Direction", "Threat Direction", "威胁方向");
+        add("Threat HP Text", "Threat HP Text", "威胁血量文本");
+        add("Threat HP Bar", "Threat HP Bar", "威胁血量条");
+
+        // In-game HUD Labels & Texts
+        add("Round", "Round", "回合");
+        add("Zombies Left: ", "Zombies Left: ", "剩余怪物: ");
+        add("Diff: ", "Diff: ", "难度: ");
+        add("Area: ", "Area: ", "区域: ");
+        add("Kills", "Kills", "击杀");
+        add("Gold", "Gold", "金钱");
+        add("DEAD", "DEAD", "阵亡");
+        add("QUIT", "QUIT", "离线");
+        add("Power-Up", "Power-Up", "强化道具");
+        add("Boss Approaching!", "Boss Approaching!", "Boss 接近中！");
+        add("High Threat!", "High Threat!", "高危威胁！");
+
+        // Threat Levels
+        add("INSTANT_FAIL", "5s INSTANT KILL", "瞬灭 (5秒必杀)");
+        add("FINAL_BOSS", "FINAL BOSS", "最终 BOSS");
+        add("BOSS", "BOSS", "主要 BOSS");
+        add("CRITICAL", "CRITICAL", "极度危险");
+        add("HIGH", "HIGH", "高危威胁");
+        add("MEDIUM", "MEDIUM", "中等威胁");
+        add("LOW", "LOW", "普通威胁");
+
+        // Indicator Types
+        add("SPECIAL_ENEMY", "SPECIAL", "特殊敌人");
+        add("MINI_BOSS", "MINI-BOSS", "精英怪");
+        add("LUCKY_CHEST", "LUCKY CHEST", "幸运宝箱");
+        add("POWER_UP", "POWER-UP", "掉落道具");
+        add("HAZARD_ZONE", "HAZARD", "危险区域");
+        add("TEAMMATE_DOWNED", "REVIVE", "队友倒地");
+        add("ESCAPE_POINT", "ESCAPE", "撤离点");
+
+        // Directions
+        add("LEFT", "L", "左");
+        add("RIGHT", "R", "右");
+        add("FRONT", "FRONT", "正前");
+        add("BEHIND", "BEHIND", "正后");
+
+        // Power-Ups
+        add("Insta-Kill", "Insta-Kill", "瞬杀");
+        add("Instant Kill", "Instant Kill", "瞬杀");
+        add("Max Ammo", "Max Ammo", "满弹药");
+        add("Double Gold", "Double Gold", "双倍金币");
+        add("Shopping Spree", "Shopping Spree", "大甩卖");
+        add("Carpenter", "Carpenter", "全图修窗");
+        add("Bonus Gold", "Bonus Gold", "全队奖励金币");
 
         // Theme Settings
         add("Color Mode", "Color Mode", "颜色模式");
@@ -135,6 +216,10 @@ public class I18n {
         // Bind Strings
         add("Binding...", "Binding...", "绑定中...");
         add("Bind", "Bind", "绑定按键");
+        add("Hold", "Hold", "按住");
+        add("AutoF5", "AutoF5", "自动第三人称");
+        add("Invert", "Invert", "反转垂直");
+        add("GameContext", "GameContext", "感知游戏状态");
 
         // --- Weapon Specific Settings ---
 
@@ -147,15 +232,6 @@ public class I18n {
         add("globalHitbox", "Global Hitbox", "全局射击部位");
         add("globalSwapRange", "Global Swap Range", "全局切换射程");
 
-        // Pistol
-        add("pistol", "Pistol", "手枪");
-        add("pistolRange", "Pistol Range", "手枪开火距离");
-        add("pistolSmooth", "Pistol Smooth", "手枪平滑度");
-        add("pistolDelay", "Pistol Delay", "手枪开火延迟");
-        add("pistolPrediction", "Pistol Prediction", "手枪预测");
-        add("pistolHitbox", "Pistol Hitbox", "手枪射击部位");
-        add("pistolSwapRange", "Pistol Swap Range", "手枪切换射程");
-
         // Rifle
         add("rifle", "Rifle", "步枪");
         add("rifleRange", "Rifle Range", "步枪开火距离");
@@ -165,6 +241,15 @@ public class I18n {
         add("rifleHitbox", "Rifle Hitbox", "步枪射击部位");
         add("rifleSwapRange", "Rifle Swap Range", "步枪切换射程");
 
+        // Pistol
+        add("pistol", "Pistol", "手枪");
+        add("pistolRange", "Pistol Range", "手枪开火距离");
+        add("pistolSmooth", "Pistol Smooth", "手枪平滑度");
+        add("pistolDelay", "Pistol Delay", "手枪开火延迟");
+        add("pistolPrediction", "Pistol Prediction", "手枪预测");
+        add("pistolHitbox", "Pistol Hitbox", "手枪射击部位");
+        add("pistolSwapRange", "Pistol Swap Range", "手枪切换射程");
+
         // Shotgun
         add("shotgun", "Shotgun", "霰弹枪");
         add("shotgunRange", "Shotgun Range", "霰弹枪开火距离");
@@ -173,24 +258,6 @@ public class I18n {
         add("shotgunPrediction", "Shotgun Prediction", "霰弹枪预测");
         add("shotgunHitbox", "Shotgun Hitbox", "霰弹枪射击部位");
         add("shotgunSwapRange", "Shotgun Swap Range", "霰弹枪切换射程");
-
-        // Flame
-        add("flame", "Flame", "火焰喷射器");
-        add("flameRange", "Flame Range", "火焰喷射器开火距离");
-        add("flameSmooth", "Flame Smooth", "火焰喷射器平滑度");
-        add("flameDelay", "Flame Delay", "火焰喷射器开火延迟");
-        add("flamePrediction", "Flame Prediction", "火焰喷射器预测");
-        add("flameHitbox", "Flame Hitbox", "火焰喷射器射击部位");
-        add("flameSwapRange", "Flame Swap Range", "火焰喷射器切换射程");
-
-        // Soaker
-        add("soaker", "Soaker", "水枪");
-        add("soakerRange", "Soaker Range", "水枪开火距离");
-        add("soakerSmooth", "Soaker Smooth", "水枪平滑度");
-        add("soakerDelay", "Soaker Delay", "水枪开火延迟");
-        add("soakerPrediction", "Soaker Prediction", "水枪预测");
-        add("soakerHitbox", "Soaker Hitbox", "水枪射击部位");
-        add("soakerSwapRange", "Soaker Swap Range", "水枪切换射程");
 
         // Sniper
         add("sniper", "Sniper", "狙击枪");
@@ -202,40 +269,49 @@ public class I18n {
         add("sniperSwapRange", "Sniper Swap Range", "狙击枪切换射程");
 
         // Rocket
-        add("rocket", "Rocket", "火箭发射器");
-        add("rocketRange", "Rocket Range", "火箭发射器开火距离");
-        add("rocketSmooth", "Rocket Smooth", "火箭发射器平滑度");
-        add("rocketDelay", "Rocket Delay", "火箭发射器开火延迟");
-        add("rocketPrediction", "Rocket Prediction", "火箭发射器预测");
-        add("rocketHitbox", "Rocket Hitbox", "火箭发射器射击部位");
-        add("rocketSwapRange", "Rocket Swap Range", "火箭发射器切换射程");
-
-        // Dart
-        add("dart", "Dart", "吹箭");
-        add("dartRange", "Dart Range", "吹箭开火距离");
-        add("dartSmooth", "Dart Smooth", "吹箭平滑度");
-        add("dartDelay", "Dart Delay", "吹箭开火延迟");
-        add("dartPrediction", "Dart Prediction", "吹箭预测");
-        add("dartHitbox", "Dart Hitbox", "吹箭射击部位");
-        add("dartSwapRange", "Dart Swap Range", "吹箭切换射程");
-
-        // Rainbow
-        add("rainbow", "Rainbow", "彩虹步枪");
-        add("rainbowRange", "Rainbow Range", "彩虹步枪开火距离");
-        add("rainbowSmooth", "Rainbow Smooth", "彩虹步枪平滑度");
-        add("rainbowDelay", "Rainbow Delay", "彩虹步枪开火延迟");
-        add("rainbowPrediction", "Rainbow Prediction", "彩虹步枪预测");
-        add("rainbowHitbox", "Rainbow Hitbox", "彩虹步枪射击部位");
-        add("rainbowSwapRange", "Rainbow Swap Range", "彩虹步枪切换射程");
+        add("rocket", "Rocket", "火箭筒");
+        add("rocketRange", "Rocket Range", "火箭筒开火距离");
+        add("rocketSmooth", "Rocket Smooth", "火箭筒平滑度");
+        add("rocketDelay", "Rocket Delay", "火箭筒开火延迟");
+        add("rocketPrediction", "Rocket Prediction", "火箭筒预测");
+        add("rocketHitbox", "Rocket Hitbox", "火箭筒射击部位");
+        add("rocketSwapRange", "Rocket Swap Range", "火箭筒切换射程");
 
         // GoldDigger
-        add("goldDigger", "Gold Digger", "黄金矿枪");
-        add("goldDiggerRange", "GoldDigger Range", "黄金矿枪开火距离");
-        add("goldDiggerSmooth", "GoldDigger Smooth", "黄金矿枪平滑度");
-        add("goldDiggerDelay", "GoldDigger Delay", "黄金矿枪开火延迟");
-        add("goldDiggerPrediction", "GoldDigger Prediction", "黄金矿枪预测");
-        add("goldDiggerHitbox", "GoldDigger Hitbox", "黄金矿枪射击部位");
-        add("goldDiggerSwapRange", "GoldDigger Swap Range", "黄金矿枪切换射程");
+        add("golddigger", "GoldDigger", "淘金者");
+        add("golddiggerRange", "GoldDigger Range", "淘金者开火距离");
+        add("golddiggerSmooth", "GoldDigger Smooth", "淘金者平滑度");
+        add("golddiggerDelay", "GoldDigger Delay", "淘金者开火延迟");
+        add("golddiggerPrediction", "GoldDigger Prediction", "淘金者预测");
+        add("golddiggerHitbox", "GoldDigger Hitbox", "淘金者射击部位");
+        add("golddiggerSwapRange", "GoldDigger Swap Range", "淘金者切换射程");
+
+        // Flamethrower
+        add("flamethrower", "Flamethrower", "火焰喷射器");
+        add("flamethrowerRange", "Flamethrower Range", "火焰喷射器开火距离");
+        add("flamethrowerSmooth", "Flamethrower Smooth", "火焰喷射器平滑度");
+        add("flamethrowerDelay", "Flamethrower Delay", "火焰喷射器开火延迟");
+        add("flamethrowerPrediction", "Flamethrower Prediction", "火焰喷射器预测");
+        add("flamethrowerHitbox", "Flamethrower Hitbox", "火焰喷射器射击部位");
+        add("flamethrowerSwapRange", "Flamethrower Swap Range", "火焰喷射器切换射程");
+
+        // Puncher
+        add("puncher", "Puncher", "重击拳套");
+        add("puncherRange", "Puncher Range", "重击拳套开火距离");
+        add("puncherSmooth", "Puncher Smooth", "重击拳套平滑度");
+        add("puncherDelay", "Puncher Delay", "重击拳套开火延迟");
+        add("puncherPrediction", "Puncher Prediction", "重击拳套预测");
+        add("puncherHitbox", "Puncher Hitbox", "重击拳套射击部位");
+        add("puncherSwapRange", "Puncher Swap Range", "重击拳套切换射程");
+
+        // Rainbow
+        add("rainbow", "Rainbow", "彩虹枪");
+        add("rainbowRange", "Rainbow Range", "彩虹枪开火距离");
+        add("rainbowSmooth", "Rainbow Smooth", "彩虹枪平滑度");
+        add("rainbowDelay", "Rainbow Delay", "彩虹枪开火延迟");
+        add("rainbowPrediction", "Rainbow Prediction", "彩虹枪预测");
+        add("rainbowHitbox", "Rainbow Hitbox", "彩虹枪射击部位");
+        add("rainbowSwapRange", "Rainbow Swap Range", "彩虹枪切换射程");
 
         // Zapper
         add("zapper", "Zapper", "僵尸电击器");
@@ -272,8 +348,6 @@ public class I18n {
         add("electricPrediction", "Electric Prediction", "电击枪预测");
         add("electricHitbox", "Electric Hitbox", "电击枪射击部位");
         add("electricSwapRange", "Electric Swap Range", "电击枪切换射程");
-
-
     }
 
     private static void add(String key, String en, String cn) {

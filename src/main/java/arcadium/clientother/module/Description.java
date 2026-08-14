@@ -32,6 +32,11 @@ public class Description {
         ZH_DESCRIPTIONS.put("Tracers", "\u4ece\u5c4f\u5e55\u51c6\u661f\u6216\u8005\u5e95\u90e8\u7ed8\u5236\u4e00\u6761\u76f4\u7ebf\u8fde\u63a5\u5230\u5b9e\u4f53\uff0c\u5feb\u901f\u6307\u51fa\u654c\u4eba\u65b9\u4f4d\u3002");
         ZH_DESCRIPTIONS.put("ViewClip", "\u5141\u8bb8\u5728\u7b2c\u4e09\u4eba\u79f0\u89c6\u89d2\u4e0b\uff0c\u955c\u5934\u7a7f\u900f\u5899\u58c1\u800c\u4e0d\u662f\u88ab\u5899\u58c1\u63a8\u8fd1\u3002");
         ZH_DESCRIPTIONS.put("ClientTheme", "\u81ea\u5b9a\u4e49\u5ba2\u6237\u7aef\u7684\u5168\u5c40\u4e3b\u9898\u8272\u548c\u52a8\u753b\u5916\u89c2\u3002");
+        ZH_DESCRIPTIONS.put("FlameTrail", "在玩家身后生成火焰粒子拖尾特效。");
+        ZH_DESCRIPTIONS.put("PerspectiveFollowing", "走动时增强视角摇晃与镜头随动幅度，提供更强烈的动感。");
+        ZH_DESCRIPTIONS.put("FreeLook", "自由环视：自由旋转 360° 视角观察周围，不改变角色身体朝向、移动方向和准星。推荐开启【按住模式】配合鼠标侧键使用。");
+        ZH_DESCRIPTIONS.put("FreeCam", "自由相机（灵魂出窍）：将肉身替身留在原地，视角脱体并在三维空间中穿墙自由飞行侦察。");
+        ZH_DESCRIPTIONS.put("AiAssistant", "DeepSeek AI 游戏助手：在聊天栏输入 .ai <问题> 即可提问，支持感知当前血量与手持武器进行战术分析。");
 
         // --- Rage \u901a\u7528\u8bbe\u7f6e (Rage Settings) ---
         ZH_DESCRIPTIONS.put("SilentAim", "\u9759\u9ed8\u81ea\u7784\uff1a\u5728\u670d\u52a1\u5668\u7aef\u81ea\u52a8\u5bf9\u51c6\u654c\u4eba\u5e76\u5f00\u706b\uff0c\u4f46\u5728\u4f60\u672c\u5730\u7684\u5c4f\u5e55\u4e0a\u89c6\u89d2\u5b8c\u5168\u4e0d\u6539\u53d8\uff08\u53ef\u6b63\u5e38\u8d70\u8def\uff09\u3002");
@@ -75,12 +80,20 @@ public class Description {
         ZH_DESCRIPTIONS.put("lines", "\u5728\u96f7\u8fbe\u7b49\u6a21\u5757\u4e0a\u7ed8\u5236\u5212\u5206\u7f51\u683c\u6216\u65b9\u4f4d\u7ebf\u3002");
         ZH_DESCRIPTIONS.put("opacity", "\u63a7\u5236\u80cc\u666f\u6216\u586b\u5145\u989c\u8272\u7684\u900f\u660e\u5ea6\uff080\u4e3a\u5b8c\u5168\u900f\u660e\uff0c255\u4e3a\u5b8c\u5168\u4e0d\u900f\u660e\uff09\u3002");
         ZH_DESCRIPTIONS.put("outline-color", "\u7ed8\u5236 2D \u6846\u6216\u5f62\u72b6\u8fb9\u7f18\u65f6\u7684\u63cf\u8fb9\u989c\u8272\u3002");
-        ZH_DESCRIPTIONS.put("Animations", "HUD \u52a8\u753b\uff1a\u63a7\u5236\u754c\u9762\u5143\u7d20\u7684\u6de1\u5165\u6de1\u51fa\u3001\u6ed1\u52a8\u7b49\u5e73\u6ed1\u8fc7\u6e21\u52a8\u753b\u3002");
-        ZH_DESCRIPTIONS.put("Rage Indicator", "\u66b4\u529b\u6307\u793a\u5668\uff1a\u5728\u5c4f\u5e55\u51c6\u661f\u9644\u8fd1\u663e\u793a\u5f53\u524d\u81ea\u7784\u72b6\u6001\u3001\u89c6\u91ce\u8303\u56f4\u6216\u9501\u5b9a\u76ee\u6807\u7684\u7b80\u6613\u6807\u8bc6\u3002");
-        ZH_DESCRIPTIONS.put("Gold Indicator", "\u91d1\u94b1\u6307\u793a\u5668\uff1a\u5b9e\u65f6\u8ffd\u8e2a\u5e76\u5728\u5c4f\u5e55\u4e0a\u4ee5\u7279\u6b8a\u52a8\u753b\u663e\u793a\u4f60\u7684\u91d1\u94b1\u6570\u91cf\u53ca\u589e\u51cf\u53d8\u52a8\u3002");
-        ZH_DESCRIPTIONS.put("Zombies Info", "\u50f5\u5c38\u4fe1\u606f\u770b\u677f\uff1a\u7efc\u5408\u663e\u793a\u56de\u5408\u6570\u3001\u5f53\u524d\u5b58\u6d3b\u7684\u50f5\u5c38\u6570\u91cf\u3001\u6240\u5c5e\u533a\u57df\uff0c\u4ee5\u53ca\u961f\u53cb\u5217\u8868\u3002");
-        ZH_DESCRIPTIONS.put("TargetHUD", "\u76ee\u6807\u9762\u677f\uff1a\u5f53\u4f60\u653b\u51fb\u5b9e\u4f53\u65f6\uff0c\u5728\u5c4f\u5e55\u4e0a\u5f39\u51fa\u4e00\u4e2a\u7cbe\u7f8e\u7684\u9762\u677f\uff0c\u5c55\u793a\u8be5\u76ee\u6807\u7684 3D \u5934\u50cf\u3001\u8840\u91cf\u3001\u62a4\u7532\u548c\u540d\u79f0\u3002");
-        ZH_DESCRIPTIONS.put("Watermark", "\u5ba2\u6237\u7aef\u6c34\u5370\uff1a\u5728\u5c4f\u5e55\u89d2\u843d\u663e\u793a Arcadium \u6807\u5fd7\u3001FPS\u3001\u65f6\u95f4\u548c\u5f53\u524d\u5927\u533a\u4fe1\u606f\u3002");
+        ZH_DESCRIPTIONS.put("Animations", "HUD 动画：控制界面元素的淡入淡出、滑动等平滑过渡动画。");
+        ZH_DESCRIPTIONS.put("Rage Indicator", "暴力指示器：在屏幕准星附近显示当前自瞄状态、视野范围或锁定目标的简易标识。");
+        ZH_DESCRIPTIONS.put("Gold Indicator", "金钱指示器：实时追踪并在屏幕上以特殊动画显示你的金钱数量及增减变动。");
+        ZH_DESCRIPTIONS.put("Zombies Info", "僵尸信息看板：综合显示回合数、当前存活的僵尸数量、所属区域，以及队友列表。");
+        ZH_DESCRIPTIONS.put("TargetHUD", "目标面板：当你攻击实体时，在屏幕上弹出一个精美的面板，展示该目标的 3D 头像、血量、护甲和名称。");
+        ZH_DESCRIPTIONS.put("Watermark", "客户端水印：在屏幕角落显示 Arcadium 标志、FPS、时间和当前大区信息。");
+        ZH_DESCRIPTIONS.put("Power-Up Indicator", "道具指示器：显示当前拾取的局内强化道具名称及剩余有效时间倒计时。");
+        ZH_DESCRIPTIONS.put("Threat Indicator", "Boss/高危指示器：当检测到 Boss 或极高危特殊敌人接近时，在屏幕正上方动态展示其名称、血量、距离及偏角方位。");
+        ZH_DESCRIPTIONS.put("Threat Name", "在威胁指示器中显示目标的名称。");
+        ZH_DESCRIPTIONS.put("Threat Level", "在威胁指示器中显示目标的危险等级标签（如 BOSS、极高危、瞬灭等）。");
+        ZH_DESCRIPTIONS.put("Threat Distance", "在威胁指示器中显示目标与你的实时距离。");
+        ZH_DESCRIPTIONS.put("Threat Direction", "在威胁指示器中显示目标相对于你视角的方位与偏角（如左、右、正前、正后）。");
+        ZH_DESCRIPTIONS.put("Threat HP Text", "在威胁指示器中显示目标的生命值文字数值或百分比。");
+        ZH_DESCRIPTIONS.put("Threat HP Bar", "在威胁指示器中渲染动态生命值进度条。");
 
         // --- \u76ee\u6807\u5206\u7c7b (Target Filters) ---
         ZH_DESCRIPTIONS.put("players", "\u5bf9\u666e\u901a\u73a9\u5bb6\u751f\u6548\u3002");
@@ -121,6 +134,11 @@ public class Description {
         EN_DESCRIPTIONS.put("Tracers", "Draws straight lines from your crosshair (or bottom of screen) to nearby entities.");
         EN_DESCRIPTIONS.put("ViewClip", "Allows the third-person camera to clip through walls instead of zooming in.");
         EN_DESCRIPTIONS.put("ClientTheme", "Customizes the global color palette, animations, and stylistic feel of the client.");
+        EN_DESCRIPTIONS.put("FlameTrail", "Spawns flame particle trails behind the player.");
+        EN_DESCRIPTIONS.put("PerspectiveFollowing", "Enhances view bobbing and camera sway while moving for dynamic immersion.");
+        EN_DESCRIPTIONS.put("FreeLook", "FreeLook: Freely orbit your 360° camera around your character without altering movement, body rotation, or attack angles. Best used with Hold Mode on mouse side buttons.");
+        EN_DESCRIPTIONS.put("FreeCam", "FreeCam: Leaves a dummy body at your origin while allowing your camera to fly freely through walls in noclip mode.");
+        EN_DESCRIPTIONS.put("AiAssistant", "DeepSeek AI Assistant: Type .ai <question> in chat to ask AI, with dynamic health and weapon armory context awareness.");
 
         // --- Rage Settings ---
         EN_DESCRIPTIONS.put("SilentAim", "Silent Aim: Aims and fires server-side without snapping your local camera view.");
@@ -169,6 +187,14 @@ public class Description {
         EN_DESCRIPTIONS.put("Zombies Info", "A board showing the current round, remaining zombies, zone, and teammate status.");
         EN_DESCRIPTIONS.put("TargetHUD", "An overlay that pops up when attacking, displaying a 3D head, health, armor, and name of the victim.");
         EN_DESCRIPTIONS.put("Watermark", "Displays the Arcadium logo, FPS, time, and server info in the corner of the screen.");
+        EN_DESCRIPTIONS.put("Power-Up Indicator", "Displays active power-up names and remaining timer duration.");
+        EN_DESCRIPTIONS.put("Threat Indicator", "An overlay at the top of the screen displaying nearby Bosses or high-threat special enemies with health, distance, and angle direction.");
+        EN_DESCRIPTIONS.put("Threat Name", "Shows the name of the threat entity.");
+        EN_DESCRIPTIONS.put("Threat Level", "Shows the threat level badge (e.g. BOSS, CRITICAL, 5s INSTANT KILL).");
+        EN_DESCRIPTIONS.put("Threat Distance", "Shows the real-time distance in blocks to the threat.");
+        EN_DESCRIPTIONS.put("Threat Direction", "Shows the relative camera angle and direction (Left, Right, Front, Behind) towards the threat.");
+        EN_DESCRIPTIONS.put("Threat HP Text", "Shows the numerical health points or percentage of the threat.");
+        EN_DESCRIPTIONS.put("Threat HP Bar", "Renders an animated dynamic health bar for the threat.");
 
         // --- Target Filters ---
         EN_DESCRIPTIONS.put("players", "Target or render human players.");

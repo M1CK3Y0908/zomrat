@@ -34,6 +34,7 @@ public class KeyBindUtil {
     }
 
     public static boolean isKeyDown(int keyCode) {
+        if (keyCode == 0) return false;
         return keyCode < 0 ? Mouse.isButtonDown(keyCode + 100) : Keyboard.isKeyDown(keyCode);
     }
 

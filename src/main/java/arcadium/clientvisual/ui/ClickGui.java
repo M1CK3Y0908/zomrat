@@ -77,6 +77,11 @@ public class ClickGui extends GuiScreen {
 
         List<Module> playerModules = new ArrayList<>();
         playerModules.add(Arcadium.moduleManager.getModule(AutoRevive.class));
+        playerModules.add(Arcadium.moduleManager.getModule(FlameTrail.class));
+        playerModules.add(Arcadium.moduleManager.getModule(PerspectiveFollowing.class));
+        playerModules.add(Arcadium.moduleManager.getModule(FreeLook.class));
+        playerModules.add(Arcadium.moduleManager.getModule(FreeCam.class));
+        playerModules.add(Arcadium.moduleManager.getModule(AiAssistant.class));
 
         List<Module> themeModules = new ArrayList<>();
         themeModules.add(Arcadium.moduleManager.getModule(ClientTheme.class));

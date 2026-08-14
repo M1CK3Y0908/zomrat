@@ -146,4 +146,56 @@ public abstract class MixinEntityPlayerSP extends MixinEntityLivingBase {
     private boolean checkPotion(EntityPlayerSP entityPlayerSP, Potion potion) {
         return ((IAccessorEntityLivingBase) entityPlayerSP).getActivePotionsMap().containsKey(potion.id);
     }
+
+    @Inject(
+            method = "sendChatMessage",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private void onSendChatMessage(String message, CallbackInfo ci) {
+        if (message != null && (message.toLowerCase().startsWith(".irc ") || message.equalsIgnoreCase(".irc"))) {
+            ci.cancel();
+            String content = message.length() > 4 ? message.substring(4).trim() : "";
+            if (content.isEmpty()) {
+                arcadium.clientother.util.text.ChatUtil.sendFormatted("&7[IRC] &c用法: &f.irc <想说的话>");
+                return;
+            }
+            arcadium.clientmisc.auth.WsClient ws = arcadium.clientmisc.auth.WsClient.getInstance();
+            if (ws != null && ws.isOpen() && ws.isAuthenticated()) {
+                ws.sendIrcMessage(content);
+            } else {
+                arcadium.clientother.util.text.ChatUtil.sendFormatted("&7[IRC] &c未连接到 IRC 服务器或未完成身份验证！");
+            }
+            return;
+        }
+
+        if (message != null && (message.toLowerCase().startsWith(".ai ") || message.equalsIgnoreCase(".ai") || message.toLowerCase().startsWith(".ask ") || message.equalsIgnoreCase(".ask"))) {
+            ci.cancel();
+
+            if (Arcadium.moduleManager != null) {
+                arcadium.clientother.module.modules.AiAssistant aiMod = (arcadium.clientother.module.modules.AiAssistant) Arcadium.moduleManager.getModule(arcadium.clientother.module.modules.AiAssistant.class);
+                if (aiMod == null || !aiMod.isEnabled()) {
+                    arcadium.clientother.util.text.ChatUtil.sendFormatted("&7[&bAI Assistant&7] &cAI助手模块未开启！请先在 Player 分类中开启 AiAssistant 模块。");
+                    return;
+                }
+
+                String prefix = message.toLowerCase().startsWith(".ai") ? ".ai" : ".ask";
+                String content = message.length() > prefix.length() ? message.substring(prefix.length()).trim() : "";
+
+                if (content.isEmpty() || content.equalsIgnoreCase("help")) {
+                    arcadium.clientother.util.text.ChatUtil.sendFormatted("&7[&bAI Assistant&7] &eAI 助手指令说明:");
+                    arcadium.clientother.util.text.ChatUtil.sendFormatted("&f.ai <提问内容> &7- 向 AI 助手提问并获得解答");
+                    arcadium.clientother.util.text.ChatUtil.sendFormatted("&f.ai clear &7- 清空多轮对话历史上下文");
+                    return;
+                }
+
+                if (content.equalsIgnoreCase("clear")) {
+                    arcadium.clientmisc.aiassistant.AiClient.clearHistory();
+                    return;
+                }
+
+                arcadium.clientmisc.aiassistant.AiClient.ask(content, aiMod.gameContext.getValue());
+            }
+        }
+    }
 }

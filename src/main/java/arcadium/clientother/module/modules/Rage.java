@@ -559,7 +559,7 @@ public class Rage extends Module {
                 double depth = bb.maxZ - bb.minZ;
 
                 // === Advanced Prediction ===
-                boolean isBaby = height < 1.0;
+                boolean isBaby = (this.target instanceof EntityZombie && this.target.isChild()) || height < 1.0;
                 double predX = 0, predZ = 0, predY = 0;
                 if (getActivePredict()) {
                     double predFactor = getManualPredictionFactor();
@@ -656,8 +656,13 @@ public class Rage extends Module {
                     targetX = Math.max(pbMinX, Math.min(playerEyeX, pbMaxX));
                     targetZ = Math.max(pbMinZ, Math.min(playerEyeZ, pbMaxZ));
 
-                    // Dynamic aim height
-                    targetY = pbMinY + height * 0.8;
+                    // Dynamic aim height — baby entities need much lower aim point
+                    if (isBaby) {
+                        // Aim at 35% of height (body center) for small entities
+                        targetY = pbMinY + height * 0.35;
+                    } else {
+                        targetY = pbMinY + height * 0.8;
+                    }
 
                     // For extremely fast entities, expand the aim zone slightly toward center
                     // This creates a "magnetic" effect that improves hit rate
@@ -672,8 +677,9 @@ public class Rage extends Module {
                     // Normal targeting: use per-weapon aim position
                     targetX = bb.minX + width / 2.0 + predX;
                     if (isBaby) {
-                        // Completely lock Y to the bottom of the hitbox for baby zombies
-                        targetY = bb.minY + predY;
+                        // Aim at 35% of height (body center) for baby zombies
+                        // Their hitbox is very short so we need a low multiplier
+                        targetY = bb.minY + height * 0.35 + predY;
                     } else {
                         targetY = bb.minY + height * getActiveAimHeight() + predY;
                     }

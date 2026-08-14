@@ -8,12 +8,18 @@ import arcadium.clientother.module.Module;
 import arcadium.clientother.property.properties.BooleanProperty;
 import arcadium.clientother.property.properties.IntProperty;
 import arcadium.clientother.util.render.Animation;
+import arcadium.clientother.util.text.I18n;
+import arcadium.clientother.zombies.data.IndicatorTarget;
+import arcadium.clientother.zombies.data.IndicatorType;
+import arcadium.clientother.zombies.data.ThreatLevel;
+import arcadium.clientother.zombies.engine.ZombiesDetectionEngine;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.network.play.server.S02PacketChat;
 
 import java.awt.Color;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -47,13 +53,24 @@ public class HUD extends Module {
     public final BooleanProperty wmShowUsername = new BooleanProperty("Watermark Username", true, () -> false);
     public final BooleanProperty wmShowRole = new BooleanProperty("Watermark Role", true, () -> false);
     
+    // Power-Up Properties
     public final BooleanProperty puShowName = new BooleanProperty("Power-Up Name", true, () -> false);
     public final BooleanProperty puShowTime = new BooleanProperty("Power-Up Time", true, () -> false);
+
+    // Threat / Boss Indicator Properties
+    public final BooleanProperty tiShowName = new BooleanProperty("Threat Name", true, () -> false);
+    public final BooleanProperty tiShowThreatLevel = new BooleanProperty("Threat Level", true, () -> false);
+    public final BooleanProperty tiShowDistance = new BooleanProperty("Threat Distance", true, () -> false);
+    public final BooleanProperty tiShowDirection = new BooleanProperty("Threat Direction", true, () -> false);
+    public final BooleanProperty tiShowHPText = new BooleanProperty("Threat HP Text", true, () -> false);
+    public final BooleanProperty tiShowHPBar = new BooleanProperty("Threat HP Bar", true, () -> false);
+
     public final BooleanProperty showGold = new BooleanProperty("Gold Indicator", true);
     public final BooleanProperty showZombiesInfo = new BooleanProperty("Zombies Info", true);
     public final BooleanProperty showTargetHUD = new BooleanProperty("TargetHUD", true);
     public final BooleanProperty showWatermark = new BooleanProperty("Watermark", true);
     public final BooleanProperty showPowerUp = new BooleanProperty("Power-Up Indicator", true);
+    public final BooleanProperty showThreatIndicator = new BooleanProperty("Threat Indicator", true);
     
     // Position Properties (Hidden from ClickGui)
     public final IntProperty rageX = new IntProperty("Rage X", 10, -4000, 4000, () -> false);
@@ -68,6 +85,8 @@ public class HUD extends Module {
     public final IntProperty watermarkY = new IntProperty("Watermark Y", 5, 0, 4000, () -> false);
     public final IntProperty powerUpX = new IntProperty("Power-Up X", 300, -4000, 4000, () -> false);
     public final IntProperty powerUpY = new IntProperty("Power-Up Y", 100, -4000, 4000, () -> false);
+    public final IntProperty threatIndicatorX = new IntProperty("Threat X", -1, -4000, 4000, () -> false); // -1 = center top
+    public final IntProperty threatIndicatorY = new IntProperty("Threat Y", -1, -4000, 4000, () -> false); // -1 = 20
     
     private arcadium.clientvisual.font.UFontRenderer getFontRenderer() {
         if (Arcadium.fontManager != null) {
@@ -85,8 +104,6 @@ public class HUD extends Module {
     private net.minecraft.entity.EntityLivingBase lastTarget = null;
     private net.minecraft.entity.EntityLivingBase lastRenderTarget = null;
     private arcadium.clientother.util.TimerUtil lastAttackTimer = new arcadium.clientother.util.TimerUtil();
-    private boolean isAnimatingOut = false;
-    private boolean targetLost = false;
 
     // Anim States
     public class HudAnimState {
@@ -136,8 +153,10 @@ public class HUD extends Module {
     private HudAnimState goldAnim = new HudAnimState();
     private HudAnimState targetAnim = new HudAnimState();
     private HudAnimState powerUpAnim = new HudAnimState();
+    private HudAnimState threatAnim = new HudAnimState();
     private String currentPowerUpName = "";
     private String currentPowerUpTime = "";
+    private IndicatorTarget lastThreatTarget = null;
 
     private void doScissorBox(float x, float y, float width, float height) {
         if (width <= 0 || height <= 0) return;
@@ -158,7 +177,7 @@ public class HUD extends Module {
             S02PacketChat chatPacket = (S02PacketChat) event.getPacket();
             String unformatted = chatPacket.getChatComponent().getUnformattedText();
             
-            if (unformatted.contains("Gold") || unformatted.contains("金钱") || unformatted.contains("gold")) {
+            if (unformatted.contains("Gold") || unformatted.contains("金钱") || unformatted.contains("金币") || unformatted.contains("gold")) {
                 Matcher m = Pattern.compile("\\+(\\d+)").matcher(unformatted);
                 int currentHitGold = 0;
                 boolean matched = false;
@@ -225,6 +244,12 @@ public class HUD extends Module {
         } else {
             powerUpAnim.setVisible(false, true);
         }
+
+        if (showThreatIndicator.getValue()) {
+            drawThreatIndicator(isDebug);
+        } else {
+            threatAnim.setVisible(false, true);
+        }
     }
     
     // --- TargetHUD Render Logic ---
@@ -236,7 +261,9 @@ public class HUD extends Module {
             return this.lastTarget;
         }
         return null;
-    }    public int getTargetHUDHeight() {
+    }
+
+    public int getTargetHUDHeight() {
         return 45;
     }
 
@@ -352,7 +379,7 @@ public class HUD extends Module {
         if (arcadium.clientmisc.auth.WebClient.isLoggedIn) {
             String role = arcadium.clientmisc.auth.WebClient.currentRole != null && !arcadium.clientmisc.auth.WebClient.currentRole.isEmpty() ? arcadium.clientmisc.auth.WebClient.currentRole : "User";
             if (wmShowUsername.getValue()) base += " | " + arcadium.clientmisc.auth.WebClient.currentUsername + " | UID: " + arcadium.clientmisc.auth.WebClient.currentUid;
-            if (wmShowRole.getValue()) base += " | " + role;
+            if (wmShowRole.getValue()) base += " | " + I18n.get(role);
         }
         return base;
     }
@@ -392,11 +419,11 @@ public class HUD extends Module {
         
         if (rbAnim.isCompletelyHidden()) return;
         
-        String rbText = "Rage";
+        String rbText = I18n.get("Rage");
         if (rb instanceof Rage) {
             Rage rage = (Rage) rb;
-            if (rbShowSwap.getValue() && rage.swap.getValue()) rbText += " | Swap";
-            if (rbShowSilentAim.getValue() && rage.silentAim.getValue()) rbText += " | SilentAim";
+            if (rbShowSwap.getValue() && rage.swap.getValue()) rbText += " | " + I18n.get("Swap");
+            if (rbShowSilentAim.getValue() && rage.silentAim.getValue()) rbText += " | " + I18n.get("SilentAim");
         }
         
         int x = rageX.getValue();
@@ -477,7 +504,7 @@ public class HUD extends Module {
         int lineRgba = new Color(r, g, b, (int)(255 * lineAlpha)).getRGB();
         int textRgba = new Color(255, 215, 0, (int)(255 * textAlpha)).getRGB();
         
-        String text = "+" + (isEditMode ? 10 : lastGold) + " Gold";
+        String text = "+" + (isEditMode ? 10 : lastGold) + (goldShowText.getValue() ? " " + I18n.get("Gold") : "");
         int textY = gy + 8;
         
         if (isRight) {
@@ -568,39 +595,45 @@ public class HUD extends Module {
             row2Y = 10;
         }
         
+        String roundLabel = info.round;
+        if (roundLabel.startsWith("Round ")) {
+            roundLabel = I18n.get("Round") + " " + roundLabel.replace("Round ", "");
+        }
+        String zombiesLeftLabel = I18n.get("Zombies Left: ") + info.zombiesLeft;
+        String diffLabel = I18n.get("Diff: ") + I18n.get(info.difficulty);
+        String areaLabel = I18n.get("Area: ") + I18n.get(info.area);
+
         if (isRight) {
             net.minecraft.client.gui.Gui.drawRect(x + width - 2, y, x + width, y + height, themeColor);
             
             if (ziShowRound.getValue()) {
-                String r = info.round;
-                getFontRenderer().drawString(r, x + width - 10 - getFontRenderer().getStringWidth(r), y + row1Y, -1);
+                getFontRenderer().drawString(roundLabel, x + width - 10 - getFontRenderer().getStringWidth(roundLabel), y + row1Y, -1);
             }
             if (ziShowZombiesLeft.getValue()) {
-                String zl = "Zombies Left: " + info.zombiesLeft;
-                getFontRenderer().drawString(zl, x + width - 10 - getFontRenderer().getStringWidth(zl), y + row2Y, -1);
+                getFontRenderer().drawString(zombiesLeftLabel, x + width - 10 - getFontRenderer().getStringWidth(zombiesLeftLabel), y + row2Y, -1);
             }
             
             if (ziShowDifficulty.getValue()) {
-                getFontRenderer().drawString("Diff: " + info.difficulty, x + 10, y + row1Y, -1);
+                getFontRenderer().drawString(diffLabel, x + 10, y + row1Y, -1);
             }
             if (ziShowArea.getValue()) {
-                getFontRenderer().drawString("Area: " + info.area, x + 10, y + row2Y, -1);
+                getFontRenderer().drawString(areaLabel, x + 10, y + row2Y, -1);
             }
         } else {
             net.minecraft.client.gui.Gui.drawRect(x, y, x + 2, y + height, themeColor);
             
             if (ziShowRound.getValue()) {
-                getFontRenderer().drawString(info.round, x + 10, y + row1Y, -1);
+                getFontRenderer().drawString(roundLabel, x + 10, y + row1Y, -1);
             }
             if (ziShowZombiesLeft.getValue()) {
-                getFontRenderer().drawString("Zombies Left: " + info.zombiesLeft, x + 10, y + row2Y, -1);
+                getFontRenderer().drawString(zombiesLeftLabel, x + 10, y + row2Y, -1);
             }
             
             if (ziShowDifficulty.getValue()) {
-                getFontRenderer().drawString("Diff: " + info.difficulty, x + 120, y + row1Y, -1);
+                getFontRenderer().drawString(diffLabel, x + 120, y + row1Y, -1);
             }
             if (ziShowArea.getValue()) {
-                getFontRenderer().drawString("Area: " + info.area, x + 120, y + row2Y, -1);
+                getFontRenderer().drawString(areaLabel, x + 120, y + row2Y, -1);
             }
         }
         
@@ -609,24 +642,25 @@ public class HUD extends Module {
         if (ziShowZombiesLeft.getValue() || ziShowArea.getValue()) currentY += 15;
         if (currentY > y + 5) currentY += 10;
 
-        
         for (arcadium.clientother.util.ZombiesInfoHelper.PlayerInfo p : info.players) {
-            boolean dead = p.goldText.equalsIgnoreCase("DEAD") || p.goldText.equalsIgnoreCase("QUIT");
+            boolean dead = p.goldText.equalsIgnoreCase("DEAD") || p.goldText.equalsIgnoreCase("QUIT") || p.goldText.contains("阵亡") || p.goldText.contains("死亡") || p.goldText.contains("离开");
             boolean isMe = p.name.equalsIgnoreCase(mc.thePlayer != null ? mc.thePlayer.getName() : "");
             
             int nameColor = dead ? new Color(255, 80, 80).getRGB() : (isMe ? new Color(80, 255, 80).getRGB() : -1);
             int goldColor = dead ? new Color(255, 80, 80).getRGB() : new Color(255, 215, 0).getRGB();
             int killsColor = new Color(170, 170, 170).getRGB();
             
+            String displayGold = dead ? (p.goldText.equalsIgnoreCase("QUIT") ? I18n.get("QUIT") : I18n.get("DEAD")) : p.goldText;
+
             if (isRight) {
                 getFontRenderer().drawString(p.name, x + width - 10 - getFontRenderer().getStringWidth(p.name), currentY, nameColor);
-                getFontRenderer().drawString(p.goldText, x + width - 10 - getFontRenderer().getStringWidth(p.goldText), currentY + 15, goldColor);
-                String kStr = p.kills + " Kills";
+                getFontRenderer().drawString(displayGold, x + width - 10 - getFontRenderer().getStringWidth(displayGold), currentY + 15, goldColor);
+                String kStr = p.kills + " " + I18n.get("Kills");
                 getFontRenderer().drawString(kStr, x + width - 70 - getFontRenderer().getStringWidth(kStr), currentY + 15, killsColor);
             } else {
                 getFontRenderer().drawString(p.name, x + 10, currentY, nameColor);
-                getFontRenderer().drawString(p.goldText, x + 10, currentY + 15, goldColor);
-                getFontRenderer().drawString(p.kills + " Kills", x + 70, currentY + 15, killsColor);
+                getFontRenderer().drawString(displayGold, x + 10, currentY + 15, goldColor);
+                getFontRenderer().drawString(p.kills + " " + I18n.get("Kills"), x + 70, currentY + 15, killsColor);
             }
             
             net.minecraft.entity.player.EntityPlayer playerEntity = isMe ? mc.thePlayer : (mc.theWorld != null ? mc.theWorld.getPlayerEntityByName(p.name) : null);
@@ -659,18 +693,17 @@ public class HUD extends Module {
     public int getRageWidth() {
         Module rb = Arcadium.moduleManager.getModule(Rage.class);
         boolean rbOn = rb != null && rb.isEnabled();
-        String rbText = "Rage";
+        String rbText = I18n.get("Rage");
         if (rb instanceof Rage) {
             Rage rage = (Rage) rb;
-            if (rbShowSwap.getValue() && rage.swap.getValue()) rbText += " | Swap";
-            if (rbShowSilentAim.getValue() && rage.silentAim.getValue()) rbText += " | SilentAim";
+            if (rbShowSwap.getValue() && rage.swap.getValue()) rbText += " | " + I18n.get("Swap");
+            if (rbShowSilentAim.getValue() && rage.silentAim.getValue()) rbText += " | " + I18n.get("SilentAim");
         }
         return getFontRenderer() != null ? getFontRenderer().getStringWidth(rbText) + 20 : 90;
     }
 
     public int getGoldWidth(boolean isEditMode) {
-        String text = (goldShowText.getValue() ? " Gold" : "");
-        text = "+" + (isEditMode ? 10 : lastGold) + text;
+        String text = "+" + (isEditMode ? 10 : lastGold) + (goldShowText.getValue() ? " " + I18n.get("Gold") : "");
         return getFontRenderer() != null ? getFontRenderer().getStringWidth(text) + 20 : 100;
     }
 
@@ -682,9 +715,9 @@ public class HUD extends Module {
             time = "0:10";
         }
         String text = "";
-        if (puShowName.getValue() && !name.isEmpty()) text += name;
+        if (puShowName.getValue() && !name.isEmpty()) text += I18n.get(name);
         if (puShowTime.getValue() && !time.isEmpty()) text += (text.isEmpty() ? "" : " ") + time;
-        if (text.isEmpty()) text = "Power-Up";
+        if (text.isEmpty()) text = I18n.get("Power-Up");
         int txtW = getFontRenderer() != null ? getFontRenderer().getStringWidth(text) : mc.fontRendererObj.getStringWidth(text);
         return txtW + 20;
     }
@@ -707,7 +740,8 @@ public class HUD extends Module {
             timeStr = "0:10";
         } else if (!rawBossName.isEmpty()) {
             String unformatted = net.minecraft.util.StringUtils.stripControlCodes(rawBossName);
-            if (unformatted.contains("0:") || unformatted.contains("Insta-Kill") || unformatted.contains("Double Gold") || unformatted.contains("Shopping Spree") || unformatted.contains("Max Ammo") || unformatted.contains("Carpenter") || unformatted.contains("Bonus gold")) {
+            if (unformatted.contains("0:") || unformatted.contains("Insta-Kill") || unformatted.contains("Double Gold") || unformatted.contains("Shopping Spree") || unformatted.contains("Max Ammo") || unformatted.contains("Carpenter") || unformatted.contains("Bonus gold")
+                    || unformatted.contains("瞬杀") || unformatted.contains("双倍") || unformatted.contains("满弹药") || unformatted.contains("木匠")) {
                 hasPowerUp = true;
                 String[] parts = unformatted.split("[:\\-]", 2);
                 if (parts.length == 2 && parts[1].trim().startsWith("0:")) {
@@ -740,9 +774,9 @@ public class HUD extends Module {
         float currentBgWidth = width * alpha;
         
         String text = "";
-        if (puShowName.getValue() && !currentPowerUpName.isEmpty()) text += currentPowerUpName;
+        if (puShowName.getValue() && !currentPowerUpName.isEmpty()) text += I18n.get(currentPowerUpName);
         if (puShowTime.getValue() && !currentPowerUpTime.isEmpty()) text += (text.isEmpty() ? "" : " ") + currentPowerUpTime;
-        if (text.isEmpty()) text = "Power-Up";
+        if (text.isEmpty()) text = I18n.get("Power-Up");
         
         int textRgba = new Color(255, 255, 255, (int)(255 * alpha)).getRGB();
         int lineRgba = ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
@@ -793,6 +827,175 @@ public class HUD extends Module {
                 org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
                 org.lwjgl.opengl.GL11.glPopMatrix();
             }
+        }
+    }
+
+    // ==========================================
+    // Boss / High Threat Indicator
+    // ==========================================
+
+    private IndicatorTarget resolveThreatTarget() {
+        IndicatorTarget primary = ZombiesDetectionEngine.getInstance().getPrimaryTarget();
+        if (primary != null) {
+            // 只要威胁等级大于等于 HIGH，或者属于 Boss / Mini-Boss
+            if (primary.threat.getPriority() >= ThreatLevel.HIGH.getPriority() || primary.type == IndicatorType.BOSS || primary.type == IndicatorType.MINI_BOSS) {
+                return primary;
+            }
+        }
+        return null;
+    }
+
+    public int getThreatIndicatorWidth(boolean isEditMode) {
+        IndicatorTarget target = isEditMode ? getDummyThreatTarget() : (lastThreatTarget != null ? lastThreatTarget : getDummyThreatTarget());
+        String name = target.displayName;
+        int baseWidth = 180;
+        if (getFontRenderer() != null) {
+            int nameW = getFontRenderer().getStringWidth(name);
+            baseWidth = Math.max(baseWidth, nameW + 80);
+        }
+        return baseWidth;
+    }
+
+    public int getThreatIndicatorHeight() {
+        return 42;
+    }
+
+    private IndicatorTarget getDummyThreatTarget() {
+        return new IndicatorTarget("BROODMOTHER", "Broodmother (母巢守护者)", 0, UUID.randomUUID(),
+                0, 0, 0, 18.5, 45.0, 0.0,
+                IndicatorType.BOSS, ThreatLevel.FINAL_BOSS, 450.0f, 500.0f, 1.0f);
+    }
+
+    public void drawThreatIndicator(boolean isEditMode) {
+        IndicatorTarget currentThreat = resolveThreatTarget();
+        if (isEditMode) {
+            lastThreatTarget = getDummyThreatTarget();
+            threatAnim.setVisible(true, true);
+        } else {
+            if (currentThreat != null) {
+                lastThreatTarget = currentThreat;
+            }
+            threatAnim.setVisible(currentThreat != null, !hudAnimations.getValue());
+        }
+
+        threatAnim.update();
+        if (threatAnim.isCompletelyHidden()) return;
+
+        IndicatorTarget renderTarget = isEditMode ? getDummyThreatTarget() : lastThreatTarget;
+        if (renderTarget == null) return;
+
+        ScaledResolution sr = new ScaledResolution(mc);
+        int width = getThreatIndicatorWidth(isEditMode);
+        int height = getThreatIndicatorHeight();
+
+        // 默认位置：屏幕正上方居中
+        if (threatIndicatorX.getValue() == -1) threatIndicatorX.setValue(sr.getScaledWidth() / 2 - width / 2);
+        if (threatIndicatorY.getValue() == -1) threatIndicatorY.setValue(20);
+
+        int x = threatIndicatorX.getValue();
+        int y = threatIndicatorY.getValue();
+
+        float lineAlpha = threatAnim.getSubProgress(0.0f, 0.35f);
+        float bgProgress = threatAnim.getSubProgress(0.2f, 0.9f);
+        float textAlpha = threatAnim.getSubProgress(0.4f, 1.0f);
+
+        int themeColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
+        int r = (themeColor >> 16) & 0xFF;
+        int g = (themeColor >> 8) & 0xFF;
+        int b = themeColor & 0xFF;
+
+        // 根据威胁等级高低调整强调线颜色 (INSTANT_FAIL 使用高亮红闪烁)
+        if (renderTarget.threat == ThreatLevel.INSTANT_FAIL) {
+            boolean flash = (System.currentTimeMillis() / 250) % 2 == 0;
+            r = 255; g = flash ? 50 : 0; b = flash ? 50 : 0;
+        } else if (renderTarget.threat == ThreatLevel.FINAL_BOSS || renderTarget.threat == ThreatLevel.BOSS) {
+            // 保留主题色
+        } else if (renderTarget.threat == ThreatLevel.CRITICAL) {
+            r = 255; g = 100; b = 50;
+        }
+
+        int lineRgba = new Color(r, g, b, (int)(255 * lineAlpha)).getRGB();
+        int textRgba = new Color(255, 255, 255, (int)(255 * textAlpha)).getRGB();
+        int hpThemeRgba = new Color(r, g, b, (int)(255 * textAlpha)).getRGB();
+
+        float healthRatio = renderTarget.maxHealth > 0 ? Math.min(Math.max(renderTarget.health / renderTarget.maxHealth, 0.0f), 1.0f) : 1.0f;
+
+        // 居中从两侧向中间展开或常规滑动展开
+        int currentBgWidth = (int)(width * bgProgress);
+        int bgStartX = x + (width - currentBgWidth) / 2;
+
+        // 绘制顶端/底端强调指示线
+        net.minecraft.client.gui.Gui.drawRect(x, y, x + width, y + 2, lineRgba);
+
+        if (currentBgWidth > 0) {
+            // 背景板
+            net.minecraft.client.gui.Gui.drawRect(bgStartX, y + 2, bgStartX + currentBgWidth, y + height, new Color(20, 20, 20, (int)(240 * textAlpha)).getRGB());
+
+            org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+            doScissorBox(bgStartX, y + 2, currentBgWidth, height - 2);
+
+            // 第一行：威胁等级 Badge + 怪物名称 + 偏角方向 + 距离
+            int row1Y = y + 6;
+            int currentX = x + 8;
+
+            if (tiShowThreatLevel.getValue()) {
+                String threatBadge = "[" + I18n.get(renderTarget.threat.name()) + "] ";
+                getFontRenderer().drawString(threatBadge, currentX, row1Y, hpThemeRgba);
+                currentX += getFontRenderer().getStringWidth(threatBadge);
+            }
+
+            if (tiShowName.getValue()) {
+                getFontRenderer().drawString(renderTarget.displayName, currentX, row1Y, textRgba);
+            }
+
+            // 右侧方位与距离指示
+            StringBuilder rightInfo = new StringBuilder();
+            if (tiShowDirection.getValue()) {
+                double angle = renderTarget.horizontalAngle;
+                if (Math.abs(angle) <= 20.0) {
+                    rightInfo.append("▲ ").append(I18n.get("FRONT")).append(" ");
+                } else if (Math.abs(angle) >= 150.0) {
+                    rightInfo.append("▼ ").append(I18n.get("BEHIND")).append(" ");
+                } else if (angle < -20.0) {
+                    rightInfo.append(String.format("◀ %.0f° ", Math.abs(angle)));
+                } else {
+                    rightInfo.append(String.format("▶ %.0f° ", Math.abs(angle)));
+                }
+            }
+
+            if (tiShowDistance.getValue()) {
+                rightInfo.append(String.format("%.1fm", renderTarget.distance));
+            }
+
+            String rStr = rightInfo.toString().trim();
+            if (!rStr.isEmpty()) {
+                int rWidth = getFontRenderer().getStringWidth(rStr);
+                getFontRenderer().drawString(rStr, x + width - 8 - rWidth, row1Y, hpThemeRgba);
+            }
+
+            // 第二行：血量进度条与血量文字
+            int barY = y + 24;
+            int barHeight = 8;
+            int barWidth = width - 16;
+            int barX = x + 8;
+
+            if (tiShowHPBar.getValue()) {
+                // 血量槽底色
+                net.minecraft.client.gui.Gui.drawRect(barX, barY, barX + barWidth, barY + barHeight, new Color(40, 40, 40, (int)(200 * textAlpha)).getRGB());
+                // 血量填充色
+                int filledWidth = (int)(barWidth * healthRatio);
+                if (filledWidth > 0) {
+                    net.minecraft.client.gui.Gui.drawRect(barX, barY, barX + filledWidth, barY + barHeight, hpThemeRgba);
+                }
+            }
+
+            if (tiShowHPText.getValue()) {
+                String hpText = String.format("%.0f / %.0f (%.0f%%)", renderTarget.health, renderTarget.maxHealth, healthRatio * 100f);
+                int hpTextW = getFontRenderer().getStringWidth(hpText);
+                getFontRenderer().drawString(hpText, x + (width - hpTextW) / 2, barY - 1, textRgba);
+            }
+
+            org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
         }
     }
 }

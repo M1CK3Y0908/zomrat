@@ -115,12 +115,25 @@ public class WsClient extends WebSocketClient {
                     syncedPlayers.putAll(newMap);
                 }
             } else if ("IRC_BROADCAST".equals(type)) {
-                String uname = json.get("username").getAsString();
-                String role = json.get("role").getAsString();
-                String msg = json.get("message").getAsString();
+                String uname = json.has("username") ? json.get("username").getAsString() : "Unknown";
+                String role = json.has("role") ? json.get("role").getAsString() : "User";
+                String msg = json.has("message") ? json.get("message").getAsString() : "";
                 ircMessages.add(new IrcMessage(uname, role, msg));
                 if (ircMessages.size() > 100) {
                     ircMessages.remove(0); // keep last 100 messages
+                }
+                
+                String roleColor = "&a";
+                if ("Admin".equalsIgnoreCase(role) || "Administrator".equalsIgnoreCase(role)) {
+                    roleColor = "&9";
+                } else if ("Dev".equalsIgnoreCase(role) || "Developer".equalsIgnoreCase(role)) {
+                    roleColor = "&c";
+                }
+                
+                String formatted = String.format("&7[IRC] %s(%s) &r&f%s&7: &f%s", roleColor, role, uname, msg);
+                Minecraft mc = Minecraft.getMinecraft();
+                if (mc != null) {
+                    mc.addScheduledTask(() -> arcadium.clientother.util.text.ChatUtil.sendFormatted(formatted));
                 }
             }
         } catch (Exception e) {
@@ -186,6 +199,10 @@ public class WsClient extends WebSocketClient {
         packet.addProperty("serverIp", serverIp);
         packet.addProperty("inGameName", ign);
         send(packet.toString());
+    }
+    
+    public boolean isAuthenticated() {
+        return authenticated;
     }
     
     public void sendIrcMessage(String text) {

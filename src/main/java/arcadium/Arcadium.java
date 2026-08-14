@@ -63,6 +63,8 @@ public class Arcadium {
         EventManager.register(delayManager);
         EventManager.register(lagManager);
         EventManager.register(moduleManager);
+        EventManager.register(new arcadium.clientmisc.aiassistant.AiGameTracker());
+        EventManager.register(arcadium.clientother.zombies.engine.ZombiesDetectionEngine.getInstance());
         moduleManager.modules.put(Rage.class, new Rage());
         moduleManager.modules.put(Chams.class, new Chams());
         moduleManager.modules.put(ESP.class, new ESP());
@@ -82,6 +84,11 @@ public class Arcadium {
         moduleManager.modules.put(ViewClip.class, new ViewClip());
         moduleManager.modules.put(BulletTrails.class, new BulletTrails());
         moduleManager.modules.put(ClientTheme.class, new ClientTheme());
+        moduleManager.modules.put(FlameTrail.class, new FlameTrail());
+        moduleManager.modules.put(PerspectiveFollowing.class, new PerspectiveFollowing());
+        moduleManager.modules.put(FreeLook.class, new FreeLook());
+        moduleManager.modules.put(FreeCam.class, new FreeCam());
+        moduleManager.modules.put(AiAssistant.class, new AiAssistant());
         for (Module module : moduleManager.modules.values()) {
             ArrayList<Property<?>> properties = new ArrayList<>();
             for (final Field field : module.getClass().getDeclaredFields()) {

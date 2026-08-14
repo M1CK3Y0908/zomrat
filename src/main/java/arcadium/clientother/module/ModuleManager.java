@@ -9,6 +9,7 @@ import arcadium.clientother.module.modules.GuiModule;
 import arcadium.clientother.module.modules.HUD;
 import arcadium.clientother.util.text.ChatUtil;
 import arcadium.clientother.util.SoundUtil;
+import arcadium.clientother.util.KeyBindUtil;
 
 import java.util.LinkedHashMap;
 
@@ -34,15 +35,13 @@ public class ModuleManager {
             if (module.getKey() != event.getKey()) {
                 continue;
             }
-            boolean shouldNotify = module.toggle();
-            shouldNotify = false; // Always disable module toggle chat alerts
-            if(module instanceof GuiModule){
-                shouldNotify = false;
-            }
-            if (shouldNotify) {
-                String status = module.isEnabled() ? "&a&lON" : "&c&lOFF";
-                String message = String.format("%s%s: %s&r", Arcadium.clientName, module.getName(), status);
-                ChatUtil.sendFormatted(message);
+            if (module.isHold()) {
+                if (!module.isEnabled()) {
+                    module.setEnabled(true);
+                    playSound();
+                }
+            } else {
+                module.toggle();
             }
         }
     }
@@ -53,6 +52,14 @@ public class ModuleManager {
             if (this.sound) {
                 this.sound = false;
                 SoundUtil.playSound("random.click");
+            }
+
+            for (Module module : this.modules.values()) {
+                if (module.isHold() && module.getKey() != 0 && module.isEnabled()) {
+                    if (!KeyBindUtil.isKeyDown(module.getKey())) {
+                        module.setEnabled(false);
+                    }
+                }
             }
         }
     }

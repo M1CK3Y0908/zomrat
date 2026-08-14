@@ -82,6 +82,13 @@ public class Config {
                             module.setHidden(hidden.getAsBoolean());
                         }
                     }
+
+                    if (object.has("hold")) {
+                        JsonElement hold = object.get("hold");
+                        if (hold != null && hold.isJsonPrimitive()) {
+                            module.setHold(hold.getAsBoolean());
+                        }
+                    }
                 }
             }
             ChatUtil.sendFormatted(String.format("%sConfig has been loaded from cloud (&a&o%s&r)&r", Arcadium.clientName, this.name));
@@ -102,6 +109,7 @@ public class Config {
                 moduleObject.addProperty("toggled", module.isEnabled());
                 moduleObject.addProperty("key", module.getKey());
                 moduleObject.addProperty("hidden", module.isHidden());
+                moduleObject.addProperty("hold", module.isHold());
 
                 ArrayList<Property<?>> list = Arcadium.propertyManager.properties.get(module.getClass());
                 if (list != null) {

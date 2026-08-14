@@ -12,6 +12,7 @@ public abstract class Module {
     protected boolean enabled;
     protected int key;
     protected boolean hidden;
+    protected boolean hold = false;
 
     public Module(String name, boolean enabled) {
         this(name, enabled, false);
@@ -22,6 +23,7 @@ public abstract class Module {
         this.enabled = this.defaultEnabled = enabled;
         this.key = this.defaultKey = 0;
         this.hidden = this.defaultHidden = hidden;
+        this.hold = false;
     }
 
     public String getName() {
@@ -89,6 +91,14 @@ public abstract class Module {
 
     public void setHidden(boolean boolean1) {
         this.hidden = boolean1;
+    }
+
+    public boolean isHold() {
+        return this.hold;
+    }
+
+    public void setHold(boolean hold) {
+        this.hold = hold;
     }
 
     public void onEnabled() {
