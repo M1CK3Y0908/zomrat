@@ -319,7 +319,7 @@ public class RageCategoryComponent extends CategoryComponent {
     
     @Override
     public void update(int mouseX, int mouseY) {
-        int currentY = 15; // 15px top margin
+        int currentY = 0; // Removed extra top margin
         for (arcadium.clientvisual.ui.Component c : modulesInCategory) {
             c.setComponentStartAt(currentY);
             c.update(mouseX, (int)(mouseY + animScroll));

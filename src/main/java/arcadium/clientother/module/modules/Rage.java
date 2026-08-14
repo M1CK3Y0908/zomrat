@@ -507,11 +507,15 @@ public class Rage extends Module {
                item == net.minecraft.init.Items.stone_hoe ||
                item == net.minecraft.init.Items.iron_hoe ||
                item == net.minecraft.init.Items.golden_hoe ||
+               item == net.minecraft.init.Items.diamond_hoe ||
+               item == net.minecraft.init.Items.wooden_shovel ||
+               item == net.minecraft.init.Items.stone_shovel ||
+               item == net.minecraft.init.Items.iron_shovel ||
                item == net.minecraft.init.Items.golden_shovel ||
-               item == net.minecraft.init.Items.diamond_pickaxe ||
-               item == net.minecraft.init.Items.flint_and_steel ||
                item == net.minecraft.init.Items.golden_pickaxe ||
-               item == net.minecraft.init.Items.wooden_shovel;     // Sniper
+               item == net.minecraft.init.Items.diamond_pickaxe ||
+               item == net.minecraft.init.Items.shears ||
+               item == net.minecraft.init.Items.flint_and_steel;
     }
 
     @EventTarget
@@ -835,6 +839,7 @@ public class Rage extends Module {
         return item instanceof net.minecraft.item.ItemHoe || 
                item instanceof net.minecraft.item.ItemPickaxe || 
                item instanceof net.minecraft.item.ItemSpade ||
+               item == net.minecraft.init.Items.shears ||
                item == net.minecraft.init.Items.flint_and_steel;
     }
     
