@@ -117,6 +117,12 @@ public class AiGameTracker {
         }
 
         StringBuilder sb = new StringBuilder();
+        arcadium.clientother.zombies.data.IndicatorTarget primary = arcadium.clientother.zombies.engine.ZombiesDetectionEngine.getInstance().getPrimaryTarget();
+        if (primary != null) {
+            sb.append(String.format("🎯【首要高危锁定】%s [%s] - 距离: %.1f格, 血量: %.0f/%.0f | ",
+                    primary.displayName, primary.threat.getDisplayName(), primary.distance, primary.health, primary.maxHealth));
+        }
+
         sb.append(String.format("25格内僵尸数量: %d只", nearbyZombies));
         if (closestDist < 999.0) {
             sb.append(String.format(", 最近威胁距离: %.1f格", closestDist));

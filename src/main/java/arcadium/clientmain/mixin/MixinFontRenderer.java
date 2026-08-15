@@ -1,6 +1,7 @@
 package arcadium.clientmain.mixin;
 
 import arcadium.Arcadium;
+import arcadium.clientother.module.modules.NameHider;
 
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraftforge.fml.relauncher.Side;
@@ -23,7 +24,7 @@ public abstract class MixinFontRenderer {
         if (Arcadium.moduleManager == null) {
             return string;
         } else {
-        return string;
+            return NameHider.format(string);
         }
     }
 
@@ -37,7 +38,7 @@ public abstract class MixinFontRenderer {
         if (Arcadium.moduleManager == null) {
             return string;
         } else {
-        return string;
+            return NameHider.format(string);
         }
     }
 

@@ -50,8 +50,9 @@ public class FreeLook extends Module {
     public static void handleMouseDelta(float dx, float dy, boolean isInvert) {
         prevCameraYaw = cameraYaw;
         prevCameraPitch = cameraPitch;
-        cameraYaw += dx * 0.15F;
-        float pitchDelta = dy * 0.15F * (isInvert ? -1.0F : 1.0F);
+        // 修正灵敏度：dx与dy已经是原版灵敏度计算后的delta，直接累加实现1:1精准平滑操作
+        cameraYaw += dx;
+        float pitchDelta = dy * (isInvert ? -1.0F : 1.0F);
         cameraPitch = MathHelper.clamp_float(cameraPitch - pitchDelta, -90.0F, 90.0F);
     }
 }

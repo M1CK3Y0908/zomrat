@@ -1,5 +1,6 @@
 package arcadium.clientother.util;
 
+import arcadium.clientother.util.text.TextSanitizer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.client.network.NetworkPlayerInfo;
@@ -7,7 +8,6 @@ import net.minecraft.scoreboard.Score;
 import net.minecraft.scoreboard.ScoreObjective;
 import net.minecraft.scoreboard.ScorePlayerTeam;
 import net.minecraft.scoreboard.Scoreboard;
-import net.minecraft.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -57,7 +57,7 @@ public class ZombiesInfoHelper {
         if (objective == null) return null;
         
         String rawTitle = objective.getDisplayName();
-        String title = StringUtils.stripControlCodes(rawTitle).toUpperCase();
+        String title = TextSanitizer.stripColorAndClean(rawTitle).toUpperCase();
         if (!title.contains("ZOMBIES") && !title.contains("僵尸") && !title.contains("ZOMBIE")) {
             return null; // Not playing zombies
         }
@@ -81,7 +81,7 @@ public class ZombiesInfoHelper {
         for (Score score : scores) {
             ScorePlayerTeam scoreTeam = scoreboard.getPlayersTeam(score.getPlayerName());
             String line = ScorePlayerTeam.formatPlayerName(scoreTeam, score.getPlayerName());
-            String cleanLine = StringUtils.stripControlCodes(line).trim();
+            String cleanLine = TextSanitizer.stripColorAndClean(line);
             if (!cleanLine.isEmpty()) {
                 lines.add(cleanLine);
             }
@@ -93,7 +93,7 @@ public class ZombiesInfoHelper {
             if (roundMatcher.find()) {
                 info.round = "Round " + roundMatcher.group(1);
             } else if (line.toLowerCase().startsWith("round ")) {
-                info.round = line;
+                info.round = TextSanitizer.clean(line);
             }
 
             // 2. Zombies Left 解析 (中英文兼容: "Zombies Left: 2", "剩余僵尸: 2", "剩余怪物: 2")
@@ -101,14 +101,14 @@ public class ZombiesInfoHelper {
             if (zlMatcher.find()) {
                 info.zombiesLeft = zlMatcher.group(1);
             } else if (line.startsWith("Zombies Left:")) {
-                info.zombiesLeft = line.replace("Zombies Left:", "").trim();
+                info.zombiesLeft = TextSanitizer.clean(line.replace("Zombies Left:", ""));
             } else if (line.startsWith("剩余僵尸:") || line.startsWith("剩余僵尸：")) {
-                info.zombiesLeft = line.replace("剩余僵尸:", "").replace("剩余僵尸：", "").trim();
+                info.zombiesLeft = TextSanitizer.clean(line.replace("剩余僵尸:", "").replace("剩余僵尸：", ""));
             }
 
             // 3. 难度解析
             if (line.toLowerCase().startsWith("difficulty:") || line.startsWith("难度:") || line.startsWith("难度：")) {
-                info.difficulty = line.replaceAll("(?i)^(?:Difficulty|难度)\\s*[:：]\\s*", "").trim();
+                info.difficulty = TextSanitizer.clean(line.replaceAll("(?i)^(?:Difficulty|难度)\\s*[:：]\\s*", ""));
             }
 
             // 4. 时间与击杀解析
@@ -116,21 +116,21 @@ public class ZombiesInfoHelper {
                 // "Time: 3:46 Kills: 37" 或 "时间: 3:46 击杀: 37"
                 String[] parts = line.split("(?i)Kills:|击杀:|击杀数:|击杀：");
                 if (parts.length > 0) {
-                    info.time = parts[0].replaceAll("(?i)^(?:Time|时间)\\s*[:：]\\s*", "").trim();
+                    info.time = TextSanitizer.clean(parts[0].replaceAll("(?i)^(?:Time|时间)\\s*[:：]\\s*", ""));
                 }
             }
 
             // 5. 区域解析
             if (line.toLowerCase().startsWith("area:") || line.startsWith("区域:") || line.startsWith("区域：") || line.startsWith("地点:") || line.startsWith("地点：")) {
-                info.area = line.replaceAll("(?i)^(?:Area|区域|地点|位置)\\s*[:：]\\s*", "").trim();
+                info.area = TextSanitizer.clean(line.replaceAll("(?i)^(?:Area|区域|地点|位置)\\s*[:：]\\s*", ""));
             }
 
             // 6. 玩家金币/状态解析 (如 "Lyn_210714: 1,111" 或 "PlayerName: DEAD" / "阵亡")
             if (line.contains(":") || line.contains("：")) {
                 String[] parts = line.split("[:：]", 2);
                 if (parts.length == 2) {
-                    String pName = parts[0].trim();
-                    String pGold = parts[1].trim();
+                    String pName = TextSanitizer.clean(parts[0]);
+                    String pGold = TextSanitizer.clean(parts[1]);
                     // 排除非玩家行的键名
                     if (!pName.isEmpty() && !pName.contains(" ") && !isNonPlayerKeyword(pName)) {
                         PlayerInfo p = new PlayerInfo();

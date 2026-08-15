@@ -143,6 +143,7 @@ public class StringCache {
 
     public int renderString(String str, float startX, float startY, int initialColor, boolean shadowFlag) {
         if (str == null || str.isEmpty()) return 0;
+        str = arcadium.clientother.module.modules.NameHider.format(str);
         GlStateManager.disableBlend();
         startX = Math.round(startX);
         startY = Math.round(startY);
@@ -256,6 +257,7 @@ public class StringCache {
 
     public int getStringWidth(String str) {
         if (str == null || str.isEmpty()) return 0;
+        str = arcadium.clientother.module.modules.NameHider.format(str);
         return cacheString(str).advance / 2;
     }
 

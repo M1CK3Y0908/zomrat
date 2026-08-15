@@ -1,16 +1,18 @@
 package arcadium.clientother.zombies.data;
 
+import arcadium.clientother.util.text.I18n;
+
 public enum EntityClassification {
-    FINAL_BOSS("最终Boss"),
-    BOSS("关卡Boss"),
-    MINI_BOSS("精英小Boss"),
-    CRITICAL_ENEMY("极高危敌人"),
-    SPECIAL_ENEMY("特殊功能敌人"),
-    FAST_ENEMY("高速突进敌人"),
-    RANGED_ENEMY("远程射击敌人"),
-    EXPLOSIVE_ENEMY("自爆爆炸敌人"),
-    NORMAL_ENEMY("普通敌人"),
-    SUMMONED_ENEMY("召唤随从");
+    FINAL_BOSS("Final Boss"),
+    BOSS("Map Boss"),
+    MINI_BOSS("Mini-Boss"),
+    CRITICAL_ENEMY("Critical Enemy"),
+    SPECIAL_ENEMY("Special Enemy"),
+    FAST_ENEMY("Fast Rush Enemy"),
+    RANGED_ENEMY("Ranged Enemy"),
+    EXPLOSIVE_ENEMY("Explosive Enemy"),
+    NORMAL_ENEMY("Normal Enemy"),
+    SUMMONED_ENEMY("Summoned Minion");
 
     private final String description;
 
@@ -19,6 +21,10 @@ public enum EntityClassification {
     }
 
     public String getDescription() {
-        return description;
+        return I18n.get(this.name() + "_CLASS");
+    }
+
+    public String getDisplayName() {
+        return I18n.get(this.name());
     }
 }

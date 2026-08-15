@@ -33,14 +33,20 @@ public class GuiEditHUD extends GuiScreen {
         if (hud.goldY.getValue() == -1) hud.goldY.setValue(sr.getScaledHeight() / 2 + 30);
         if (hud.threatIndicatorX.getValue() == -1) hud.threatIndicatorX.setValue(sr.getScaledWidth() / 2 - hud.getThreatIndicatorWidth(true) / 2);
         if (hud.threatIndicatorY.getValue() == -1) hud.threatIndicatorY.setValue(20);
+        if (hud.luckyChestX.getValue() == -1) hud.luckyChestX.setValue(sr.getScaledWidth() - hud.getLuckyChestWidth(true) - 10);
+        if (hud.luckyChestY.getValue() == -1) hud.luckyChestY.setValue(50);
+        if (hud.reviveBeaconX.getValue() == -1) hud.reviveBeaconX.setValue(sr.getScaledWidth() / 2 - hud.getReviveBeaconWidth(true) / 2);
+        if (hud.reviveBeaconY.getValue() == -1) hud.reviveBeaconY.setValue(sr.getScaledHeight() / 2 + 65);
+        if (hud.escapeHazardX.getValue() == -1) hud.escapeHazardX.setValue(sr.getScaledWidth() / 2 - hud.getEscapeHazardWidth(true) / 2);
+        if (hud.escapeHazardY.getValue() == -1) hud.escapeHazardY.setValue(72);
         
         // Dynamic width elements
         if (hud.showRage.getValue()) {
-            elements.add(new DraggableElement("Rage Indicator", hud.rageX, hud.rageY, () -> hud.getRageWidth(), () -> 22, () -> hud.drawRageIndicator(true), Arrays.asList(hud.rbShowSwap, hud.rbShowSilentAim)));
+            elements.add(new DraggableElement("Rage Indicator", hud.rageX, hud.rageY, () -> hud.getRageWidth(), () -> 24, () -> hud.drawRageIndicator(true), Arrays.asList(hud.rbShowSwap, hud.rbShowSilentAim)));
         }
         
         if (hud.showGold.getValue()) {
-            elements.add(new DraggableElement("Gold Indicator", hud.goldX, hud.goldY, () -> hud.getGoldWidth(true), () -> 25, () -> hud.drawGoldIndicator(true), Arrays.asList(hud.goldShowText)));
+            elements.add(new DraggableElement("Gold Indicator", hud.goldX, hud.goldY, () -> hud.getGoldWidth(true), () -> 24, () -> hud.drawGoldIndicator(true), Arrays.asList(hud.goldShowText)));
         }
         
         if (hud.showZombiesInfo.getValue()) {
@@ -52,15 +58,27 @@ public class GuiEditHUD extends GuiScreen {
         }
         
         if (hud.showWatermark.getValue()) {
-            elements.add(new DraggableElement("Watermark", hud.watermarkX, hud.watermarkY, () -> hud.getWatermarkWidth(), () -> 18, () -> hud.drawWatermark(true), Arrays.asList(hud.wmShowLogo, hud.wmShowFPS, hud.wmShowVersion, hud.wmShowUsername, hud.wmShowRole)));
+            elements.add(new DraggableElement("Watermark", hud.watermarkX, hud.watermarkY, () -> hud.getWatermarkWidth(), () -> 20, () -> hud.drawWatermark(true), Arrays.asList(hud.wmShowLogo, hud.wmShowFPS, hud.wmShowVersion, hud.wmShowUsername, hud.wmShowRole)));
         }
         
         if (hud.showPowerUp.getValue()) {
-            elements.add(new DraggableElement("Power-Up Indicator", hud.powerUpX, hud.powerUpY, () -> hud.getPowerUpWidth(true), () -> 22, () -> hud.drawPowerUpIndicator(true), Arrays.asList(hud.puShowName, hud.puShowTime)));
+            elements.add(new DraggableElement("Power-Up Indicator", hud.powerUpX, hud.powerUpY, () -> hud.getPowerUpWidth(true), () -> 24, () -> hud.drawPowerUpIndicator(true), Arrays.asList(hud.puShowName, hud.puShowTime)));
         }
 
         if (hud.showThreatIndicator.getValue()) {
             elements.add(new DraggableElement("Threat Indicator", hud.threatIndicatorX, hud.threatIndicatorY, () -> hud.getThreatIndicatorWidth(true), () -> hud.getThreatIndicatorHeight(), () -> hud.drawThreatIndicator(true), Arrays.asList(hud.tiShowName, hud.tiShowThreatLevel, hud.tiShowDistance, hud.tiShowDirection, hud.tiShowHPText, hud.tiShowHPBar)));
+        }
+
+        if (hud.showLuckyChest.getValue()) {
+            elements.add(new DraggableElement("Lucky Chest Indicator", hud.luckyChestX, hud.luckyChestY, () -> hud.getLuckyChestWidth(true), () -> 24, () -> hud.drawLuckyChestIndicator(true), Arrays.asList(hud.lcShowRoom, hud.lcShowDistance, hud.lcShowDirection)));
+        }
+
+        if (hud.showReviveBeacon.getValue()) {
+            elements.add(new DraggableElement("Revive Beacon Indicator", hud.reviveBeaconX, hud.reviveBeaconY, () -> hud.getReviveBeaconWidth(true), () -> 24, () -> hud.drawReviveBeaconIndicator(true), Arrays.asList(hud.reviveShowName, hud.reviveShowDistance, hud.reviveShowDirection, hud.reviveShowTimer)));
+        }
+
+        if (hud.showEscapeHazard.getValue()) {
+            elements.add(new DraggableElement("Escape & Hazard Indicator", hud.escapeHazardX, hud.escapeHazardY, () -> hud.getEscapeHazardWidth(true), () -> 24, () -> hud.drawEscapeHazardIndicator(true), Arrays.asList(hud.ehShowEscapeTimer, hud.ehShowHazardAlert)));
         }
     }
     

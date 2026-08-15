@@ -196,6 +196,18 @@ public abstract class MixinEntityPlayerSP extends MixinEntityLivingBase {
 
                 arcadium.clientmisc.aiassistant.AiClient.ask(content, aiMod.gameContext.getValue());
             }
+            return;
+        }
+
+        if (message != null && Arcadium.moduleManager != null) {
+            arcadium.clientother.module.modules.ChatBypass chatBypass = (arcadium.clientother.module.modules.ChatBypass) Arcadium.moduleManager.getModule(arcadium.clientother.module.modules.ChatBypass.class);
+            if (chatBypass != null && chatBypass.isEnabled()) {
+                String bypassed = chatBypass.processMessage(message);
+                if (!bypassed.equals(message)) {
+                    ci.cancel();
+                    net.minecraft.client.Minecraft.getMinecraft().getNetHandler().addToSendQueue(new net.minecraft.network.play.client.C01PacketChatMessage(bypassed));
+                }
+            }
         }
     }
 }

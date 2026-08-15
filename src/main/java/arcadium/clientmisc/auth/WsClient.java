@@ -71,7 +71,6 @@ public class WsClient extends WebSocketClient {
             if (instance != null) {
                 EventManager.unregister(instance);
             }
-            // Using /api/ws for consistency with backend
             instance = new WsClient(new URI(wsBase + "/api/ws"));
             EventManager.register(instance);
             instance.connect();
@@ -97,7 +96,11 @@ public class WsClient extends WebSocketClient {
             
             if ("AUTH_SUCCESS".equals(type)) {
                 authenticated = true;
-                syncDelayTicks = 400; // Send initial server join after 20s delay
+                syncDelayTicks = 5; // 快速同步：认证成功后 5 ticks (0.25s) 立即发送加入同步
+                Minecraft mc = Minecraft.getMinecraft();
+                if (mc != null) {
+                    mc.addScheduledTask(() -> arcadium.clientother.util.text.ChatUtil.sendFormatted("&7[&cArcadium&7] &a云端同步与 IRC 服务器已连接。"));
+                }
             } else if ("SYNC_PLAYERS".equals(type)) {
                 if (json.has("players")) {
                     Map<String, ClientSyncData> newMap = new ConcurrentHashMap<>();
@@ -169,7 +172,7 @@ public class WsClient extends WebSocketClient {
     
     @EventTarget
     public void onWorldLoad(LoadWorldEvent event) {
-        syncDelayTicks = 400; // 20 seconds at 20 TPS
+        syncDelayTicks = 10; // 切换世界后 0.5 秒立即重新触发服务器同步
     }
     
     @EventTarget
@@ -188,10 +191,7 @@ public class WsClient extends WebSocketClient {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.theWorld == null || mc.thePlayer == null) return;
         
-        // We use "global" because proxy IPs can isolate users.
         String serverIp = "global";
-        
-        // Use the actual in-game name instead of the session username to support Nick plugins
         String ign = mc.thePlayer.getName();
         
         JsonObject packet = new JsonObject();

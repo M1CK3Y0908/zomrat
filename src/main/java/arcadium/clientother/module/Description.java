@@ -37,6 +37,8 @@ public class Description {
         ZH_DESCRIPTIONS.put("FreeLook", "自由环视：自由旋转 360° 视角观察周围，不改变角色身体朝向、移动方向和准星。推荐开启【按住模式】配合鼠标侧键使用。");
         ZH_DESCRIPTIONS.put("FreeCam", "自由相机（灵魂出窍）：将肉身替身留在原地，视角脱体并在三维空间中穿墙自由飞行侦察。");
         ZH_DESCRIPTIONS.put("AiAssistant", "DeepSeek AI 游戏助手：在聊天栏输入 .ai <问题> 即可提问，支持感知当前血量与手持武器进行战术分析。");
+        ZH_DESCRIPTIONS.put("NameHider", "名字隐藏：在本地将你的真实名字（以及其他玩家名字）替换为你自定义的假名，录制视频与直播时防止暴露真实 ID。在 ClickGui 中直接点击输入框即可修改假名。");
+        ZH_DESCRIPTIONS.put("ChatBypass", "聊天绕过：使用同形异义特殊字符自动替换聊天中的敏感词汇与屏蔽字，自由畅聊无惧服务器聊天过滤器。");
 
         // --- Rage \u901a\u7528\u8bbe\u7f6e (Rage Settings) ---
         ZH_DESCRIPTIONS.put("SilentAim", "\u9759\u9ed8\u81ea\u7784\uff1a\u5728\u670d\u52a1\u5668\u7aef\u81ea\u52a8\u5bf9\u51c6\u654c\u4eba\u5e76\u5f00\u706b\uff0c\u4f46\u5728\u4f60\u672c\u5730\u7684\u5c4f\u5e55\u4e0a\u89c6\u89d2\u5b8c\u5168\u4e0d\u6539\u53d8\uff08\u53ef\u6b63\u5e38\u8d70\u8def\uff09\u3002");
@@ -139,6 +141,8 @@ public class Description {
         EN_DESCRIPTIONS.put("FreeLook", "FreeLook: Freely orbit your 360° camera around your character without altering movement, body rotation, or attack angles. Best used with Hold Mode on mouse side buttons.");
         EN_DESCRIPTIONS.put("FreeCam", "FreeCam: Leaves a dummy body at your origin while allowing your camera to fly freely through walls in noclip mode.");
         EN_DESCRIPTIONS.put("AiAssistant", "DeepSeek AI Assistant: Type .ai <question> in chat to ask AI, with dynamic health and weapon armory context awareness.");
+        EN_DESCRIPTIONS.put("NameHider", "NameHider: Replaces your real in-game name (and other players' names) with a custom fake name locally for streaming and recording privacy. Click the input box in ClickGui to edit.");
+        EN_DESCRIPTIONS.put("ChatBypass", "ChatBypass: Uses homoglyphic Unicode characters to bypass chat blacklists and censorship filters on servers.");
 
         // --- Rage Settings ---
         EN_DESCRIPTIONS.put("SilentAim", "Silent Aim: Aims and fires server-side without snapping your local camera view.");

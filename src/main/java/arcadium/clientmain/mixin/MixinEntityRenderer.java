@@ -52,9 +52,7 @@ public abstract class MixinEntityRenderer {
             at = {@At("HEAD")}
     )
     private void updateCameraAndRender(float float1, long long2, CallbackInfo callbackInfo) {
-        if (this.mc.thePlayer != null) {
-
-        }
+        FreeCam.onRenderFrame();
     }
 
     @Redirect(
@@ -74,8 +72,12 @@ public abstract class MixinEntityRenderer {
 
             FreeCam freeCam = (FreeCam) Arcadium.moduleManager.modules.get(FreeCam.class);
             if (freeCam != null && freeCam.isEnabled() && FreeCam.cameraEntity != null) {
-                FreeCam.cameraEntity.setAngles(yaw, pitch);
+                FreeCam.cameraEntity.rotationYaw += yaw;
+                FreeCam.cameraEntity.rotationPitch = net.minecraft.util.MathHelper.clamp_float(FreeCam.cameraEntity.rotationPitch - pitch, -90.0F, 90.0F);
+                FreeCam.cameraEntity.prevRotationYaw = FreeCam.cameraEntity.rotationYaw;
+                FreeCam.cameraEntity.prevRotationPitch = FreeCam.cameraEntity.rotationPitch;
                 FreeCam.cameraEntity.rotationYawHead = FreeCam.cameraEntity.rotationYaw;
+                FreeCam.cameraEntity.prevRotationYawHead = FreeCam.cameraEntity.rotationYaw;
                 return;
             }
         }

@@ -1,11 +1,13 @@
 package arcadium.clientother.zombies.data;
 
+import arcadium.clientother.util.text.I18n;
+
 public enum DetectionConfidence {
-    CONFIRMED("已确认(官方/权威)"),
-    VERIFIED("已实测验证"),
-    PROBABLE("高度可信"),
-    UNVERIFIED("未验证/推测"),
-    UNKNOWN("未知/未收录");
+    CONFIRMED("Confirmed (Official/Authoritative)"),
+    VERIFIED("Verified In-game"),
+    PROBABLE("Probable"),
+    UNVERIFIED("Unverified/Speculative"),
+    UNKNOWN("Unknown");
 
     private final String description;
 
@@ -14,6 +16,6 @@ public enum DetectionConfidence {
     }
 
     public String getDescription() {
-        return description;
+        return I18n.get(this.name() + "_CONFIDENCE");
     }
 }

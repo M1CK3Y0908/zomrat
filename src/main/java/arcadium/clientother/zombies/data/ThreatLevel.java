@@ -3,13 +3,13 @@ package arcadium.clientother.zombies.data;
 import arcadium.clientother.util.text.I18n;
 
 public enum ThreatLevel {
-    INSTANT_FAIL(100, "瞬灭级 (5秒必杀)"),
-    FINAL_BOSS(90, "最终Boss"),
-    BOSS(80, "主要Boss"),
-    CRITICAL(70, "极度危险"),
-    HIGH(50, "高危威胁"),
-    MEDIUM(30, "中等威胁"),
-    LOW(10, "普通威胁");
+    INSTANT_FAIL(100, "Tier 5: Instant Fail (5s Kill Window)"),
+    FINAL_BOSS(90, "Tier 4: Final Boss"),
+    BOSS(85, "Tier 4: Map Boss"),
+    CRITICAL(70, "Tier 3: Critical Threat"),
+    HIGH(50, "Tier 2: High Threat"),
+    MEDIUM(30, "Tier 1: Special Mechanism"),
+    LOW(10, "Tier 0: Common Enemy");
 
     private final int priority;
     private final String description;
@@ -24,10 +24,14 @@ public enum ThreatLevel {
     }
 
     public String getDescription() {
-        return description;
+        return I18n.get(this.name() + "_DESC");
     }
 
     public String getDisplayName() {
         return I18n.get(this.name());
+    }
+
+    public boolean isTopIndicatorEligible() {
+        return this.priority >= HIGH.priority;
     }
 }

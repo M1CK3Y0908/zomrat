@@ -2,6 +2,8 @@ package arcadium.clientmain.mixin;
 
 import arcadium.Arcadium;
 import arcadium.clientother.module.modules.Chams;
+import arcadium.clientother.module.modules.FreeCam;
+import arcadium.clientother.module.modules.FreeLook;
 import arcadium.clientother.module.modules.ViewClip;
 
 import net.minecraft.client.renderer.chunk.SetVisibility;
@@ -25,7 +27,9 @@ public abstract class MixinVisGraph {
     private void func_178606_a(CallbackInfo callbackInfo) {
         if (Arcadium.moduleManager != null) {
             if (Arcadium.moduleManager.modules.get(Chams.class).isEnabled()
-                    || Arcadium.moduleManager.modules.get(ViewClip.class).isEnabled()) {
+                    || Arcadium.moduleManager.modules.get(ViewClip.class).isEnabled()
+                    || Arcadium.moduleManager.modules.get(FreeCam.class).isEnabled()
+                    || Arcadium.moduleManager.modules.get(FreeLook.class).isEnabled()) {
                 callbackInfo.cancel();
             }
         }
@@ -39,7 +43,9 @@ public abstract class MixinVisGraph {
     private void computeVisibility(CallbackInfoReturnable<SetVisibility> callbackInfoReturnable) {
         if (Arcadium.moduleManager != null) {
             if (Arcadium.moduleManager.modules.get(Chams.class).isEnabled()
-                    || Arcadium.moduleManager.modules.get(ViewClip.class).isEnabled()) {
+                    || Arcadium.moduleManager.modules.get(ViewClip.class).isEnabled()
+                    || Arcadium.moduleManager.modules.get(FreeCam.class).isEnabled()
+                    || Arcadium.moduleManager.modules.get(FreeLook.class).isEnabled()) {
                 SetVisibility setVisibility = new SetVisibility();
                 setVisibility.setAllVisible(true);
                 callbackInfoReturnable.setReturnValue(setVisibility);

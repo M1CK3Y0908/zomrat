@@ -25,6 +25,7 @@ public class BossState {
     public int spawnRound;
     public long spawnTick;
     public long activeTicks;
+    public boolean isFinalBoss = false;
 
     public ThreatLevel threat = ThreatLevel.BOSS;
     public EntityClassification classification = EntityClassification.BOSS;

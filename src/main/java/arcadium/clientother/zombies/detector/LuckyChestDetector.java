@@ -52,6 +52,6 @@ public class LuckyChestDetector {
             String sub = msg.substring(msg.indexOf("移动至") + 3);
             return sub.replace("！", "").replace("!", "").trim();
         }
-        return "未知房间";
+        return "Unknown";
     }
 }

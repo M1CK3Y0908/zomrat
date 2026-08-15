@@ -74,6 +74,7 @@ public class Arcadium {
         moduleManager.modules.put(GuiModule.class, new GuiModule());
         moduleManager.modules.put(HUD.class, new HUD());
         moduleManager.modules.put(BabyZombieWarning.class, new BabyZombieWarning());
+        // moduleManager.modules.put(XRay.class, new XRay());
 
         moduleManager.modules.put(AutoRevive.class, new AutoRevive());
         moduleManager.modules.put(ItemESP.class, new ItemESP());
@@ -89,6 +90,8 @@ public class Arcadium {
         moduleManager.modules.put(FreeLook.class, new FreeLook());
         moduleManager.modules.put(FreeCam.class, new FreeCam());
         moduleManager.modules.put(AiAssistant.class, new AiAssistant());
+        moduleManager.modules.put(NameHider.class, new NameHider());
+        moduleManager.modules.put(ChatBypass.class, new ChatBypass());
         for (Module module : moduleManager.modules.values()) {
             ArrayList<Property<?>> properties = new ArrayList<>();
             for (final Field field : module.getClass().getDeclaredFields()) {
