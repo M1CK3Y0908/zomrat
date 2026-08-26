@@ -6,9 +6,11 @@ classpath
     "C:/Program Files/Java/jdk1.8.0_202/jre/lib/rt.jar"
     "C:/Program Files/Java/jdk1.8.0_202/jre/lib/jce.jar"
     "C:/Users/93593/.gradle/caches/essential-loom/1.8.9/de.oceanlabs.mcp.mcp_stable.1_8_9.22-1.8.9-forge-1.8.9-11.15.1.2318-1.8.9/minecraft-srg.jar"
-    "C:/Users/93593/.gradle/caches/essential-loom/1.8.9/de.oceanlabs.mcp.mcp_stable.1_8_9.22-1.8.9-forge-1.8.9-11.15.1.2318-1.8.9/minecraft-intermediary.jar"
     "C:/Users/93593/.gradle/caches/essential-loom/1.8.9/de.oceanlabs.mcp.mcp_stable.1_8_9.22-1.8.9-forge-1.8.9-11.15.1.2318-1.8.9/forge/forge-srg.jar"
+    "C:/Users/93593/.gradle/caches/essential-loom/1.8.9/de.oceanlabs.mcp.mcp_stable.1_8_9.22-1.8.9-forge-1.8.9-11.15.1.2318-1.8.9/minecraft-intermediary.jar"
     "C:/Users/93593/.gradle/caches/essential-loom/1.8.9/de.oceanlabs.mcp.mcp_stable.1_8_9.22-1.8.9-forge-1.8.9-11.15.1.2318-1.8.9/forge/forge-intermediary.jar"
+    "C:/Users/93593/.gradle/caches/modules-2/files-2.1/org.apache.bcel/bcel/6.5.0/79b1975ec0c7a6c1a15e19fb3a58cc4041b4aaea/bcel-6.5.0.jar"
+    "C:/Users/93593/.gradle/caches/modules-2/files-2.1/net.minecraftforge/fernflower/2.0-SNAPSHOT/67d785bbdf22477c158cbacb8116e29c9bced797/fernflower-2.0-SNAPSHOT.jar"
     "C:/Users/93593/.gradle/caches/modules-2/files-2.1/org.jetbrains/annotations/22.0.0/fb9bebc90794c7602e73d6ed0cb165a0c650be62/annotations-22.0.0.jar"
     "C:/Users/93593/.gradle/caches/modules-2/files-2.1/net.minecraft/launchwrapper/1.12/111e7bea9c968cdb3d06ef4632bf7ff0824d0f36/launchwrapper-1.12.jar"
     "C:/Users/93593/.gradle/caches/modules-2/files-2.1/jline/jline/2.13/2d9530d0a25daffaffda7c35037b046b627bb171/jline-2.13.jar"
@@ -71,22 +73,28 @@ classpath
     "C:/Users/93593/.gradle/caches/modules-2/files-2.1/tv.twitch/twitch-platform/6.5/5f9d1ee26257b3a33f0ca06fed335ef462af659f/twitch-platform-6.5-natives-osx.jar"
     "C:/Users/93593/.gradle/caches/modules-2/files-2.1/tv.twitch/twitch-external-platform/4.5/18215140f010c05b9f86ef6f0f8871954d2ccebf/twitch-external-platform-4.5-natives-windows-32.jar"
     "C:/Users/93593/.gradle/caches/modules-2/files-2.1/tv.twitch/twitch-external-platform/4.5/c3cde57891b935d41b6680a9c5e1502eeab76d86/twitch-external-platform-4.5-natives-windows-64.jar"
-    "C:/Program Files/JetBrains/IntelliJ IDEA 2026.2/plugins/java-decompiler/lib/java-decompiler.jar"
 ;
 
 open "D:/Google/OpenArcadium-main/build/libs/Arcadium-073026.jar";
+
+// Exclude Mod Entry Points
+exclude arcadium.clientmain.init.ClientMain;
+exclude arcadium.clientmain.init.ClientMain *;
+
+exclude dev.vonrommel.org.mod.FisProxyMod;
+exclude dev.vonrommel.org.mod.FisProxyMod *;
 
 // Exclude CoreMod Loading Plugin
 exclude arcadium.clientmain.init.FMLLoadingPlugin;
 exclude arcadium.clientmain.init.FMLLoadingPlugin *;
 
-// Exclude JNI Native Guard Bridge
-exclude arcadium.clientmisc.auth.NativeGuard;
-exclude arcadium.clientmisc.auth.NativeGuard *;
-
 // Exclude Mixins
 exclude arcadium.clientmain.mixin.*;
 exclude arcadium.clientmain.mixin.* *;
+
+// Exclude Models & Reflection Serialization
+exclude dev.vonrommel.org.model.**;
+exclude dev.vonrommel.org.model.** *;
 
 // Exclude Shadowed third-party libraries
 exclude org.spongepowered.**;
@@ -97,6 +105,9 @@ exclude org.java_websocket.** *;
 
 exclude org.slf4j.**;
 exclude org.slf4j.** *;
+
+exclude org.luaj.**;
+exclude org.luaj.** *;
 
 // Obfuscation configuration
 obfuscate

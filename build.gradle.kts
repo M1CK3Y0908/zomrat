@@ -82,6 +82,7 @@ dependencies {
     
     // Lua Scripting Engine
     shadowImpl("org.luaj:luaj-jse:3.0.1")
+    compileOnly("org.apache.bcel:bcel:6.5.0")
 }
 // Tasks:
 tasks.withType(JavaCompile::class) {
