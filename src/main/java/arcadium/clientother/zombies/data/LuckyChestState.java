@@ -8,9 +8,11 @@ public class LuckyChestState {
     public ZombiesMap map = ZombiesMap.UNKNOWN;
     public String currentRoom = "未知";
     public Vec3 position = null;
+    public double distance = -1.0;
+    public double horizontalAngle = 0.0;
 
     public boolean isOpen = false;
-    public boolean active = true;
+    public boolean active = false;
     public String lastRolledWeapon = "";
     public DetectionConfidence confidence = DetectionConfidence.CONFIRMED;
 

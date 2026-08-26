@@ -7,7 +7,7 @@ import arcadium.clientother.module.modules.*;
 import arcadium.clientvisual.ui.clickgui.components.CategoryComponent;
 import arcadium.clientvisual.ui.clickgui.components.RageCategoryComponent;
 
-import arcadium.clientother.util.render.Animation;
+import arcadium.clientvisual.render.Animation;
 import net.minecraft.client.gui.GuiScreen;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
@@ -75,6 +75,18 @@ public class ClickGui extends GuiScreen {
         renderModules.add(Arcadium.moduleManager.getModule(Radar.class));
         renderModules.add(Arcadium.moduleManager.getModule(BabyZombieWarning.class));
         renderModules.add(Arcadium.moduleManager.getModule(NameHider.class));
+        renderModules.add(Arcadium.moduleManager.getModule(SkinLayers3D.class));
+        renderModules.add(Arcadium.moduleManager.getModule(ItemPhysics.class));
+        renderModules.add(Arcadium.moduleManager.getModule(JumpCircles.class));
+        renderModules.add(Arcadium.moduleManager.getModule(KillEffect.class));
+        renderModules.add(Arcadium.moduleManager.getModule(TargetMarker.class));
+        renderModules.add(Arcadium.moduleManager.getModule(BreadCrumbs.class));
+        renderModules.add(Arcadium.moduleManager.getModule(HurtColor.class));
+        renderModules.add(Arcadium.moduleManager.getModule(Ambience.class));
+        renderModules.add(Arcadium.moduleManager.getModule(HighLight.class));
+        renderModules.add(Arcadium.moduleManager.getModule(Crosshair.class));
+        renderModules.add(Arcadium.moduleManager.getModule(ViewModel.class));
+        renderModules.add(Arcadium.moduleManager.getModule(MotionCamera.class));
 
         List<Module> playerModules = new ArrayList<>();
         playerModules.add(Arcadium.moduleManager.getModule(AutoRevive.class));
@@ -84,6 +96,7 @@ public class ClickGui extends GuiScreen {
         playerModules.add(Arcadium.moduleManager.getModule(FreeCam.class));
         playerModules.add(Arcadium.moduleManager.getModule(AiAssistant.class));
         playerModules.add(Arcadium.moduleManager.getModule(ChatBypass.class));
+        playerModules.add(Arcadium.moduleManager.getModule(VisualAntiAim.class));
 
         List<Module> themeModules = new ArrayList<>();
         themeModules.add(Arcadium.moduleManager.getModule(ClientTheme.class));
@@ -100,6 +113,7 @@ public class ClickGui extends GuiScreen {
         categoryList.add(new CategoryComponent("Player", playerModules));
         categoryList.add(new arcadium.clientvisual.ui.clickgui.components.ThemeCategoryComponent("Theme", themeModules));
         categoryList.add(new arcadium.clientvisual.ui.clickgui.components.ConfigCategoryComponent("Configs"));
+        categoryList.add(new arcadium.clientlua.gui.ScriptCategoryComponent("Scripts"));
     }
 
     public static ClickGui getInstance() {
@@ -128,7 +142,7 @@ public class ClickGui extends GuiScreen {
         motdCache = "Loading...";
         new Thread(() -> {
             try {
-                String ann = arcadium.clientmisc.auth.WebClient.getAnnouncement();
+                String ann = arcadium.clientmisc.backend.WebClient.getAnnouncement();
                 if (ann != null && !ann.isEmpty()) {
                     motdCache = ann;
                 } else {
@@ -167,8 +181,6 @@ public class ClickGui extends GuiScreen {
         
         drawMainGui(mouseX, mouseY, anim);
         
-
-        
         // Draw Debug HUD Button in bottom left
         int debugX = 10;
         int debugY = (int)(this.height / scale) - 60;
@@ -176,12 +188,14 @@ public class ClickGui extends GuiScreen {
         int debugH = 40;
         boolean debugHovered = mouseX >= debugX && mouseX <= debugX + debugW && mouseY >= debugY && mouseY <= debugY + debugH;
         
+        ClientTheme theme = ClientTheme.getInstance();
+        int themeColor = theme.getColor(System.currentTimeMillis(), 0);
+
         net.minecraft.client.gui.Gui.drawRect(debugX, debugY, debugX + debugW, debugY + debugH, new Color(30, 30, 30, 255).getRGB());
         if (debugHovered) {
             net.minecraft.client.gui.Gui.drawRect(debugX, debugY, debugX + debugW, debugY + debugH, new Color(50, 50, 50, 255).getRGB());
         }
         if (debugHudMode) {
-            int themeColor = arcadium.clientother.module.modules.ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
             net.minecraft.client.gui.Gui.drawRect(debugX, debugY + debugH - 2, debugX + debugW, debugY + debugH, themeColor);
             Arcadium.fontManager.getFont(36).drawString(I18n.get("Debug [ON]"), debugX + 16, debugY + 10, themeColor);
         } else {
@@ -225,7 +239,6 @@ public class ClickGui extends GuiScreen {
             int textAlpha = (int)(255 * tAnim);
             
             int bgColor = new Color(15, 15, 15, alpha).getRGB();
-            int themeColor = arcadium.clientother.module.modules.ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
             int r = (themeColor >> 16) & 0xFF;
             int g = (themeColor >> 8) & 0xFF;
             int b = themeColor & 0xFF;
@@ -249,24 +262,24 @@ public class ClickGui extends GuiScreen {
 
         UFontRenderer font48 = Arcadium.fontManager.getFont(36);
         UFontRenderer font36 = Arcadium.fontManager.getFont(36);
-        UFontRenderer font30 = Arcadium.fontManager.getFont(36); // Re-using font30 variable name for backwards compat but it's size 36 now
+        UFontRenderer font30 = Arcadium.fontManager.getFont(36);
 
         int navHeight = font36.getHeight() * 2;
 
+        ClientTheme theme = ClientTheme.getInstance();
+        int themeColor = theme.getColor(System.currentTimeMillis(), 0);
+
         // Main Window Background (Square)
         net.minecraft.client.gui.Gui.drawRect(windowX, windowY, windowX + windowWidth, windowY + windowHeight, new Color(16, 16, 16, 255).getRGB());
-        
         // Top edge highlight (4px, no gaps)
-        net.minecraft.client.gui.Gui.drawRect(windowX, windowY, windowX + windowWidth, windowY + 4, ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0));
+        net.minecraft.client.gui.Gui.drawRect(windowX, windowY, windowX + windowWidth, windowY + 4, themeColor);
+        // Nav bar bottom separator
+        net.minecraft.client.gui.Gui.drawRect(windowX, windowY + 4 + navHeight - 1, windowX + windowWidth, windowY + 4 + navHeight, new Color(40, 40, 40).getRGB());
 
         int navY = windowY + 4;
-
-        // Nav bar bottom separator
-        net.minecraft.client.gui.Gui.drawRect(windowX, navY + navHeight - 1, windowX + windowWidth, navY + navHeight, new Color(40, 40, 40).getRGB());
-
         float navInnerHeight = navHeight;
 
-        font48.drawString("Arcadium", windowX + 15, navY + (navInnerHeight / 2f) - (font48.getHeight() / 2f), ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0));
+        font48.drawString("Arcadium", windowX + 15, navY + (navInnerHeight / 2f) - (font48.getHeight() / 2f), themeColor);
 
         // Horizontal Nav Bar Items (Right-aligned)
         int currentX = windowX + windowWidth - 20;
@@ -290,7 +303,8 @@ public class ClickGui extends GuiScreen {
         int configColor = configSelected ? -1 : (configHovered ? new Color(220, 220, 220).getRGB() : new Color(170, 170, 170).getRGB());
         font36.drawString(configText, currentX, navY + (navInnerHeight / 2f) - (font36.getHeight() / 2f), configColor);
         if (configSelected) {
-            net.minecraft.client.gui.Gui.drawRect(currentX, navY + navHeight - 3, currentX + (int)configW, navY + navHeight, ClientTheme.getInstance().getColor(System.currentTimeMillis(), configIndex * 30L));
+            int catColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), configIndex * 30L);
+            net.minecraft.client.gui.Gui.drawRect(currentX, navY + navHeight - 3, currentX + (int)configW, navY + navHeight, catColor);
         }
 
         // Draw Theme Button
@@ -305,7 +319,8 @@ public class ClickGui extends GuiScreen {
         int themeColorCode = themeSelected ? -1 : (themeHovered ? new Color(220, 220, 220).getRGB() : new Color(170, 170, 170).getRGB());
         font36.drawString(themeText, currentX, navY + (navInnerHeight / 2f) - (font36.getHeight() / 2f), themeColorCode);
         if (themeSelected) {
-            net.minecraft.client.gui.Gui.drawRect(currentX, navY + navHeight - 3, currentX + (int)themeW, navY + navHeight, ClientTheme.getInstance().getColor(System.currentTimeMillis(), themeIndex * 30L));
+            int catColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), themeIndex * 30L);
+            net.minecraft.client.gui.Gui.drawRect(currentX, navY + navHeight - 3, currentX + (int)themeW, navY + navHeight, catColor);
         }
 
         // Draw normal categories
@@ -344,40 +359,37 @@ public class ClickGui extends GuiScreen {
         
         // Panel Background
         net.minecraft.client.gui.Gui.drawRect(windowX, panelY, windowX + windowWidth, panelY + panelH, new Color(16, 16, 16, 255).getRGB());
-        
         // Left accent line
-        int themeColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
         net.minecraft.client.gui.Gui.drawRect(windowX, panelY, windowX + 4, panelY + panelH, themeColor);
         
         // Setup Avatar if needed
-        if (arcadium.clientmisc.auth.WebClient.currentAvatarLocation == null && arcadium.clientmisc.auth.WebClient.currentAvatarImage != null) {
-            net.minecraft.client.renderer.texture.DynamicTexture dynamicTexture = new net.minecraft.client.renderer.texture.DynamicTexture(arcadium.clientmisc.auth.WebClient.currentAvatarImage);
-            arcadium.clientmisc.auth.WebClient.currentAvatarLocation = net.minecraft.client.Minecraft.getMinecraft().getTextureManager().getDynamicTextureLocation("avatar_" + arcadium.clientmisc.auth.WebClient.currentUid, dynamicTexture);
+        if (arcadium.clientmisc.backend.WebClient.currentAvatarLocation == null && arcadium.clientmisc.backend.WebClient.currentAvatarImage != null) {
+            net.minecraft.client.renderer.texture.DynamicTexture dynamicTexture = new net.minecraft.client.renderer.texture.DynamicTexture(arcadium.clientmisc.backend.WebClient.currentAvatarImage);
+            arcadium.clientmisc.backend.WebClient.currentAvatarLocation = net.minecraft.client.Minecraft.getMinecraft().getTextureManager().getDynamicTextureLocation("avatar_" + arcadium.clientmisc.backend.WebClient.currentUid, dynamicTexture);
         }
         
         // Draw Avatar
-        if (arcadium.clientmisc.auth.WebClient.currentAvatarLocation != null) {
-            net.minecraft.client.Minecraft.getMinecraft().getTextureManager().bindTexture(arcadium.clientmisc.auth.WebClient.currentAvatarLocation);
+        if (arcadium.clientmisc.backend.WebClient.currentAvatarLocation != null) {
+            net.minecraft.client.Minecraft.getMinecraft().getTextureManager().bindTexture(arcadium.clientmisc.backend.WebClient.currentAvatarLocation);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             net.minecraft.client.gui.Gui.drawModalRectWithCustomSizedTexture(windowX + 8, panelY + 5, 0, 0, 40, 40, 40, 40);
         }
         
         // Left Side: Username and UID
-        String uname = arcadium.clientmisc.auth.WebClient.currentUsername != null ? arcadium.clientmisc.auth.WebClient.currentUsername : "";
-        font36.drawString(uname, windowX + 56, panelY + 4, themeColor);
-        font30.drawString(arcadium.clientother.util.text.I18n.get("UID: ") + arcadium.clientmisc.auth.WebClient.currentUid, windowX + 56, panelY + 28, themeColor);
+        String uname = arcadium.clientmisc.backend.WebClient.currentUsername != null ? arcadium.clientmisc.backend.WebClient.currentUsername : "";
+        font36.drawString(uname, windowX + 56, panelY + 6, -1);
+        font30.drawString(arcadium.clientother.util.text.I18n.get("UID: ") + arcadium.clientmisc.backend.WebClient.currentUid, windowX + 56, panelY + 28, new Color(160, 160, 160).getRGB());
         
         // Right Side: Role and Points
-        String roleStr = arcadium.clientmisc.auth.WebClient.currentRole;
+        String roleStr = arcadium.clientmisc.backend.WebClient.currentRole;
         if (roleStr == null || roleStr.isEmpty()) roleStr = arcadium.clientother.util.text.I18n.get("User");
         else roleStr = arcadium.clientother.util.text.I18n.get(roleStr);
         float roleWidth = font36.getStringWidth(roleStr);
-        font36.drawString(roleStr, windowX + windowWidth - 8 - roleWidth, panelY + 4, themeColor);
+        font36.drawString(roleStr, windowX + windowWidth - 10 - roleWidth, panelY + 6, themeColor);
         
-        String pointsStr = arcadium.clientother.util.text.I18n.get("Pts: ") + arcadium.clientmisc.auth.WebClient.currentPoints;
+        String pointsStr = arcadium.clientother.util.text.I18n.get("Pts: ") + arcadium.clientmisc.backend.WebClient.currentPoints;
         float pointsWidth = font30.getStringWidth(pointsStr);
-        font30.drawString(pointsStr, windowX + windowWidth - 8 - pointsWidth, panelY + 28, themeColor);
-
+        font30.drawString(pointsStr, windowX + windowWidth - 10 - pointsWidth, panelY + 28, new Color(255, 200, 50).getRGB());
 
         GL11.glPopMatrix();
 

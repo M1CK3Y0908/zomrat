@@ -42,6 +42,20 @@ public class GuiConfig {
                 if (hudObj.has("targetHUDY")) hud.targetHUDY.setValue(hudObj.get("targetHUDY").getAsInt());
                 if (hudObj.has("watermarkX")) hud.watermarkX.setValue(hudObj.get("watermarkX").getAsInt());
                 if (hudObj.has("watermarkY")) hud.watermarkY.setValue(hudObj.get("watermarkY").getAsInt());
+                if (hudObj.has("powerUpX")) hud.powerUpX.setValue(hudObj.get("powerUpX").getAsInt());
+                if (hudObj.has("powerUpY")) hud.powerUpY.setValue(hudObj.get("powerUpY").getAsInt());
+                if (hudObj.has("threatIndicatorX")) hud.threatIndicatorX.setValue(hudObj.get("threatIndicatorX").getAsInt());
+                if (hudObj.has("threatIndicatorY")) hud.threatIndicatorY.setValue(hudObj.get("threatIndicatorY").getAsInt());
+                if (hudObj.has("luckyChestX")) hud.luckyChestX.setValue(hudObj.get("luckyChestX").getAsInt());
+                if (hudObj.has("luckyChestY")) hud.luckyChestY.setValue(hudObj.get("luckyChestY").getAsInt());
+                if (hudObj.has("reviveBeaconX")) hud.reviveBeaconX.setValue(hudObj.get("reviveBeaconX").getAsInt());
+                if (hudObj.has("reviveBeaconY")) hud.reviveBeaconY.setValue(hudObj.get("reviveBeaconY").getAsInt());
+                if (hudObj.has("escapeHazardX")) hud.escapeHazardX.setValue(hudObj.get("escapeHazardX").getAsInt());
+                if (hudObj.has("escapeHazardY")) hud.escapeHazardY.setValue(hudObj.get("escapeHazardY").getAsInt());
+
+                if (mc != null) {
+                    hud.clampAllToSafetyZone(new net.minecraft.client.gui.ScaledResolution(mc));
+                }
             }
 
             if (jsonObject.has("ClickGui")) {
@@ -76,6 +90,16 @@ public class GuiConfig {
                 hudObj.addProperty("targetHUDY", hud.targetHUDY.getValue());
                 hudObj.addProperty("watermarkX", hud.watermarkX.getValue());
                 hudObj.addProperty("watermarkY", hud.watermarkY.getValue());
+                hudObj.addProperty("powerUpX", hud.powerUpX.getValue());
+                hudObj.addProperty("powerUpY", hud.powerUpY.getValue());
+                hudObj.addProperty("threatIndicatorX", hud.threatIndicatorX.getValue());
+                hudObj.addProperty("threatIndicatorY", hud.threatIndicatorY.getValue());
+                hudObj.addProperty("luckyChestX", hud.luckyChestX.getValue());
+                hudObj.addProperty("luckyChestY", hud.luckyChestY.getValue());
+                hudObj.addProperty("reviveBeaconX", hud.reviveBeaconX.getValue());
+                hudObj.addProperty("reviveBeaconY", hud.reviveBeaconY.getValue());
+                hudObj.addProperty("escapeHazardX", hud.escapeHazardX.getValue());
+                hudObj.addProperty("escapeHazardY", hud.escapeHazardY.getValue());
                 object.add("HUD", hudObj);
             }
 

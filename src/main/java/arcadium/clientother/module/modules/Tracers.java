@@ -7,7 +7,7 @@ import arcadium.clientmisc.event.impl.Render2DEvent;
 import arcadium.clientmisc.event.impl.Render3DEvent;
 import arcadium.clientmain.mixin.IAccessorMinecraft;
 import arcadium.clientother.module.Module;
-import arcadium.clientother.util.render.RenderUtil;
+import arcadium.clientvisual.render.RenderUtil;
 import arcadium.clientother.util.RotationUtil;
 import arcadium.clientother.util.TeamUtil;
 import arcadium.clientother.property.properties.BooleanProperty;

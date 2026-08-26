@@ -51,4 +51,14 @@ public abstract class MixinGuiIngameForge {
     private int renderExperienceLevel(EntityPlayerSP entityPlayerSP) {
         return entityPlayerSP.experienceLevel;
     }
+
+    @Inject(method = "renderCrosshairs", at = @At("HEAD"), cancellable = true, remap = false)
+    private void onRenderCrosshairs(int width, int height, CallbackInfo ci) {
+        if (Arcadium.moduleManager != null) {
+            arcadium.clientother.module.modules.Crosshair crosshair = (arcadium.clientother.module.modules.Crosshair) Arcadium.moduleManager.getModule(arcadium.clientother.module.modules.Crosshair.class);
+            if (crosshair != null && crosshair.isEnabled()) {
+                ci.cancel();
+            }
+        }
+    }
 }

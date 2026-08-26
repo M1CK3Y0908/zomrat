@@ -67,16 +67,19 @@ public class UFontRenderer extends FontRenderer {
 
     @Override
     public int drawStringWithShadow(String text, float x, float y, int color) {
+        if ((color & 0xFF000000) == 0) color |= 0xFF000000;
         stringCache.renderString(text, x + 1.0f, y + 1.0f, 0xBF000000, false);
         return stringCache.renderString(text, x, y, color, false);
     }
 
     public int drawString(String text, float x, float y, int color) {
+        if ((color & 0xFF000000) == 0) color |= 0xFF000000;
         return drawString(text, x, y, color, false);
     }
 
     @Override
     public int drawString(String text, float x, float y, int color, boolean dropShadow) {
+        if ((color & 0xFF000000) == 0) color |= 0xFF000000;
         if (dropShadow) {
             stringCache.renderString(text, x + 0.5f, y + 0.5f, 0xBF000000, false);
         }

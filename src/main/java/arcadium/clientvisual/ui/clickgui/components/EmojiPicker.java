@@ -1,7 +1,7 @@
 package arcadium.clientvisual.ui.clickgui.components;
 
-import arcadium.clientother.util.font.EmojiManager;
-import arcadium.clientother.util.render.RenderUtil;
+import arcadium.clientvisual.font.EmojiManager;
+import arcadium.clientvisual.render.RenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import org.lwjgl.input.Mouse;

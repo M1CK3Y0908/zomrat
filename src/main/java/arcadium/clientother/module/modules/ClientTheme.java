@@ -2,7 +2,7 @@ package arcadium.clientother.module.modules;
 
 import arcadium.clientother.module.Module;
 import arcadium.clientother.property.properties.*;
-import arcadium.clientother.util.render.ColorUtil;
+import arcadium.clientvisual.render.ColorUtil;
 
 import java.awt.Color;
 
@@ -10,6 +10,7 @@ public class ClientTheme extends Module {
     public final ModeProperty colorMode = new ModeProperty(
             "Color Mode", 0, new String[]{"SINGLE", "RAINBOW", "CHROMA", "ASTOLFO", "CUSTOM1", "CUSTOM12", "CUSTOM123"}
     );
+
     public final ModeProperty fontMode = new ModeProperty(
             "Font", 1, new String[]{"Minecraft", "MiSans-Regular", "MiSans-Normal", "MiSans-Medium", "MiSans-Semibold", "MiSans-Demibold", "MiSans-Bold", "MiSans-Heavy", "MiSans-Light", "MiSans-ExtraLight", "MiSans-Thin"}
     );

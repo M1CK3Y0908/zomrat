@@ -7,7 +7,7 @@ import arcadium.clientvisual.ui.ClickGui;
 import arcadium.clientvisual.ui.Component;
 import arcadium.clientvisual.ui.clickgui.callback.GuiInput;
 import arcadium.clientvisual.ui.clickgui.dataset.Slider;
-import arcadium.clientother.util.render.RenderUtil;
+import arcadium.clientvisual.render.RenderUtil;
 import arcadium.clientother.util.text.I18n;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -93,8 +93,11 @@ public class SliderComponent implements Component {
         int y = parentModule.category.getY() + offsetY + 10;
         int width = parentModule.category.getWidth() - 20;
         boolean hovered = mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + getHeight();
-        if (hovered && arcadium.clientother.module.Description.getPropertyDescription(parentModule.mod.getName(), slider.getName()) != null) {
-            arcadium.clientvisual.ui.ClickGui.currentTooltip = arcadium.clientother.module.Description.getPropertyDescription(parentModule.mod.getName(), slider.getName());
+        if (hovered) {
+            String desc = I18n.getPropertyDescription(parentModule.mod.getName(), slider.getName());
+            if (desc != null && !desc.isEmpty()) {
+                arcadium.clientvisual.ui.ClickGui.currentTooltip = desc;
+            }
         }
 
         int maxSliderWidth = (width - 20) / 2;

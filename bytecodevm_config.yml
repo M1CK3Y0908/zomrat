@@ -33,10 +33,10 @@ superInstructionMinFrequency: 2
 vmCount: 4
 includes:
   all:
-    - "arcadium/clientmisc/auth/*"
-    - "arcadium.clientmisc.auth.*"
-    - "arcadium/clientmisc/auth/* *(*)*"
-    - "arcadium.clientmisc.auth.* *(*)*"
+    - "arcadium/clientmisc/backend/*"
+    - "arcadium.clientmisc.backend.*"
+    - "arcadium/clientmisc/backend/* *(*)*"
+    - "arcadium.clientmisc.backend.* *(*)*"
   superInstruction: []
 exclusions:
   all:
@@ -44,15 +44,15 @@ exclusions:
     - "arcadium/clientother/module/* *(*)*"
     - "arcadium.clientmain.mixin.* *(*)*"
     - "arcadium.clientother.module.* *(*)*"
-    - "arcadium/clientmisc/auth/WebClient *lambda$*(*)*"
-    - "arcadium.clientmisc.auth.WebClient *lambda$*(*)*"
-    - "arcadium/clientmisc/auth/WebClient login*(*)*"
-    - "arcadium.clientmisc.auth.WebClient login*(*)*"
-    - "arcadium/clientmisc/auth/WebClient startHeartbeat*(*)*"
-    - "arcadium.clientmisc.auth.WebClient startHeartbeat*(*)*"
-    - "arcadium/clientmisc/auth/WebClient <clinit>*(*)*"
-    - "arcadium.clientmisc.auth.WebClient <clinit>*(*)*"
-    - "arcadium/clientmisc/auth/NativeGuard <clinit>*(*)*"
-    - "arcadium.clientmisc.auth.NativeGuard <clinit>*(*)*"
-    - "arcadium/clientmisc/auth/WebClient <init>*(*)*"
-    - "arcadium.clientmisc.auth.WebClient <init>*(*)*"
+    - "arcadium/clientmisc/backend/WebClient *lambda$*(*)*"
+    - "arcadium.clientmisc.backend.WebClient *lambda$*(*)*"
+    - "arcadium/clientmisc/backend/WebClient login*(*)*"
+    - "arcadium.clientmisc.backend.WebClient login*(*)*"
+    - "arcadium/clientmisc/backend/WebClient startHeartbeat*(*)*"
+    - "arcadium.clientmisc.backend.WebClient startHeartbeat*(*)*"
+    - "arcadium/clientmisc/backend/WebClient <clinit>*(*)*"
+    - "arcadium.clientmisc.backend.WebClient <clinit>*(*)*"
+    - "arcadium/clientmisc/backend/NativeGuard <clinit>*(*)*"
+    - "arcadium.clientmisc.backend.NativeGuard <clinit>*(*)*"
+    - "arcadium/clientmisc/backend/WebClient <init>*(*)*"
+    - "arcadium.clientmisc.backend.WebClient <init>*(*)*"

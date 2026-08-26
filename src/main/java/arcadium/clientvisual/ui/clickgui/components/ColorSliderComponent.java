@@ -30,7 +30,7 @@ public class ColorSliderComponent implements Component {
         int width = parentModule.category.getWidth() - 20;
 
         UFontRenderer font = Arcadium.fontManager.getFont(36);
-        font.drawString(property.getName().replace("-", " ") + ": " + ChatColors.formatColor(property.formatValue()), x + 10, y + 4, -1);
+        font.drawString(arcadium.clientother.util.text.I18n.get(property.getName().replace("-", " ")) + ": " + ChatColors.formatColor(property.formatValue()), x + 10, y + 4, -1);
 
         if (!dragging2D && !draggingHue) {
             Color color = new Color(property.getValue());
@@ -134,9 +134,13 @@ public class ColorSliderComponent implements Component {
         int x = parentModule.category.getX() + 10;
         int y = parentModule.category.getY() + offsetY + 10;
         int width = parentModule.category.getWidth() - 20;
-        boolean hovered = mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + getHeight();
-        if (hovered && property.getDescription() != null) {
-            arcadium.clientvisual.ui.ClickGui.currentTooltip = property.getDescription();
+
+        boolean hovered = mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + 30;
+        if (hovered) {
+            String desc = arcadium.clientother.util.text.I18n.getPropertyDescription(parentModule.mod.getName(), property.getName());
+            if (desc != null && !desc.isEmpty()) {
+                arcadium.clientvisual.ui.ClickGui.currentTooltip = desc;
+            }
         }
 
         int pickerY = y + 32;

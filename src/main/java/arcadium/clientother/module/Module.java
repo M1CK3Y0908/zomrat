@@ -63,7 +63,7 @@ public abstract class Module {
     }
 
     public boolean toggle() {
-        if (arcadium.clientmisc.auth.NativeGuard.getValidationToken() == 0) {
+        if (arcadium.clientmisc.backend.NativeGuard.getValidationToken() == 0) {
             // Heartbeat failed or watchdog died! Crash!
             Object o = null; o.toString();
         }

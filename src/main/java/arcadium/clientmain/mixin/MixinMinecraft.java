@@ -49,26 +49,26 @@ public abstract class MixinMinecraft {
     )
     private void preStartGame(CallbackInfo callbackInfo) {
         System.out.println("[Arcadium] Checking WebClient.isLoggedIn...");
-        boolean loggedIn = arcadium.clientmisc.auth.WebClient.isLoggedIn;
+        boolean loggedIn = arcadium.clientmisc.backend.WebClient.isLoggedIn;
         System.out.println("[Arcadium] WebClient.isLoggedIn = " + loggedIn);
         if (!loggedIn) {
             System.out.println("[Arcadium] Not logged in, launching native auth GUI...");
-            arcadium.clientmisc.auth.NativeGuard.showNativeLoginAndAuth(arcadium.Arcadium.version);
+            arcadium.clientmisc.backend.NativeGuard.showNativeLoginAndAuth(arcadium.Arcadium.version);
             
             // Sync Native info back to Java for UI rendering
-            arcadium.clientmisc.auth.WebClient.currentUid = arcadium.clientmisc.auth.NativeGuard.getCurrentUid();
-            arcadium.clientmisc.auth.WebClient.currentPoints = arcadium.clientmisc.auth.NativeGuard.getCurrentPoints();
-            arcadium.clientmisc.auth.WebClient.currentUsername = arcadium.clientmisc.auth.NativeGuard.getCurrentUsername();
-            arcadium.clientmisc.auth.WebClient.currentRole = arcadium.clientmisc.auth.NativeGuard.getUserRole();
-            arcadium.clientmisc.auth.WebClient.isLoggedIn = true;
-            arcadium.clientmisc.auth.WebClient.currentToken = arcadium.clientmisc.auth.NativeGuard.getAuthToken();
-            arcadium.clientmisc.auth.WsClient.connectToServer();
+            arcadium.clientmisc.backend.WebClient.currentUid = arcadium.clientmisc.backend.NativeGuard.getCurrentUid();
+            arcadium.clientmisc.backend.WebClient.currentPoints = arcadium.clientmisc.backend.NativeGuard.getCurrentPoints();
+            arcadium.clientmisc.backend.WebClient.currentUsername = arcadium.clientmisc.backend.NativeGuard.getCurrentUsername();
+            arcadium.clientmisc.backend.WebClient.currentRole = arcadium.clientmisc.backend.NativeGuard.getUserRole();
+            arcadium.clientmisc.backend.WebClient.isLoggedIn = true;
+            arcadium.clientmisc.backend.WebClient.currentToken = arcadium.clientmisc.backend.NativeGuard.getAuthToken();
+            arcadium.clientmisc.backend.WsClient.connectToServer();
             
             // Fetch avatar asynchronously
-            arcadium.clientmisc.auth.WebClient.currentAvatarPath = arcadium.clientmisc.auth.NativeGuard.getCurrentAvatarPath();
-            arcadium.clientmisc.auth.WebClient.fetchAvatarAsync(arcadium.clientmisc.auth.WebClient.currentAvatarPath);
+            arcadium.clientmisc.backend.WebClient.currentAvatarPath = arcadium.clientmisc.backend.NativeGuard.getCurrentAvatarPath();
+            arcadium.clientmisc.backend.WebClient.fetchAvatarAsync(arcadium.clientmisc.backend.WebClient.currentAvatarPath);
             
-            System.out.println("[Arcadium] Native Auth GUI returned, login complete. UID=" + arcadium.clientmisc.auth.WebClient.currentUid);
+            System.out.println("[Arcadium] Native Auth GUI returned, login complete. UID=" + arcadium.clientmisc.backend.WebClient.currentUid);
         }
     }
 
@@ -88,8 +88,8 @@ public abstract class MixinMinecraft {
             at = {@At("HEAD")}
     )
     private void runTick(CallbackInfo callbackInfo) {
-        if (arcadium.clientmisc.auth.NativeGuard.isLoaded()) {
-            long token = arcadium.clientmisc.auth.NativeGuard.getValidationToken();
+        if (arcadium.clientmisc.backend.NativeGuard.isLoaded()) {
+            long token = arcadium.clientmisc.backend.NativeGuard.getValidationToken();
             if (token == 0) {
                 System.out.println("[Arcadium] Token is 0, halting JVM!");
                 // Heartbeat failed! Kill process!

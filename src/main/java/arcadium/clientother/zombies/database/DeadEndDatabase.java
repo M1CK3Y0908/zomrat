@@ -77,6 +77,10 @@ public class DeadEndDatabase {
                     "Dead End #2 threat: targeted piercing high damage laser beam"),
 
             // Tier 2: High Threat
+            new EnemyDef("ENDERMITE", "Endermite", ThreatLevel.HIGH, EntityClassification.FAST_ENEMY, EnemyFamily.ZOMBIE_BASE,
+                    "Spawned by Ender Zombies: small hitbox, fast movement speed and melee swarm"),
+            new EnemyDef("BABY_ZOMBIE", "Baby Zombie", ThreatLevel.HIGH, EntityClassification.FAST_ENEMY, EnemyFamily.ZOMBIE_BASE,
+                    "High movement speed and agile gap closer"),
             new EnemyDef("LIL_BOMBIE", "Li'l Bombie", ThreatLevel.HIGH, EntityClassification.EXPLOSIVE_ENEMY, EnemyFamily.ZOMBIE_BASE,
                     "High explosion damage on contact or death"),
             new EnemyDef("SKELEFISH", "Skelefish", ThreatLevel.HIGH, EntityClassification.RANGED_ENEMY, EnemyFamily.SKELETON,

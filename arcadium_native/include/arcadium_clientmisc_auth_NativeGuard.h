@@ -12,7 +12,7 @@ extern "C" {
  * Method:    initializeAndAuth
  * Signature: (Ljava/lang/String;Ljava/lang/String;)I
  */
-JNIEXPORT jint JNICALL Java_arcadium_clientmisc_auth_NativeGuard_initializeAndAuth
+JNIEXPORT jint JNICALL Java_arcadium_clientmisc_backend_NativeGuard_initializeAndAuth
   (JNIEnv *, jclass, jstring, jstring);
 
 /*
@@ -20,7 +20,7 @@ JNIEXPORT jint JNICALL Java_arcadium_clientmisc_auth_NativeGuard_initializeAndAu
  * Method:    getMOTD
  * Signature: ()Ljava/lang/String;
  */
-JNIEXPORT jstring JNICALL Java_arcadium_clientmisc_auth_NativeGuard_getMOTD
+JNIEXPORT jstring JNICALL Java_arcadium_clientmisc_backend_NativeGuard_getMOTD
   (JNIEnv *, jclass);
 
 /*
@@ -28,7 +28,7 @@ JNIEXPORT jstring JNICALL Java_arcadium_clientmisc_auth_NativeGuard_getMOTD
  * Method:    getUserRole
  * Signature: ()Ljava/lang/String;
  */
-JNIEXPORT jstring JNICALL Java_arcadium_clientmisc_auth_NativeGuard_getUserRole
+JNIEXPORT jstring JNICALL Java_arcadium_clientmisc_backend_NativeGuard_getUserRole
   (JNIEnv *, jclass);
 
 /*
@@ -36,7 +36,7 @@ JNIEXPORT jstring JNICALL Java_arcadium_clientmisc_auth_NativeGuard_getUserRole
  * Method:    sendIrcMessage
  * Signature: (Ljava/lang/String;)V
  */
-JNIEXPORT void JNICALL Java_arcadium_clientmisc_auth_NativeGuard_sendIrcMessage
+JNIEXPORT void JNICALL Java_arcadium_clientmisc_backend_NativeGuard_sendIrcMessage
   (JNIEnv *, jclass, jstring);
 
 /*
@@ -44,7 +44,7 @@ JNIEXPORT void JNICALL Java_arcadium_clientmisc_auth_NativeGuard_sendIrcMessage
  * Method:    getSyncedPlayersJson
  * Signature: ()Ljava/lang/String;
  */
-JNIEXPORT jstring JNICALL Java_arcadium_clientmisc_auth_NativeGuard_getSyncedPlayersJson
+JNIEXPORT jstring JNICALL Java_arcadium_clientmisc_backend_NativeGuard_getSyncedPlayersJson
   (JNIEnv *, jclass);
 
 /*
@@ -52,7 +52,7 @@ JNIEXPORT jstring JNICALL Java_arcadium_clientmisc_auth_NativeGuard_getSyncedPla
  * Method:    getValidationToken
  * Signature: ()J
  */
-JNIEXPORT jlong JNICALL Java_arcadium_clientmisc_auth_NativeGuard_getValidationToken
+JNIEXPORT jlong JNICALL Java_arcadium_clientmisc_backend_NativeGuard_getValidationToken
   (JNIEnv *, jclass);
 
 #ifdef __cplusplus

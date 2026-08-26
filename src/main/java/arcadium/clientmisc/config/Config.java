@@ -6,6 +6,7 @@ import arcadium.clientmain.mixin.IAccessorMinecraft;
 import arcadium.clientother.module.Module;
 import arcadium.clientother.util.text.ChatUtil;
 import arcadium.clientother.property.Property;
+import arcadium.clientother.module.modules.HUD;
 import net.minecraft.client.Minecraft;
 
 import java.io.*;
@@ -30,7 +31,7 @@ public class Config {
 
     public void load() {
         try {
-            String jsonString = arcadium.clientmisc.auth.WebClient.downloadConfig(this.name);
+            String jsonString = arcadium.clientmisc.backend.WebClient.downloadConfig(this.name);
             if (jsonString == null || jsonString.isEmpty()) {
                 ChatUtil.sendFormatted(String.format("%sConfig not found on cloud (&c&o%s&r). Creating default config...&r", Arcadium.clientName, this.name));
                 save();
@@ -91,6 +92,49 @@ public class Config {
                     }
                 }
             }
+
+            // Load Lua Scripts Properties (with graceful fallback if script is missing)
+            if (jsonObject.has("scripts") && jsonObject.get("scripts").isJsonObject()) {
+                JsonObject scriptsObj = jsonObject.getAsJsonObject("scripts");
+                for (java.util.Map.Entry<String, JsonElement> entry : scriptsObj.entrySet()) {
+                    String scriptName = entry.getKey();
+                    if (!entry.getValue().isJsonObject()) continue;
+                    JsonObject scriptData = entry.getValue().getAsJsonObject();
+
+                    arcadium.clientlua.LuaScript foundScript = null;
+                    if (arcadium.clientlua.ScriptManager.getInstance() != null) {
+                        for (arcadium.clientlua.LuaScript s : arcadium.clientlua.ScriptManager.getInstance().getScripts()) {
+                            if (s.getName().equalsIgnoreCase(scriptName) || (s.getFile() != null && s.getFile().getName().equalsIgnoreCase(scriptName + ".lua"))) {
+                                foundScript = s;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (foundScript != null) {
+                        // Apply properties to existing script
+                        for (Property<?> prop : foundScript.getProperties()) {
+                            if (scriptData.has(prop.getName())) {
+                                try {
+                                    prop.read(scriptData);
+                                } catch (Exception ignored) {}
+                            }
+                        }
+                        if (scriptData.has("enabled")) {
+                            foundScript.setEnabled(scriptData.get("enabled").getAsBoolean());
+                        }
+                    } else {
+                        // Cache preset gracefully for when script is loaded later
+                        ConfigManager.cacheScriptPreset(scriptName, scriptData);
+                    }
+                }
+            }
+
+            HUD hud = (HUD) Arcadium.moduleManager.getModule(HUD.class);
+            if (hud != null && mc != null) {
+                hud.clampAllToSafetyZone(new net.minecraft.client.gui.ScaledResolution(mc));
+            }
+
             ChatUtil.sendFormatted(String.format("%sConfig has been loaded from cloud (&a&o%s&r)&r", Arcadium.clientName, this.name));
         } catch (JsonSyntaxException e) {
             ChatUtil.sendFormatted(String.format("%sConfig has invalid JSON syntax (&c&o%s&r)&r", Arcadium.clientName, this.name));
@@ -104,6 +148,8 @@ public class Config {
     public void save() {
         try {
             JsonObject object = new JsonObject();
+
+            // Save Modules
             for (Module module : Arcadium.moduleManager.modules.values()) {
                 JsonObject moduleObject = new JsonObject();
                 moduleObject.addProperty("toggled", module.isEnabled());
@@ -124,8 +170,24 @@ public class Config {
                 object.add(module.getName(), moduleObject);
             }
 
+            // Save Lua Scripts and their dynamic properties
+            if (arcadium.clientlua.ScriptManager.getInstance() != null) {
+                JsonObject scriptsObj = new JsonObject();
+                for (arcadium.clientlua.LuaScript script : arcadium.clientlua.ScriptManager.getInstance().getScripts()) {
+                    JsonObject scriptData = new JsonObject();
+                    scriptData.addProperty("enabled", script.isEnabled());
+                    for (Property<?> prop : script.getProperties()) {
+                        try {
+                            prop.write(scriptData);
+                        } catch (Exception ignored) {}
+                    }
+                    scriptsObj.add(script.getName(), scriptData);
+                }
+                object.add("scripts", scriptsObj);
+            }
+
             String jsonString = gson.toJson(object);
-            boolean success = arcadium.clientmisc.auth.WebClient.uploadConfig(this.name, jsonString);
+            boolean success = arcadium.clientmisc.backend.WebClient.uploadConfig(this.name, jsonString);
             
             if (success) {
                 ChatUtil.sendFormatted(String.format("%sConfig has been saved to cloud (&a&o%s&r)&r", Arcadium.clientName, this.name));

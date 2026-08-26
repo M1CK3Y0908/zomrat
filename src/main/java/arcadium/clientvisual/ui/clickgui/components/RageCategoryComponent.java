@@ -10,7 +10,7 @@ import arcadium.clientvisual.font.UFontRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.RenderHelper;
-import net.minecraft.client.resources.I18n;
+import arcadium.clientother.util.text.I18n;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import org.lwjgl.opengl.GL11;
@@ -133,15 +133,12 @@ public class RageCategoryComponent extends CategoryComponent {
         if (scroll < 0) scroll = 0;
         animScroll += (scroll - animScroll) * 0.2;
         
-        ScaledResolution sr = new ScaledResolution(Minecraft.getMinecraft());
         int themeScaleSetting = arcadium.clientother.module.modules.ClientTheme.getInstance().clickGuiScale.getValue();
         float userScale = 1.0f;
         if (themeScaleSetting == 0) userScale = 0.5f;
         else if (themeScaleSetting == 1) userScale = 1.0f;
         else if (themeScaleSetting == 2) userScale = 1.5f;
         else if (themeScaleSetting == 3) userScale = 2.0f;
-        float customScale = (1.0f / sr.getScaleFactor()) * userScale;
-        double scale = sr.getScaleFactor() * customScale;
         
         UFontRenderer font = Arcadium.fontManager.getFont(36);
         
@@ -179,11 +176,13 @@ public class RageCategoryComponent extends CategoryComponent {
         if (tabScroll < 0) tabScroll = 0;
         animTabScroll += (tabScroll - animTabScroll) * 0.2;
         
+        ClientTheme theme = ClientTheme.getInstance();
+
         // --- DRAW LEFT PANEL (TABS) ---
         net.minecraft.client.gui.Gui.drawRect(x, y, x + tabW, y + height, new Color(30, 30, 30, 255).getRGB());
         
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        GL11.glScissor((int) (x * scale), Minecraft.getMinecraft().displayHeight - (int) ((y + height) * scale), (int) (tabW * scale), (int) (height * scale));
+        GL11.glScissor((int) (x * userScale), Minecraft.getMinecraft().displayHeight - (int) ((y + height) * userScale), (int) (tabW * userScale), (int) (height * userScale));
         
         GL11.glPushMatrix();
         GL11.glTranslatef(0, (float)-animTabScroll, 0);
@@ -248,7 +247,7 @@ public class RageCategoryComponent extends CategoryComponent {
         int rightX = getX();
         int rightW = getWidth();
         
-        GL11.glScissor((int) (rightX * scale), Minecraft.getMinecraft().displayHeight - (int) ((y + height) * scale), (int) (rightW * scale), (int) (height * scale));
+        GL11.glScissor((int) (rightX * userScale), Minecraft.getMinecraft().displayHeight - (int) ((y + height) * userScale), (int) (rightW * userScale), (int) (height * userScale));
         
         GL11.glPushMatrix();
         GL11.glTranslatef(0, (float)-animScroll, 0);

@@ -115,11 +115,11 @@ public class AiContextHelper {
         StringBuilder sb = new StringBuilder();
 
         // 1. 客户端登录与身份信息
-        String clientUser = arcadium.clientmisc.auth.WebClient.currentUsername;
+        String clientUser = arcadium.clientmisc.backend.WebClient.currentUsername;
         if (clientUser == null || clientUser.isEmpty()) {
             clientUser = mc.getSession() != null ? mc.getSession().getUsername() : "未知用户";
         }
-        String clientRole = arcadium.clientmisc.auth.WebClient.currentRole;
+        String clientRole = arcadium.clientmisc.backend.WebClient.currentRole;
         if (clientRole == null || clientRole.isEmpty()) {
             clientRole = "User";
         }

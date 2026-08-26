@@ -7,7 +7,7 @@ import arcadium.clientmisc.event.types.Priority;
 import arcadium.clientmisc.event.impl.Render2DEvent;
 import arcadium.clientother.module.Module;
 import arcadium.clientother.property.properties.*;
-import arcadium.clientother.util.render.RenderUtil;
+import arcadium.clientvisual.render.RenderUtil;
 import arcadium.clientother.util.TeamUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;

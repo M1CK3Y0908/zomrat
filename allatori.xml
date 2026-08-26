@@ -2,8 +2,9 @@
     <input>
         <jar in="build/libs/Arcadium-073026.jar" out="build/libs/Arcadium-allatori.jar"/>
     </input>
+    
     <keep-names>
-        <!-- 绝对不能重命�?Minecraft �?Forge 的外部库，否则导�?ClassCastException -->
+        <!-- 1. Minecraft & Forge classes -->
         <class template="class net.minecraft.**">
             <method template="*(**)"/>
             <field template="*"/>
@@ -13,58 +14,41 @@
             <field template="*"/>
         </class>
         
-        <!-- 绝对不能重命�?Mixin，否则客户端启动即崩�?-->
+        <!-- 2. Mixin classes -->
         <class template="class arcadium.clientmain.mixin.**">
             <method template="*(**)"/>
             <field template="*"/>
         </class>
         
-        <!-- 绝对不能重命名插件加载入口，否则 Forge 找不到你�?Mod -->
+        <!-- 3. CoreMod / FML Plugin Loaders -->
         <class template="class arcadium.clientmain.init.**">
             <method template="*(**)"/>
             <field template="*"/>
         </class>
         
-        <!-- 不重命名 Auth 类，因为我们要把它交�?BytecodeVM 处理 -->
-        <class template="class arcadium.clientmisc.auth.**">
+        <!-- 4. Native JNI & BytecodeVM Auth classes -->
+        <class template="class arcadium.clientmisc.backend.NativeGuard">
+            <method template="native *(**)"/>
+        </class>
+        <class template="class arcadium.clientmisc.backend.**">
             <method template="*(**)"/>
             <field template="*"/>
         </class>
         
-        <!-- 保留核心主类 -->
+        <!-- 5. Main Mod class -->
         <class template="class arcadium.Arcadium">
             <method template="*(**)"/>
             <field template="*"/>
         </class>
         
-        <!-- 保留 Mixin 调用的类名，防止 NoSuchMethodError -->
-        <class template="class arcadium.event.**">
-            <method template="*(**)"/>
-            <field template="*"/>
-        </class>
-        <class template="class arcadium.events.**">
-            <method template="*(**)"/>
-            <field template="*"/>
-        </class>
-        <class template="class arcadium.management.**">
-            <method template="*(**)"/>
-            <field template="*"/>
-        </class>
-        <class template="class arcadium.data.**">
-            <method template="*(**)"/>
-            <field template="*"/>
-        </class>
-        <class template="class arcadium.module.**">
-            <method template="*(**)"/>
-            <field template="*"/>
-        </class>
-        <class template="class arcadium.property.**">
+        <!-- 6. Event System -->
+        <class template="class arcadium.clientmisc.event.**">
             <method template="*(**)"/>
             <field template="*"/>
         </class>
         
-        <!-- 保留所有类名以彻底关闭重命�?-->
-        <class template="class **">
+        <!-- 7. Skin Layer Mixin Accessors -->
+        <class template="class arcadium.clientvisual.skins.accessor.**">
             <method template="*(**)"/>
             <field template="*"/>
         </class>
@@ -75,22 +59,29 @@
         <class template="class arcadium.clientmain.mixin.**" />
         <class template="class org.java_websocket.**" />
         <class template="class org.slf4j.**" />
+        <class template="class com.google.gson.**" />
+        <class template="class com.sun.jna.**" />
     </ignore-classes>
 
-    <!-- 混淆强度配置 -->
+    <!-- Obfuscation Configuration -->
     <property name="log-file" value="allatori-log.xml"/>
     
-    <!-- 开启字符串加密 -->
-    <property name="string-encryption" value="disable"/>
+    <!-- Custom Dictionary Renaming -->
+    <property name="packages-naming" value="custom(dictionary.txt)"/>
+    <property name="classes-naming" value="custom(dictionary.txt)"/>
+    <property name="methods-naming" value="custom(dictionary.txt)"/>
+    <property name="fields-naming" value="custom(dictionary.txt)"/>
+    
+    <!-- String Encryption -->
+    <property name="string-encryption" value="enable"/>
     <property name="string-encryption-type" value="strong"/>
     <property name="string-encryption-version" value="v4"/>
     
-    <!-- 开启控制流混淆 -->
+    <!-- Control Flow -->
     <property name="control-flow-obfuscation" value="enable"/>
     <property name="extensive-flow-obfuscation" value="maximum"/>
     
-
-    
+    <!-- Line numbers & Local Variables -->
     <property name="local-variables-naming" value="remove"/>
     <property name="line-numbers" value="remove"/>
 </config>

@@ -8,8 +8,8 @@ import arcadium.clientother.property.Property;
 import arcadium.clientother.property.properties.*;
 import arcadium.clientvisual.ui.Component;
 import arcadium.clientvisual.ui.clickgui.dataset.impl.*;
-import arcadium.clientother.util.render.Animation;
-import arcadium.clientother.util.render.RenderUtil;
+import arcadium.clientvisual.render.Animation;
+import arcadium.clientvisual.render.RenderUtil;
 import arcadium.clientother.util.text.I18n;
 import net.minecraft.client.Minecraft;
 
@@ -103,9 +103,9 @@ public class ModuleComponent implements Component {
         int clientColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), offsetY * 5L);
         
         net.minecraft.client.gui.Gui.drawRect(x, y, x + width, y + height, new Color(30, 30, 30, 255).getRGB());
-        
         if (mod.isEnabled()) {
             net.minecraft.client.gui.Gui.drawRect(x, y, x + width, y + height, new Color(clientColor).darker().darker().getRGB());
+            net.minecraft.client.gui.Gui.drawRect(x, y, x + 3, y + height, clientColor);
         }
 
         UFontRenderer font = Arcadium.fontManager.getFont(36);
@@ -137,8 +137,11 @@ public class ModuleComponent implements Component {
         boolean hovered = mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + 50;
         hoverAnim.setTarget(hovered ? 1 : 0);
         
-        if (hovered && mod.getDescription() != null) {
-            arcadium.clientvisual.ui.ClickGui.currentTooltip = mod.getDescription();
+        if (hovered) {
+            String desc = I18n.getModuleDescription(mod.getName());
+            if (desc != null && !desc.isEmpty()) {
+                arcadium.clientvisual.ui.ClickGui.currentTooltip = desc;
+            }
         }
         
         if (panelExpand) {

@@ -21,7 +21,7 @@ public abstract class MixinGuiMainMenu extends GuiScreen {
             fetching = true;
             new Thread(() -> {
                 try {
-                    announcementCache = arcadium.clientmisc.auth.WebClient.getAnnouncement();
+                    announcementCache = arcadium.clientmisc.backend.WebClient.getAnnouncement();
                 } catch (Exception e) {
                     announcementCache = "Failed to fetch announcement.";
                 }
@@ -31,7 +31,7 @@ public abstract class MixinGuiMainMenu extends GuiScreen {
     
     @Inject(method = "initGui", at = @At("RETURN"))
     private void onInitGuiReturn(CallbackInfo ci) {
-        int j = this.height / 4 + 48;
+        int j = this.height / 4 + 36;
         
         // 移除 Realms
         this.buttonList.removeIf(b -> {
@@ -44,26 +44,44 @@ public abstract class MixinGuiMainMenu extends GuiScreen {
         for (Object obj : this.buttonList) {
             if (obj instanceof GuiButton) {
                 GuiButton button = (GuiButton) obj;
-                if (button.id == 6) {
+                if (button.id == 1) {
+                    button.yPosition = j;
+                } else if (button.id == 2) {
+                    button.yPosition = j + 24;
+                } else if (button.id == 6) {
                     // Mods button
                     button.xPosition = this.width / 2 - 100;
-                    button.yPosition = j + 24 * 3;
+                    button.yPosition = j + 24 * 4;
                     button.width = 200;
                 } else if (button.id == 0 || button.id == 4) {
                     // Options and Quit
-                    button.yPosition += 24;
+                    button.yPosition = j + 24 * 5;
                 }
             }
         }
         
-        // Account Manager
-        this.buttonList.add(new GuiButton(69, this.width / 2 - 100, j + 24 * 2, 200, 20, "Account Manager"));
+        // Account Manager (id 69)
+        String accManagerText = arcadium.clientother.util.text.I18n.getForGameLanguage("Account Manager");
+        this.buttonList.add(new GuiButton(69, this.width / 2 - 100, j + 24 * 2, 200, 20, accManagerText));
+
+        // Proxy (id 70)
+        String proxyText = arcadium.clientother.util.text.I18n.getForGameLanguage("Proxy");
+        this.buttonList.add(new GuiButton(70, this.width / 2 - 100, j + 24 * 3, 200, 20, proxyText));
     }
     
     @Inject(method = "actionPerformed", at = @At("HEAD"), cancellable = true)
     private void onActionPerformed(GuiButton button, CallbackInfo ci) {
         if (button.id == 69) {
-            Minecraft.getMinecraft().displayGuiScreen(new arcadium.clientmain.accountmanager.gui.GuiAccountManager(this));
+            Minecraft.getMinecraft().displayGuiScreen(new arcadium.clientvisual.ui.accountmanager.gui.GuiAccountManager(this));
+            ci.cancel();
+        } else if (button.id == 70) {
+            dev.vonrommel.org.mod.config.FisProxyConfig cfg = dev.vonrommel.org.mod.config.FisProxyConfig.getInstance();
+            cfg.load();
+            if (cfg.hasApiToken()) {
+                Minecraft.getMinecraft().displayGuiScreen(new arcadium.clientvisual.ui.proxymanager.gui.GuiProxyManager(this));
+            } else {
+                Minecraft.getMinecraft().displayGuiScreen(new arcadium.clientvisual.ui.proxymanager.gui.GuiSetProxyToken(this));
+            }
             ci.cancel();
         }
     }
@@ -79,11 +97,11 @@ public abstract class MixinGuiMainMenu extends GuiScreen {
             }
         }
         
-        arcadium.clientmain.accountmanager.AccountManager.load();
-        String un = arcadium.clientmain.accountmanager.auth.SessionManager.get().getUsername();
+        arcadium.clientvisual.ui.accountmanager.AccountManager.load();
+        String un = arcadium.clientvisual.ui.accountmanager.auth.SessionManager.get().getUsername();
         String color = "&a"; // Default Green (Active)
         
-        for (arcadium.clientmain.accountmanager.auth.Account acc : arcadium.clientmain.accountmanager.AccountManager.accounts) {
+        for (arcadium.clientvisual.ui.accountmanager.auth.Account acc : arcadium.clientvisual.ui.accountmanager.AccountManager.accounts) {
             if (acc.getUsername().equals(un)) {
                 if (acc.getUnban() >= 0 && acc.getUnban() > System.currentTimeMillis()) {
                     color = "&c"; // Banned
@@ -94,12 +112,12 @@ public abstract class MixinGuiMainMenu extends GuiScreen {
             }
         }
         
-        String text = arcadium.clientmain.accountmanager.utils.TextFormatting.translate(
+        String text = arcadium.clientvisual.ui.accountmanager.utils.TextFormatting.translate(
                 String.format("%s%s&r", color, un)
         );
         
-        int j = this.height / 4 + 48;
-        int textY = j + 96;
+        int j = this.height / 4 + 36;
+        int textY = j - 13;
         int textX = this.width / 2 - Minecraft.getMinecraft().fontRendererObj.getStringWidth(text) / 2;
         Minecraft.getMinecraft().fontRendererObj.drawStringWithShadow(text, textX, textY, -1);
     }

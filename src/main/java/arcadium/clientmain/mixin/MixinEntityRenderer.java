@@ -289,6 +289,16 @@ public abstract class MixinEntityRenderer {
         return entity.prevRotationPitch;
     }
 
+    @Inject(method = "orientCamera", at = @At("TAIL"))
+    private void onOrientCameraTail(float partialTicks, CallbackInfo ci) {
+        if (Arcadium.moduleManager != null) {
+            arcadium.clientother.module.modules.MotionCamera motionCamera = (arcadium.clientother.module.modules.MotionCamera) Arcadium.moduleManager.getModule(arcadium.clientother.module.modules.MotionCamera.class);
+            if (motionCamera != null && motionCamera.isEnabled()) {
+                motionCamera.applyCameraTransforms(partialTicks);
+            }
+        }
+    }
+
     @Redirect(
             method = {"setupFog"},
             at = @At(

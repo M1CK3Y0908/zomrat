@@ -23,11 +23,11 @@ import java.util.Objects;
 public class Arcadium {
     public static String name = "Arcadium";
     public static String clientName = "&7[&cArcadium&7]&r ";
-    public static String version = "0.0.1";
+    public static String version = "0.0.2";
     public static String CL_DEV = "xing_diao|M1CK3Y";
-    public static String FD_DEV = "M1CK3Y";
+    public static String FD_DEV = "M1CK3Y|Hans";
     public static String BK_DEV = "xing_diao";
-    public static arcadium.clientmisc.auth.WebClient webClient;
+    public static arcadium.clientmisc.backend.WebClient webClient;
     public static RotationManager rotationManager;
     public static FloatManager floatManager;
     public static BlinkManager blinkManager;
@@ -39,6 +39,7 @@ public class Arcadium {
     public static PropertyManager propertyManager;
     public static ModuleManager moduleManager;
     public static arcadium.clientvisual.font.FontManager fontManager;
+    public static arcadium.clientlua.ScriptManager scriptManager;
 
     public Arcadium() {
         this.init();
@@ -57,6 +58,8 @@ public class Arcadium {
         moduleManager = new ModuleManager();
         fontManager = new arcadium.clientvisual.font.FontManager();
         fontManager.init();
+        scriptManager = arcadium.clientlua.ScriptManager.getInstance();
+        scriptManager.init();
         EventManager.register(rotationManager);
         EventManager.register(floatManager);
         EventManager.register(blinkManager);
@@ -92,6 +95,19 @@ public class Arcadium {
         moduleManager.modules.put(AiAssistant.class, new AiAssistant());
         moduleManager.modules.put(NameHider.class, new NameHider());
         moduleManager.modules.put(ChatBypass.class, new ChatBypass());
+        moduleManager.modules.put(VisualAntiAim.class, new VisualAntiAim());
+        moduleManager.modules.put(SkinLayers3D.class, new SkinLayers3D());
+        moduleManager.modules.put(ItemPhysics.class, new ItemPhysics());
+        moduleManager.modules.put(JumpCircles.class, new JumpCircles());
+        moduleManager.modules.put(KillEffect.class, new KillEffect());
+        moduleManager.modules.put(TargetMarker.class, new TargetMarker());
+        moduleManager.modules.put(BreadCrumbs.class, new BreadCrumbs());
+        moduleManager.modules.put(HurtColor.class, new HurtColor());
+        moduleManager.modules.put(Ambience.class, new Ambience());
+        moduleManager.modules.put(HighLight.class, new HighLight());
+        moduleManager.modules.put(Crosshair.class, new Crosshair());
+        moduleManager.modules.put(ViewModel.class, new ViewModel());
+        moduleManager.modules.put(MotionCamera.class, new MotionCamera());
         for (Module module : moduleManager.modules.values()) {
             ArrayList<Property<?>> properties = new ArrayList<>();
             for (final Field field : module.getClass().getDeclaredFields()) {
@@ -124,7 +140,7 @@ public class Arcadium {
             GuiConfig.save();
         }));
         
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new arcadium.clientmain.accountmanager.Events());
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new arcadium.clientvisual.ui.accountmanager.Events());
         
         try {
             org.lwjgl.opengl.Display.setTitle(Arcadium.name + " v" + Arcadium.version);
@@ -143,7 +159,7 @@ public class Arcadium {
         // Check version
         new Thread(() -> {
             try {
-                java.net.URL url = new java.net.URL(arcadium.clientmisc.auth.WebClient.API_BASE + "/public/version");
+                java.net.URL url = new java.net.URL(arcadium.clientmisc.backend.WebClient.API_BASE + "/public/version");
                 java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
                 conn.setConnectTimeout(5000);

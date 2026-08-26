@@ -160,7 +160,7 @@ public abstract class MixinEntityPlayerSP extends MixinEntityLivingBase {
                 arcadium.clientother.util.text.ChatUtil.sendFormatted("&7[IRC] &c用法: &f.irc <想说的话>");
                 return;
             }
-            arcadium.clientmisc.auth.WsClient ws = arcadium.clientmisc.auth.WsClient.getInstance();
+            arcadium.clientmisc.backend.WsClient ws = arcadium.clientmisc.backend.WsClient.getInstance();
             if (ws != null && ws.isOpen() && ws.isAuthenticated()) {
                 ws.sendIrcMessage(content);
             } else {

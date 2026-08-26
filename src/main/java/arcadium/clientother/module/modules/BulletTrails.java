@@ -9,7 +9,7 @@ import arcadium.clientother.management.RotationState;
 import arcadium.clientother.module.Module;
 import arcadium.clientother.property.properties.BooleanProperty;
 import arcadium.clientother.property.properties.FloatProperty;
-import arcadium.clientother.util.render.RenderUtil;
+import arcadium.clientvisual.render.RenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.item.Item;

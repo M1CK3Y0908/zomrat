@@ -66,4 +66,23 @@ public abstract class MixinEntityLivingBase extends MixinEntity {
     private float moveEntityWithHeading(float float1) {
         return float1;
     }
+
+    @org.spongepowered.asm.mixin.injection.Inject(method = "getArmSwingAnimationEnd", at = @At("HEAD"), cancellable = true)
+    private void onGetArmSwingAnimationEnd(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Integer> cir) {
+        if ((Entity) ((Object) this) instanceof EntityPlayerSP && Arcadium.moduleManager != null) {
+            arcadium.clientother.module.modules.ViewModel vm = (arcadium.clientother.module.modules.ViewModel) Arcadium.moduleManager.getModule(arcadium.clientother.module.modules.ViewModel.class);
+            if (vm != null && vm.isEnabled()) {
+                int base = 6;
+                EntityLivingBase self = (EntityLivingBase) (Object) this;
+                if (self.isPotionActive(net.minecraft.potion.Potion.digSpeed)) {
+                    base = 6 - (1 + self.getActivePotionEffect(net.minecraft.potion.Potion.digSpeed).getAmplifier());
+                } else if (self.isPotionActive(net.minecraft.potion.Potion.digSlowdown)) {
+                    base = 6 + (1 + self.getActivePotionEffect(net.minecraft.potion.Potion.digSlowdown).getAmplifier()) * 2;
+                }
+                float speed = Math.max(0.1F, vm.swingSpeed.getValue());
+                int adjusted = Math.max(1, (int) Math.round(base / speed));
+                cir.setReturnValue(adjusted);
+            }
+        }
+    }
 }

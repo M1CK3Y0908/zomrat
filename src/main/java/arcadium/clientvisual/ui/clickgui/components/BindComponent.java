@@ -36,7 +36,7 @@ public class BindComponent implements Component {
 
         // Draw Hold button on right side
         boolean isHold = parentModule.mod.isHold();
-        String holdText = I18n.get("Hold") + ": " + (isHold ? "ON" : "OFF");
+        String holdText = I18n.get("Hold") + ": " + (isHold ? I18n.get("ON") : I18n.get("OFF"));
         float holdTextW = font.getStringWidth(holdText);
         int holdW = (int) holdTextW + 16;
         int holdH = font.getHeight() + 4;
@@ -59,7 +59,7 @@ public class BindComponent implements Component {
         if (!isExpanded) return;
 
         UFontRenderer font = Arcadium.fontManager.getFont(36);
-        String holdText = I18n.get("Hold") + ": " + (parentModule.mod.isHold() ? "ON" : "OFF");
+        String holdText = I18n.get("Hold") + ": " + (parentModule.mod.isHold() ? I18n.get("ON") : I18n.get("OFF"));
         int holdW = (int) font.getStringWidth(holdText) + 16;
         int holdH = font.getHeight() + 4;
         int holdX = x + width - 10 - holdW;

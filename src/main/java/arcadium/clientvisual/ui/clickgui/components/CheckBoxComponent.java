@@ -5,8 +5,8 @@ import arcadium.clientvisual.font.UFontRenderer;
 import arcadium.clientother.module.modules.ClientTheme;
 import arcadium.clientother.property.properties.BooleanProperty;
 import arcadium.clientvisual.ui.Component;
-import arcadium.clientother.util.render.Animation;
-import arcadium.clientother.util.render.RenderUtil;
+import arcadium.clientvisual.render.Animation;
+import arcadium.clientvisual.render.RenderUtil;
 import arcadium.clientother.util.text.I18n;
 
 import java.awt.Color;
@@ -86,8 +86,11 @@ public class CheckBoxComponent implements Component {
         int y = module.category.getY() + offsetY + 10;
         int width = module.category.getWidth() - 20;
         boolean hovered = mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + getHeight();
-        if (hovered && property.getDescription() != null) {
-            arcadium.clientvisual.ui.ClickGui.currentTooltip = property.getDescription();
+        if (hovered) {
+            String desc = I18n.getPropertyDescription(module.mod.getName(), property.getName());
+            if (desc != null && !desc.isEmpty()) {
+                arcadium.clientvisual.ui.ClickGui.currentTooltip = desc;
+            }
         }
         
         int h = getHeight();

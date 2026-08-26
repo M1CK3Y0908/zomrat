@@ -4,7 +4,7 @@ import arcadium.Arcadium;
 import arcadium.clientmisc.event.EventTarget;
 import arcadium.clientmisc.event.impl.Render3DEvent;
 import arcadium.clientother.module.Module;
-import arcadium.clientother.util.render.RenderUtil;
+import arcadium.clientvisual.render.RenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityArmorStand;

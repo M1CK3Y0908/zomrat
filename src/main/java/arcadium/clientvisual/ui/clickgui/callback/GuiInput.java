@@ -2,7 +2,7 @@ package arcadium.clientvisual.ui.clickgui.callback;
 
 import arcadium.Arcadium;
 import arcadium.clientvisual.font.UFontRenderer;
-import arcadium.clientother.util.render.Animation;
+import arcadium.clientvisual.render.Animation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.util.ChatAllowedCharacters;

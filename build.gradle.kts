@@ -60,6 +60,7 @@ repositories {
     maven("https://repo.spongepowered.org/maven/")
     // If you don't want to log in with your real minecraft account, remove this line
     maven("https://pkgs.dev.azure.com/djtheredstoner/DevAuth/_packaging/public/maven/v1")
+    maven( url = "https://jitpack.io")
 }
 val shadowImpl: Configuration by configurations.creating {
     configurations.implementation.get().extendsFrom(this)
@@ -78,6 +79,9 @@ dependencies {
     
     // WebSocket Client for IRC and Sync
     shadowImpl("org.java-websocket:Java-WebSocket:1.5.3")
+    
+    // Lua Scripting Engine
+    shadowImpl("org.luaj:luaj-jse:3.0.1")
 }
 // Tasks:
 tasks.withType(JavaCompile::class) {

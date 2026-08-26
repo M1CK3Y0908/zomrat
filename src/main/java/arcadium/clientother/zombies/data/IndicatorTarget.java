@@ -109,6 +109,9 @@ public class IndicatorTarget implements Comparable<IndicatorTarget> {
         if (upper.contains("INFERNO_PIGMAN")) return 4500;
         if (upper.contains("MURDER_PIGMAN")) return 4400;
         if (upper.contains("KING_DROWNED")) return 4300;
+        if (upper.contains("ENDERMITE")) return 4550;
+        if (upper.contains("SILVERFISH")) return 4350;
+        if (upper.contains("BABY_ZOMBIE")) return 4250;
         if (upper.contains("FROST_ZOMBIE")) return 4200;
         if (upper.contains("WOLF")) return 4100;
         if (upper.contains("WEREWOLF")) return 4000;

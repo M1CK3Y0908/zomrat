@@ -6,6 +6,11 @@ import arcadium.clientmisc.event.types.EventType;
 import arcadium.clientmisc.event.impl.RenderLivingEvent;
 import arcadium.clientother.module.modules.ESP;
 import arcadium.clientother.module.modules.NameTags;
+import arcadium.clientother.module.modules.HurtColor;
+import arcadium.clientvisual.skins.accessor.IPlayerEntityModelAccessor;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.AbstractClientPlayer;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.client.renderer.entity.RendererLivingEntity;
@@ -59,6 +64,50 @@ public abstract class MixinRendererLivingEntity<T extends EntityLivingBase> exte
                 if (esp.isEnabled() && !esp.isOutlineEnabled()) {
                     callbackInfoReturnable.setReturnValue(false);
                 }
+            }
+        }
+    }
+
+    @Inject(method = "renderModel", at = @At("TAIL"))
+    protected void renderModelLayers(T entityLivingBase, float p_renderModel_2_, float p_renderModel_3_,
+            float p_renderModel_4_, float p_renderModel_5_, float p_renderModel_6_, float p_renderModel_7_, CallbackInfo info) {
+        if (!(this instanceof IPlayerEntityModelAccessor) || !(entityLivingBase instanceof AbstractClientPlayer)) {
+            return;
+        }
+        boolean flag = !entityLivingBase.isInvisible();
+        boolean flag1 = (!flag && !entityLivingBase.isInvisibleToPlayer(Minecraft.getMinecraft().thePlayer));
+        if (flag || flag1) {
+            IPlayerEntityModelAccessor playerRenderer = (IPlayerEntityModelAccessor) this;
+            AbstractClientPlayer player = (AbstractClientPlayer) entityLivingBase;
+            if (flag1) {
+                GlStateManager.pushMatrix();
+                GlStateManager.color(1.0F, 1.0F, 1.0F, 0.15F);
+                GlStateManager.depthMask(false);
+                GlStateManager.enableBlend();
+                GlStateManager.blendFunc(770, 771);
+                GlStateManager.alphaFunc(516, 0.003921569F);
+            }
+            if (playerRenderer.getHeadLayer() != null) {
+                playerRenderer.getHeadLayer().doRenderLayer(player, p_renderModel_2_, p_renderModel_3_, 0.0F, p_renderModel_4_, p_renderModel_5_, p_renderModel_6_, p_renderModel_7_);
+            }
+            if (playerRenderer.getBodyLayer() != null) {
+                playerRenderer.getBodyLayer().doRenderLayer(player, p_renderModel_2_, p_renderModel_3_, 0.0F, p_renderModel_4_, p_renderModel_5_, p_renderModel_6_, p_renderModel_7_);
+            }
+            if (flag1) {
+                GlStateManager.disableBlend();
+                GlStateManager.alphaFunc(516, 0.1F);
+                GlStateManager.popMatrix();
+                GlStateManager.depthMask(true);
+            }
+        }
+    }
+
+    @Inject(method = "getColorMultiplier(Lnet/minecraft/entity/EntityLivingBase;FF)I", at = @At("HEAD"), cancellable = true)
+    protected void getColorMultiplier(T entitylivingbaseIn, float lightBrightness, float partialTickTime, CallbackInfoReturnable<Integer> cir) {
+        if (Arcadium.moduleManager != null) {
+            HurtColor hurtColor = (HurtColor) Arcadium.moduleManager.getModule(HurtColor.class);
+            if (hurtColor != null && hurtColor.isEnabled() && (entitylivingbaseIn.hurtTime > 0 || entitylivingbaseIn.deathTime > 0)) {
+                cir.setReturnValue(hurtColor.getColor());
             }
         }
     }

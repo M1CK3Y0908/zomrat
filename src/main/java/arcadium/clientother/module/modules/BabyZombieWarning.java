@@ -4,13 +4,15 @@ import arcadium.clientmisc.event.EventTarget;
 import arcadium.clientmisc.event.impl.Render3DEvent;
 import arcadium.clientmain.mixin.IAccessorRenderManager;
 import arcadium.clientother.module.Module;
-import arcadium.clientother.util.render.RenderUtil;
+import arcadium.clientvisual.render.RenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.monster.EntityPigZombie;
 import net.minecraft.entity.monster.EntityZombie;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.StringUtils;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -41,10 +43,31 @@ public class BabyZombieWarning extends Module {
 
     @EventTarget
     public void onRender3D(Render3DEvent event) {
-        if (!isEnabled()) return;
+        if (!isEnabled() || mc.theWorld == null || mc.thePlayer == null) return;
 
         for (Entity entity : mc.theWorld.loadedEntityList) {
-            if (entity instanceof EntityZombie && !entity.isDead && ((EntityZombie) entity).isChild()) {
+            if (entity == null || entity == mc.thePlayer || entity.isDead) continue;
+
+            boolean isBaby = false;
+            if (entity instanceof EntityZombie && ((EntityZombie) entity).isChild()) {
+                isBaby = true;
+            } else if (entity instanceof EntityPigZombie && ((EntityPigZombie) entity).isChild()) {
+                isBaby = true;
+            } else if (entity instanceof net.minecraft.entity.monster.EntityEndermite || entity instanceof net.minecraft.entity.monster.EntitySilverfish) {
+                isBaby = true;
+            } else {
+                String name = entity.getCustomNameTag();
+                if (name != null && !name.trim().isEmpty()) {
+                    String clean = StringUtils.stripControlCodes(name).toLowerCase();
+                    if (clean.contains("baby") || clean.contains("li'l") || clean.contains("lil") 
+                            || clean.contains("endermite") || clean.contains("silverfish")
+                            || clean.contains("小僵尸") || clean.contains("末影螨") || clean.contains("蠹虫") || clean.contains("幼年")) {
+                        isBaby = true;
+                    }
+                }
+            }
+
+            if (isBaby) {
                 double distance = mc.getRenderViewEntity().getDistanceToEntity(entity);
                 if (distance > 100.0) continue; // Don't render if too far
 
@@ -57,13 +80,11 @@ public class BabyZombieWarning extends Module {
                         - ((IAccessorRenderManager) mc.getRenderManager()).getRenderPosZ();
 
                 GlStateManager.pushMatrix();
-                // Render above head
                 GlStateManager.translate(x, y + 0.5, z); 
                 GlStateManager.rotate(mc.getRenderManager().playerViewY * -1.0F, 0.0F, 1.0F, 0.0F);
                 float view = mc.gameSettings.thirdPersonView == 2 ? -1.0F : 1.0F;
                 GlStateManager.rotate(mc.getRenderManager().playerViewX, view, 0.0F, 0.0F);
                 
-                // Scale according to distance like NameTags
                 double scale = Math.pow(Math.min(Math.max(distance, 6.0), 128.0), 0.75) * 0.0075;
                 GlStateManager.scale(-scale, -scale, 1.0);
 
@@ -78,8 +99,6 @@ public class BabyZombieWarning extends Module {
                 if (warningIcon == null) loadTexture();
                 if (warningIcon != null) {
                     mc.getTextureManager().bindTexture(warningIcon);
-                    
-                    // Draw 32x32 quad centered horizontally, bottom at origin
                     int size = 32;
                     Gui.drawModalRectWithCustomSizedTexture(-size / 2, -size, 0, 0, size, size, size, size);
                 }

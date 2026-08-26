@@ -62,16 +62,16 @@ public class ConfigCategoryComponent extends CategoryComponent {
         int btnX = listX + listWidth + padding;
         int btnWidth = width - listWidth - padding * 3;
         int btnY = listY;
-        int btnHeight = 50;
+        int btnHeight = 42;
 
         drawButton("Load", btnX, btnY, btnWidth, btnHeight, mouseX, mouseY);
-        btnY += btnHeight + 5;
+        btnY += btnHeight + 4;
         drawButton("Save", btnX, btnY, btnWidth, btnHeight, mouseX, mouseY);
-        btnY += btnHeight + 5;
+        btnY += btnHeight + 4;
         drawButton("New", btnX, btnY, btnWidth, btnHeight, mouseX, mouseY);
-        btnY += btnHeight + 5;
+        btnY += btnHeight + 4;
         drawButton("Delete", btnX, btnY, btnWidth, btnHeight, mouseX, mouseY);
-        btnY += btnHeight + 5;
+        btnY += btnHeight + 4;
         drawButton("Refresh", btnX, btnY, btnWidth, btnHeight, mouseX, mouseY);
     }
 
@@ -79,7 +79,8 @@ public class ConfigCategoryComponent extends CategoryComponent {
         boolean hovered = mouseX >= bx && mouseX <= bx + bw && mouseY >= by && mouseY <= by + bh;
         net.minecraft.client.gui.Gui.drawRect(bx, by, bx + bw, by + bh, hovered ? new Color(50, 50, 50, 255).getRGB() : new Color(40, 40, 40, 255).getRGB());
         UFontRenderer font = Arcadium.fontManager.getFont(36);
-        font.drawString(text, bx + (bw - font.getStringWidth(text)) / 2, by + 12, -1);
+        String display = arcadium.clientother.util.text.I18n.get(text);
+        font.drawString(display, bx + (bw - font.getStringWidth(display)) / 2, by + 12, -1);
     }
 
     @Override
@@ -104,7 +105,7 @@ public class ConfigCategoryComponent extends CategoryComponent {
         int btnX = listX + listWidth + padding;
         int btnWidth = width - listWidth - padding * 3;
         int btnY = listY;
-        int btnHeight = 50;
+        int btnHeight = 42;
 
         String[] buttons = {"Load", "Save", "New", "Delete", "Refresh"};
         for (String btn : buttons) {
@@ -112,7 +113,7 @@ public class ConfigCategoryComponent extends CategoryComponent {
                 handleButtonClick(btn);
                 return;
             }
-            btnY += btnHeight + 5;
+            btnY += btnHeight + 4;
         }
     }
 

@@ -41,17 +41,17 @@ public class MixinGuiPlayerTabOverlay {
         String syncRole = null;
 
         Minecraft mc = Minecraft.getMinecraft();
-        if (mc.thePlayer != null && ign.equalsIgnoreCase(mc.thePlayer.getName()) && arcadium.clientmisc.auth.WebClient.isLoggedIn) {
-            syncUsername = arcadium.clientmisc.auth.WebClient.currentUsername;
-            syncRole = arcadium.clientmisc.auth.WebClient.currentRole;
-        } else if (arcadium.clientmisc.auth.WsClient.getInstance() != null) {
-            Map<String, arcadium.clientmisc.auth.WsClient.ClientSyncData> map = arcadium.clientmisc.auth.WsClient.getInstance().syncedPlayers;
+        if (mc.thePlayer != null && ign.equalsIgnoreCase(mc.thePlayer.getName()) && arcadium.clientmisc.backend.WebClient.isLoggedIn) {
+            syncUsername = arcadium.clientmisc.backend.WebClient.currentUsername;
+            syncRole = arcadium.clientmisc.backend.WebClient.currentRole;
+        } else if (arcadium.clientmisc.backend.WsClient.getInstance() != null) {
+            Map<String, arcadium.clientmisc.backend.WsClient.ClientSyncData> map = arcadium.clientmisc.backend.WsClient.getInstance().syncedPlayers;
             if (map.containsKey(ign)) {
-                arcadium.clientmisc.auth.WsClient.ClientSyncData data = map.get(ign);
+                arcadium.clientmisc.backend.WsClient.ClientSyncData data = map.get(ign);
                 syncUsername = data.username;
                 syncRole = data.role;
             } else {
-                for (Map.Entry<String, arcadium.clientmisc.auth.WsClient.ClientSyncData> entry : map.entrySet()) {
+                for (Map.Entry<String, arcadium.clientmisc.backend.WsClient.ClientSyncData> entry : map.entrySet()) {
                     if (entry.getKey().equalsIgnoreCase(ign)) {
                         syncUsername = entry.getValue().username;
                         syncRole = entry.getValue().role;

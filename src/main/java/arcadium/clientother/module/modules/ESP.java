@@ -10,10 +10,10 @@ import arcadium.clientmain.mixin.IAccessorEntityRenderer;
 import arcadium.clientmain.mixin.IAccessorRenderManager;
 import arcadium.clientother.module.Module;
 import arcadium.clientother.property.properties.ModeProperty;
-import arcadium.clientother.util.render.ColorUtil;
-import arcadium.clientother.util.render.RenderUtil;
-import arcadium.clientother.util.shader.GlowShader;
-import arcadium.clientother.util.shader.OutlineShader;
+import arcadium.clientvisual.render.ColorUtil;
+import arcadium.clientvisual.render.RenderUtil;
+import arcadium.clientvisual.shaders.GlowShader;
+import arcadium.clientvisual.shaders.OutlineShader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
@@ -60,7 +60,7 @@ public class ESP extends Module {
     private boolean shouldRenderEntity(EntityLivingBase entity) {
         if (entity.deathTime > 0) return false;
         if (mc.getRenderViewEntity().getDistanceToEntity(entity) > 512.0F) return false;
-        if (!entity.ignoreFrustumCheck && !arcadium.clientother.util.render.RenderUtil.isInViewFrustum(entity.getEntityBoundingBox(), 0.1F)) return false;
+        if (!entity.ignoreFrustumCheck && !arcadium.clientvisual.render.RenderUtil.isInViewFrustum(entity.getEntityBoundingBox(), 0.1F)) return false;
         // Allow invisible entities (Alien Arcadium has invisible mobs)
         return entity instanceof EntityZombie || entity instanceof EntitySkeleton || entity instanceof EntityIronGolem || 
                entity instanceof EntitySlime || entity instanceof EntityMagmaCube || entity instanceof EntityGiantZombie || 

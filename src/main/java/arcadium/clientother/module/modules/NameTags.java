@@ -6,8 +6,8 @@ import arcadium.clientmisc.event.EventTarget;
 import arcadium.clientmisc.event.impl.Render3DEvent;
 import arcadium.clientmain.mixin.IAccessorRenderManager;
 import arcadium.clientother.module.Module;
-import arcadium.clientother.util.render.ColorUtil;
-import arcadium.clientother.util.render.RenderUtil;
+import arcadium.clientvisual.render.ColorUtil;
+import arcadium.clientvisual.render.RenderUtil;
 import arcadium.clientother.util.TeamUtil;
 import arcadium.clientother.property.properties.*;
 import arcadium.clientother.property.properties.BooleanProperty;
@@ -137,11 +137,11 @@ public class NameTags extends Module {
                 String syncUsername = null;
                 String syncRole = null;
 
-                if (entity == mc.thePlayer && arcadium.clientmisc.auth.WebClient.isLoggedIn) {
-                    syncUsername = arcadium.clientmisc.auth.WebClient.currentUsername;
-                    syncRole = arcadium.clientmisc.auth.WebClient.currentRole;
-                } else if (arcadium.clientmisc.auth.WsClient.getInstance() != null && arcadium.clientmisc.auth.WsClient.getInstance().syncedPlayers.containsKey(rawName)) {
-                    arcadium.clientmisc.auth.WsClient.ClientSyncData data = arcadium.clientmisc.auth.WsClient.getInstance().syncedPlayers.get(rawName);
+                if (entity == mc.thePlayer && arcadium.clientmisc.backend.WebClient.isLoggedIn) {
+                    syncUsername = arcadium.clientmisc.backend.WebClient.currentUsername;
+                    syncRole = arcadium.clientmisc.backend.WebClient.currentRole;
+                } else if (arcadium.clientmisc.backend.WsClient.getInstance() != null && arcadium.clientmisc.backend.WsClient.getInstance().syncedPlayers.containsKey(rawName)) {
+                    arcadium.clientmisc.backend.WsClient.ClientSyncData data = arcadium.clientmisc.backend.WsClient.getInstance().syncedPlayers.get(rawName);
                     syncUsername = data.username;
                     syncRole = data.role;
                 }
