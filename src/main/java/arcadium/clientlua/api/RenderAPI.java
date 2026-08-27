@@ -626,6 +626,127 @@ public class RenderAPI {
             }
         });
 
+        // ---------------------------------------------------------
+        // Advanced 2D/3D Rendering Primitives
+        // ---------------------------------------------------------
+        table.set("drawCircleOutline", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                float cx = LuaArgHelper.optFloat(args, 1, 0);
+                float cy = LuaArgHelper.optFloat(args, 2, 0);
+                float radius = LuaArgHelper.optFloat(args, 3, 10);
+                float lineWidth = LuaArgHelper.optFloat(args, 4, 1.5f);
+                int color = LuaArgHelper.optInt(args, 5, -1);
+
+                GL11.glPushMatrix();
+                GL11.glEnable(GL11.GL_BLEND);
+                GL11.glDisable(GL11.GL_TEXTURE_2D);
+                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+                GL11.glEnable(GL11.GL_LINE_SMOOTH);
+                GL11.glLineWidth(lineWidth);
+
+                float a = (float)(color >> 24 & 255) / 255.0F;
+                float r = (float)(color >> 16 & 255) / 255.0F;
+                float g = (float)(color >> 8 & 255) / 255.0F;
+                float b = (float)(color & 255) / 255.0F;
+                GL11.glColor4f(r, g, b, a);
+
+                GL11.glBegin(GL11.GL_LINE_LOOP);
+                for (int i = 0; i <= 360; i += 6) {
+                    double rad = Math.toRadians(i);
+                    GL11.glVertex2d(cx + Math.cos(rad) * radius, cy + Math.sin(rad) * radius);
+                }
+                GL11.glEnd();
+
+                GL11.glDisable(GL11.GL_LINE_SMOOTH);
+                GL11.glEnable(GL11.GL_TEXTURE_2D);
+                GL11.glDisable(GL11.GL_BLEND);
+                GL11.glPopMatrix();
+                return LuaValue.NIL;
+            }
+        });
+
+        table.set("drawArc", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                float cx = LuaArgHelper.optFloat(args, 1, 0);
+                float cy = LuaArgHelper.optFloat(args, 2, 0);
+                float radius = LuaArgHelper.optFloat(args, 3, 10);
+                float startAngle = LuaArgHelper.optFloat(args, 4, 0);
+                float endAngle = LuaArgHelper.optFloat(args, 5, 360);
+                float lineWidth = LuaArgHelper.optFloat(args, 6, 2.0f);
+                int color = LuaArgHelper.optInt(args, 7, -1);
+
+                GL11.glPushMatrix();
+                GL11.glEnable(GL11.GL_BLEND);
+                GL11.glDisable(GL11.GL_TEXTURE_2D);
+                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+                GL11.glEnable(GL11.GL_LINE_SMOOTH);
+                GL11.glLineWidth(lineWidth);
+
+                float a = (float)(color >> 24 & 255) / 255.0F;
+                float r = (float)(color >> 16 & 255) / 255.0F;
+                float g = (float)(color >> 8 & 255) / 255.0F;
+                float b = (float)(color & 255) / 255.0F;
+                GL11.glColor4f(r, g, b, a);
+
+                GL11.glBegin(GL11.GL_LINE_STRIP);
+                for (float i = startAngle; i <= endAngle; i += 4) {
+                    double rad = Math.toRadians(i);
+                    GL11.glVertex2d(cx + Math.cos(rad) * radius, cy + Math.sin(rad) * radius);
+                }
+                GL11.glEnd();
+
+                GL11.glDisable(GL11.GL_LINE_SMOOTH);
+                GL11.glEnable(GL11.GL_TEXTURE_2D);
+                GL11.glDisable(GL11.GL_BLEND);
+                GL11.glPopMatrix();
+                return LuaValue.NIL;
+            }
+        });
+
+        table.set("drawBlockBox", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                double x = LuaArgHelper.optDouble(args, 1, 0);
+                double y = LuaArgHelper.optDouble(args, 2, 0);
+                double z = LuaArgHelper.optDouble(args, 3, 0);
+                int color = LuaArgHelper.optInt(args, 4, -1);
+                float fillAlpha = LuaArgHelper.optFloat(args, 5, 0.25f);
+                float outlineAlpha = LuaArgHelper.optFloat(args, 6, 1.0f);
+                float lineWidth = LuaArgHelper.optFloat(args, 7, 2.0f);
+
+                double vx = ((arcadium.clientmain.mixin.IAccessorRenderManager) mc.getRenderManager()).getRenderPosX();
+                double vy = ((arcadium.clientmain.mixin.IAccessorRenderManager) mc.getRenderManager()).getRenderPosY();
+                double vz = ((arcadium.clientmain.mixin.IAccessorRenderManager) mc.getRenderManager()).getRenderPosZ();
+
+                net.minecraft.util.AxisAlignedBB bb = new net.minecraft.util.AxisAlignedBB(x - vx, y - vy, z - vz, x + 1.0 - vx, y + 1.0 - vy, z + 1.0 - vz);
+
+                int redInt = (color >> 16 & 255);
+                int greenInt = (color >> 8 & 255);
+                int blueInt = (color & 255);
+
+                GL11.glPushMatrix();
+                GL11.glEnable(GL11.GL_BLEND);
+                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+                GL11.glDisable(GL11.GL_TEXTURE_2D);
+                GL11.glDisable(GL11.GL_DEPTH_TEST);
+                GL11.glDepthMask(false);
+
+                if (fillAlpha > 0) {
+                    RenderUtil.drawFilledBox(bb, redInt, greenInt, blueInt);
+                }
+
+                if (outlineAlpha > 0) {
+                    RenderUtil.drawBoundingBox(bb, redInt, greenInt, blueInt, (int)(outlineAlpha * 255), lineWidth);
+                }
+
+                GL11.glDepthMask(true);
+                GL11.glEnable(GL11.GL_DEPTH_TEST);
+                GL11.glEnable(GL11.GL_TEXTURE_2D);
+                GL11.glDisable(GL11.GL_BLEND);
+                GL11.glPopMatrix();
+                return LuaValue.NIL;
+            }
+        });
+
         return table;
     }
 }

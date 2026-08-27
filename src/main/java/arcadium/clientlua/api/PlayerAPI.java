@@ -600,6 +600,61 @@ public class PlayerAPI {
             }
         });
 
+        // ---------------------------------------------------------
+        // Potion Effects & Attributes
+        // ---------------------------------------------------------
+        table.set("getActivePotionEffects", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                LuaTable effects = new LuaTable();
+                if (mc.thePlayer != null) {
+                    int idx = 1;
+                    for (net.minecraft.potion.PotionEffect effect : mc.thePlayer.getActivePotionEffects()) {
+                        LuaTable eff = new LuaTable();
+                        eff.set("id", LuaValue.valueOf(effect.getPotionID()));
+                        eff.set("name", LuaValue.valueOf(effect.getEffectName()));
+                        eff.set("durationTicks", LuaValue.valueOf(effect.getDuration()));
+                        eff.set("duration", LuaValue.valueOf(effect.getDuration() / 20.0f));
+                        eff.set("amplifier", LuaValue.valueOf(effect.getAmplifier()));
+                        eff.set("isAmbient", LuaValue.valueOf(effect.getIsAmbient()));
+                        effects.set(idx++, eff);
+                    }
+                }
+                return effects;
+            }
+        });
+
+        table.set("hasPotionEffect", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                int id = LuaArgHelper.optInt(args, 1, 0);
+                if (mc.thePlayer != null && id > 0 && id < net.minecraft.potion.Potion.potionTypes.length) {
+                    return LuaValue.valueOf(mc.thePlayer.isPotionActive(id));
+                }
+                return LuaValue.FALSE;
+            }
+        });
+
+        table.set("getPotionDuration", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                int id = LuaArgHelper.optInt(args, 1, 0);
+                if (mc.thePlayer != null && id > 0 && id < net.minecraft.potion.Potion.potionTypes.length) {
+                    net.minecraft.potion.PotionEffect eff = mc.thePlayer.getActivePotionEffect(net.minecraft.potion.Potion.potionTypes[id]);
+                    if (eff != null) return LuaValue.valueOf(eff.getDuration() / 20.0f);
+                }
+                return LuaValue.valueOf(0);
+            }
+        });
+
+        table.set("getPotionAmplifier", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                int id = LuaArgHelper.optInt(args, 1, 0);
+                if (mc.thePlayer != null && id > 0 && id < net.minecraft.potion.Potion.potionTypes.length) {
+                    net.minecraft.potion.PotionEffect eff = mc.thePlayer.getActivePotionEffect(net.minecraft.potion.Potion.potionTypes[id]);
+                    if (eff != null) return LuaValue.valueOf(eff.getAmplifier());
+                }
+                return LuaValue.valueOf(0);
+            }
+        });
+
         return table;
     }
 }

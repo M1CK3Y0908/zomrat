@@ -59,6 +59,14 @@ public class LuaEngineFactory {
         globals.set("camera", CameraAPI.create());
         globals.set("timer", TimerAPI.create());
         globals.set("network", NetworkAPI.create());
+        globals.set("combat", CombatAPI.create());
+        globals.set("movement", MovementAPI.create());
+        globals.set("pathfinding", PathfindingAPI.create());
+        globals.set("input", InputAPI.create());
+        globals.set("sound", SoundAPI.create());
+        globals.set("vec", VecAPI.create());
+        globals.set("math", MathAPI.create());
+        globals.set("ipc", IpcAPI.create());
         globals.set("player", PlayerAPI.create());
         globals.set("world", WorldAPI.create());
         globals.set("render", RenderAPI.create());

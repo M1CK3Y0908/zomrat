@@ -408,6 +408,109 @@ public class WorldAPI {
             }
         });
 
+        // 6. Advanced World Scanning & Tile Entities
+        table.set("searchBlocks", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                LuaTable list = new LuaTable();
+                if (mc.theWorld == null || mc.thePlayer == null) return list;
+                int radius = Math.min(32, LuaArgHelper.optInt(args, 1, 10));
+                int targetId = LuaArgHelper.optInt(args, 2, -1);
+                String targetName = LuaArgHelper.optString(args, 2, "").toLowerCase();
+
+                int px = (int) mc.thePlayer.posX;
+                int py = (int) mc.thePlayer.posY;
+                int pz = (int) mc.thePlayer.posZ;
+                int count = 1;
+
+                for (int x = px - radius; x <= px + radius; x++) {
+                    for (int y = Math.max(0, py - radius); y <= Math.min(255, py + radius); y++) {
+                        for (int z = pz - radius; z <= pz + radius; z++) {
+                            BlockPos pos = new BlockPos(x, y, z);
+                            net.minecraft.block.Block b = mc.theWorld.getBlockState(pos).getBlock();
+                            if (b instanceof net.minecraft.block.BlockAir) continue;
+                            int bid = net.minecraft.block.Block.getIdFromBlock(b);
+
+                            boolean match = false;
+                            if (targetId != -1 && bid == targetId) match = true;
+                            else if (!targetName.isEmpty() && (b.getLocalizedName().toLowerCase().contains(targetName) || b.getUnlocalizedName().toLowerCase().contains(targetName))) match = true;
+
+                            if (match) {
+                                LuaTable entry = new LuaTable();
+                                entry.set("x", LuaValue.valueOf(x));
+                                entry.set("y", LuaValue.valueOf(y));
+                                entry.set("z", LuaValue.valueOf(z));
+                                entry.set("id", LuaValue.valueOf(bid));
+                                entry.set("name", LuaValue.valueOf(b.getLocalizedName()));
+                                list.set(count++, entry);
+                                if (count > 200) return list;
+                            }
+                        }
+                    }
+                }
+                return list;
+            }
+        });
+
+        table.set("getSignText", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                LuaTable lines = new LuaTable();
+                if (mc.theWorld == null) return lines;
+                int x = LuaArgHelper.optInt(args, 1, 0);
+                int y = LuaArgHelper.optInt(args, 2, 0);
+                int z = LuaArgHelper.optInt(args, 3, 0);
+                net.minecraft.tileentity.TileEntity te = mc.theWorld.getTileEntity(new BlockPos(x, y, z));
+                if (te instanceof net.minecraft.tileentity.TileEntitySign) {
+                    net.minecraft.tileentity.TileEntitySign sign = (net.minecraft.tileentity.TileEntitySign) te;
+                    for (int i = 0; i < sign.signText.length; i++) {
+                        lines.set(i + 1, LuaValue.valueOf(sign.signText[i] != null ? sign.signText[i].getUnformattedText() : ""));
+                    }
+                }
+                return lines;
+            }
+        });
+
+        table.set("getBlockHardness", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                if (mc.theWorld == null) return LuaValue.valueOf(1.0f);
+                int x = LuaArgHelper.optInt(args, 1, 0);
+                int y = LuaArgHelper.optInt(args, 2, 0);
+                int z = LuaArgHelper.optInt(args, 3, 0);
+                BlockPos pos = new BlockPos(x, y, z);
+                net.minecraft.block.Block b = mc.theWorld.getBlockState(pos).getBlock();
+                return LuaValue.valueOf(b.getBlockHardness(mc.theWorld, pos));
+            }
+        });
+
+        table.set("getBlockSlipperiness", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                if (mc.theWorld == null) return LuaValue.valueOf(0.6f);
+                int x = LuaArgHelper.optInt(args, 1, 0);
+                int y = LuaArgHelper.optInt(args, 2, 0);
+                int z = LuaArgHelper.optInt(args, 3, 0);
+                BlockPos pos = new BlockPos(x, y, z);
+                net.minecraft.block.Block b = mc.theWorld.getBlockState(pos).getBlock();
+                return LuaValue.valueOf(b.slipperiness);
+            }
+        });
+
+        table.set("spawnParticle", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                if (mc.theWorld == null) return LuaValue.NIL;
+                String name = LuaArgHelper.optString(args, 1, "crit");
+                double x = LuaArgHelper.optDouble(args, 2, 0);
+                double y = LuaArgHelper.optDouble(args, 3, 0);
+                double z = LuaArgHelper.optDouble(args, 4, 0);
+                double vx = LuaArgHelper.optDouble(args, 5, 0);
+                double vy = LuaArgHelper.optDouble(args, 6, 0);
+                double vz = LuaArgHelper.optDouble(args, 7, 0);
+                try {
+                    net.minecraft.util.EnumParticleTypes type = net.minecraft.util.EnumParticleTypes.valueOf(name.toUpperCase());
+                    mc.theWorld.spawnParticle(type, x, y, z, vx, vy, vz);
+                } catch (Exception ignored) {}
+                return LuaValue.NIL;
+            }
+        });
+
         return table;
     }
 }
