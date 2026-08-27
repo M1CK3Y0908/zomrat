@@ -2,15 +2,15 @@ package arcadium.clientlua;
 
 import arcadium.clientlua.api.HudAPI;
 import arcadium.clientlua.event.LuaEventBridge;
+import arcadium.clientmisc.backend.WebClient;
 import arcadium.clientmisc.event.EventManager;
 import net.minecraft.client.Minecraft;
 import org.luaj.vm2.LuaValue;
 
 import java.awt.Desktop;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.OutputStreamWriter;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -23,9 +23,17 @@ public class ScriptManager {
     private boolean initialized = false;
 
     private ScriptManager() {
-        Minecraft mc = Minecraft.getMinecraft();
-        File baseDir = mc.mcDataDir != null ? mc.mcDataDir : new File(".");
-        this.scriptsDir = new File(baseDir, "arcadium/scripts");
+        File dir;
+        String os = System.getProperty("os.name", "").toLowerCase();
+        if (os.contains("win")) {
+            dir = new File("C:\\arc.yuzaki.xyz\\Lua");
+        } else {
+            dir = new File(System.getProperty("user.home"), "arc.yuzaki.xyz/Lua");
+        }
+        if (!dir.exists()) {
+            dir.mkdirs();
+        }
+        this.scriptsDir = dir;
     }
 
     public static ScriptManager getInstance() {
@@ -40,6 +48,58 @@ public class ScriptManager {
         return scripts;
     }
 
+    public static String sha256Hex(String input) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] hash = md.digest(input.getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder();
+            for (byte b : hash) {
+                sb.append(String.format("%02x", b));
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static String generateSignatureHeader() {
+        String username = WebClient.currentUsername != null && !WebClient.currentUsername.isEmpty() 
+                ? WebClient.currentUsername : "ArcadiumUser";
+        int uid = WebClient.currentUid;
+        long timestamp = System.currentTimeMillis();
+        String rawData = username + ":" + uid + ":" + timestamp;
+        String hash = sha256Hex(rawData);
+        return "-- @ArcadiumAuth: " + username + ":" + uid + ":" + timestamp + ":" + hash + "\n"
+                + "-- Encrypted Creation Signature by Arcadium Client\n";
+    }
+
+    public static boolean verifyScript(File file) {
+        if (file == null || !file.exists() || !file.isFile()) return false;
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+            String line;
+            int linesRead = 0;
+            while ((line = reader.readLine()) != null && linesRead++ < 30) {
+                line = line.trim();
+                if (line.startsWith("-- @ArcadiumAuth:")) {
+                    String authData = line.substring("-- @ArcadiumAuth:".length()).trim();
+                    String[] parts = authData.split(":");
+                    if (parts.length >= 4) {
+                        String username = parts[0];
+                        int uid = Integer.parseInt(parts[1]);
+                        long timestamp = Long.parseLong(parts[2]);
+                        String hash = parts[3];
+
+                        String expected = sha256Hex(username + ":" + uid + ":" + timestamp);
+                        if (expected.equalsIgnoreCase(hash)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        return false;
+    }
+
     public synchronized void init() {
         if (initialized) return;
         initialized = true;
@@ -52,7 +112,7 @@ public class ScriptManager {
             dataDir.mkdirs();
         }
 
-        // Generate example script if directory is empty
+        // Generate verified example script if directory is empty
         File exampleFile = new File(scriptsDir, "example.lua");
         if (!exampleFile.exists()) {
             createExampleScript(exampleFile);
@@ -60,16 +120,24 @@ public class ScriptManager {
 
         scanScripts();
         EventManager.register(eventBridge);
-        System.out.println("[Arcadium-Lua] ScriptManager initialized. Loaded " + scripts.size() + " scripts.");
+        System.out.println("[Arcadium-Lua] ScriptManager initialized at " + scriptsDir.getAbsolutePath() + ". Loaded " + scripts.size() + " authenticated scripts.");
     }
 
     public synchronized void scanScripts() {
         if (!scriptsDir.exists()) return;
 
         File[] files = scriptsDir.listFiles((dir, name) -> name.endsWith(".lua"));
-        List<File> currentFiles = files != null ? java.util.Arrays.asList(files) : java.util.Collections.emptyList();
+        List<File> currentFiles = new ArrayList<>();
+        if (files != null) {
+            for (File f : files) {
+                // Security Check: Only load & display verified scripts signed by client
+                if (verifyScript(f)) {
+                    currentFiles.add(f);
+                }
+            }
+        }
 
-        // 1. Remove scripts that no longer exist on disk
+        // 1. Remove scripts that no longer exist or are invalid
         List<LuaScript> toRemove = new ArrayList<>();
         for (LuaScript script : scripts) {
             if (script.getFile() == null) continue;
@@ -88,7 +156,7 @@ public class ScriptManager {
         }
         scripts.removeAll(toRemove);
 
-        // 2. Add new scripts
+        // 2. Add new verified scripts
         for (File file : currentFiles) {
             boolean alreadyLoaded = false;
             for (LuaScript script : scripts) {
@@ -122,8 +190,9 @@ public class ScriptManager {
         try {
             if (!name.endsWith(".lua")) name += ".lua";
             File file = new File(scriptsDir, name);
+            String fullContent = generateSignatureHeader() + "\n" + content;
             try (OutputStreamWriter writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
-                writer.write(content);
+                writer.write(fullContent);
             }
             LuaScript script = new LuaScript(file);
             script.load();
@@ -163,60 +232,42 @@ public class ScriptManager {
     }
 
     private void createExampleScript(File file) {
-        String exampleCode = "-- ========================================================\n"
-                + "-- OpenArcadium Comprehensive Lua Script Example\n"
+        String exampleCode = generateSignatureHeader() + "\n"
+                + "-- ========================================================\n"
+                + "-- OpenArcadium Authenticated Lua Script Example\n"
                 + "-- ========================================================\n\n"
                 + "script.name = \"ExampleScript\"\n"
-                + "script.author = \"ArcadiumDev\"\n"
+                + "script.author = \"" + (WebClient.currentUsername != null ? WebClient.currentUsername : "ArcadiumUser") + "\"\n"
                 + "script.version = \"1.0.0\"\n"
                 + "script.description = \"Demonstrates full-control Lua API, HD font HUD indicators, and 3D ESP\"\n\n"
-                + "-- 1. 一行代码注册 HUD 指示器 (字体与大小与客户端100%跟随保持一致)\n"
+                + "-- 1. 一行代码注册 HUD 指示器\n"
                 + "hud:addIndicator(\"Lua Script Ready\")\n"
-                + "hud:addIndicator(\"BPS\", function() return string.format(\"BPS: %.2f\", player:getBPS()) end, 0x55FF55)\n"
-                + "hud:addIndicator(\"Speed\", function() return string.format(\"Speed: %.3f\", player:getSpeed()) end, 0x55FFFF)\n\n"
+                + "hud:addIndicator(\"Speed\", function() return string.format(\"Speed: %.3f\", movement.getSpeed()) end, 0x55FFFF)\n\n"
                 + "-- 2. 注册 ClickGUI 动态配置项 (可在界面中交互调节)\n"
                 + "local enableESP = script:addBoolean(\"3D ESP\", true)\n"
-                + "local enableTracers = script:addBoolean(\"Tracers\", false)\n"
-                + "local espColor = script:addColor(\"ESP Color\", 0xFF00FF)\n"
-                + "local strafeSpeed = script:addSlider(\"Strafe Speed\", 0.28, 0.1, 1.0)\n"
-                + "local targetMode = script:addMode(\"Mode\", {\"Nearest\", \"All\", \"PlayersOnly\"}, \"Nearest\")\n\n"
-                + "-- 3. 监听 2D 渲染事件 (使用客户端高清字体渲染自定义 HUD 模块)\n"
+                + "local espColor = script:addColor(\"ESP Color\", render.rgb(255, 60, 60))\n"
+                + "local reach = script:addSlider(\"Reach\", 4.2, 3.0, 6.0)\n\n"
+                + "-- 3. 监听 2D 渲染事件 (使用客户端矢量字体渲染)\n"
                 + "script:on(\"render2d\", function(event)\n"
-                + "    render:drawRoundedRect(10, 200, 140, 40, 6, 0xCC1E1E24)\n"
-                + "    render:drawString(\"FPS: \" .. client:getFPS(), 18, 208, 0xFFFFFF)\n"
-                + "    render:drawString(\"Health: \" .. math.floor(player:getHealth() + 0.5), 18, 222, 0xFF5555)\n"
+                + "    render.drawRoundedRect(10, 200, 140, 40, 6, render.rgba(30, 30, 36, 200))\n"
+                + "    render.drawText(\"FPS: \" .. client.getFPS(), 18, 208, -1)\n"
+                + "    render.drawText(\"Health: \" .. math.floor(player.getHealth() + 0.5), 18, 222, render.rgb(255, 80, 80))\n"
                 + "end)\n\n"
-                + "-- 4. 监听 3D 渲染事件 (绘制实体 ESP 与 Tracer 连线)\n"
-                + "script:on(\"render3d\", function(event)\n"
-                + "    if not enableESP:get() then return end\n"
-                + "    local entities = world:getEntities()\n"
-                + "    for i = 1, #entities do\n"
-                + "        local e = entities[i]\n"
-                + "        if e:isAlive() and e:getDistanceToPlayer() < 30 and e:getDistanceToPlayer() > 0.5 then\n"
-                + "            render:drawEntityESP(e, espColor:get(), 0.2, 0.8)\n"
-                + "            if enableTracers:get() then\n"
-                + "                render:drawTracer(e, 1.5, espColor:get())\n"
-                + "            end\n"
+                + "-- 4. 监听玩家游戏刻 Update 事件 (GCD 修复自瞄示例)\n"
+                + "script:on(\"update\", function(event)\n"
+                + "    local target = world.getNearestEntity(reach:get(), \"player\")\n"
+                + "    if target and target:getId() ~= player.getId() then\n"
+                + "        local rot = player.getRotationsToEntity(target)\n"
+                + "        if rot then\n"
+                + "            local fixedRot = combat.applyGCD(rot.yaw, rot.pitch)\n"
+                + "            event:setRotation(fixedRot.yaw, fixedRot.pitch, 100)\n"
                 + "        end\n"
                 + "    end\n"
                 + "end)\n\n"
-                + "-- 5. 监听玩家游戏刻 Update 事件\n"
-                + "script:on(\"update\", function(event)\n"
-                + "    if player:isMoving() and player:isOnGround() then\n"
-                + "        -- 可以调用 player:strafe(strafeSpeed:get()) 进行加速\n"
-                + "    end\n"
-                + "end)\n\n"
-                + "-- 6. 监听数据包事件 (支持拦截与篡改包)\n"
-                + "script:on(\"packet\", function(event)\n"
-                + "    -- if event:isSent() and event:getPacketName() == \"C0APacketAnimation\" then\n"
-                + "    --     event:cancel() -- 拦截手臂摆动包\n"
-                + "    -- end\n"
-                + "end)\n\n"
-                + "print(\"[ExampleScript] Loaded successfully with HD font rendering!\")\n";
+                + "print(\"[ExampleScript] Loaded authenticated script successfully!\")\n";
 
         try (OutputStreamWriter writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
             writer.write(exampleCode);
         } catch (Exception ignored) {}
     }
 }
-
