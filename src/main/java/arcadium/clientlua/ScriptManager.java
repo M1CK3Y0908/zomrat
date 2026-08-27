@@ -14,6 +14,8 @@ import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class ScriptManager {
     private static final ScriptManager INSTANCE = new ScriptManager();
@@ -21,6 +23,8 @@ public class ScriptManager {
     private final File scriptsDir;
     private final LuaEventBridge eventBridge = new LuaEventBridge();
     private boolean initialized = false;
+
+    private static final Pattern LUA_VERIFY_PATTERN = Pattern.compile("lua\\.verify\\s*=\\s*[\"']([^\"']+)[\"']");
 
     private ScriptManager() {
         File dir;
@@ -62,15 +66,16 @@ public class ScriptManager {
         }
     }
 
-    public static String generateSignatureHeader() {
+    public static String generateVerifyStatement() {
         String username = WebClient.currentUsername != null && !WebClient.currentUsername.isEmpty() 
                 ? WebClient.currentUsername : "ArcadiumUser";
         int uid = WebClient.currentUid;
         long timestamp = System.currentTimeMillis();
         String rawData = username + ":" + uid + ":" + timestamp;
         String hash = sha256Hex(rawData);
-        return "-- @ArcadiumAuth: " + username + ":" + uid + ":" + timestamp + ":" + hash + "\n"
-                + "-- Encrypted Creation Signature by Arcadium Client\n";
+        String verifyPayload = username + ":" + uid + ":" + timestamp + ":" + hash;
+        return "lua = lua or {}\n"
+                + "lua.verify = \"" + verifyPayload + "\"\n";
     }
 
     public static boolean verifyScript(File file) {
@@ -78,8 +83,28 @@ public class ScriptManager {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
             String line;
             int linesRead = 0;
-            while ((line = reader.readLine()) != null && linesRead++ < 30) {
+            while ((line = reader.readLine()) != null && linesRead++ < 50) {
                 line = line.trim();
+
+                // 1. Check for lua.verify = "..."
+                Matcher matcher = LUA_VERIFY_PATTERN.matcher(line);
+                if (matcher.find()) {
+                    String verifyData = matcher.group(1).trim();
+                    String[] parts = verifyData.split(":");
+                    if (parts.length >= 4) {
+                        String username = parts[0];
+                        int uid = Integer.parseInt(parts[1]);
+                        long timestamp = Long.parseLong(parts[2]);
+                        String hash = parts[3];
+
+                        String expected = sha256Hex(username + ":" + uid + ":" + timestamp);
+                        if (expected.equalsIgnoreCase(hash)) {
+                            return true;
+                        }
+                    }
+                }
+
+                // 2. Fallback check for comment header
                 if (line.startsWith("-- @ArcadiumAuth:")) {
                     String authData = line.substring("-- @ArcadiumAuth:".length()).trim();
                     String[] parts = authData.split(":");
@@ -130,7 +155,7 @@ public class ScriptManager {
         List<File> currentFiles = new ArrayList<>();
         if (files != null) {
             for (File f : files) {
-                // Security Check: Only load & display verified scripts signed by client
+                // Security Check: Only load & display verified scripts with valid lua.verify statement
                 if (verifyScript(f)) {
                     currentFiles.add(f);
                 }
@@ -190,7 +215,7 @@ public class ScriptManager {
         try {
             if (!name.endsWith(".lua")) name += ".lua";
             File file = new File(scriptsDir, name);
-            String fullContent = generateSignatureHeader() + "\n" + content;
+            String fullContent = generateVerifyStatement() + "\n" + content;
             try (OutputStreamWriter writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
                 writer.write(fullContent);
             }
@@ -232,39 +257,37 @@ public class ScriptManager {
     }
 
     private void createExampleScript(File file) {
-        String exampleCode = generateSignatureHeader() + "\n"
+        String exampleCode = generateVerifyStatement() + "\n"
                 + "-- ========================================================\n"
                 + "-- OpenArcadium Authenticated Lua Script Example\n"
                 + "-- ========================================================\n\n"
                 + "script.name = \"ExampleScript\"\n"
                 + "script.author = \"" + (WebClient.currentUsername != null ? WebClient.currentUsername : "ArcadiumUser") + "\"\n"
                 + "script.version = \"1.0.0\"\n"
-                + "script.description = \"Demonstrates full-control Lua API, HD font HUD indicators, and 3D ESP\"\n\n"
+                + "script.description = \"Demonstrates authenticated script system and full-control API\"\n\n"
                 + "-- 1. 一行代码注册 HUD 指示器\n"
-                + "hud:addIndicator(\"Lua Script Ready\")\n"
+                + "hud:addIndicator(\"Lua Script Authenticated\")\n"
                 + "hud:addIndicator(\"Speed\", function() return string.format(\"Speed: %.3f\", movement.getSpeed()) end, 0x55FFFF)\n\n"
-                + "-- 2. 注册 ClickGUI 动态配置项 (可在界面中交互调节)\n"
+                + "-- 2. 注册 ClickGUI 动态配置项\n"
                 + "local enableESP = script:addBoolean(\"3D ESP\", true)\n"
-                + "local espColor = script:addColor(\"ESP Color\", render.rgb(255, 60, 60))\n"
                 + "local reach = script:addSlider(\"Reach\", 4.2, 3.0, 6.0)\n\n"
-                + "-- 3. 监听 2D 渲染事件 (使用客户端矢量字体渲染)\n"
+                + "-- 3. 监听 2D 渲染事件\n"
                 + "script:on(\"render2d\", function(event)\n"
-                + "    render.drawRoundedRect(10, 200, 140, 40, 6, render.rgba(30, 30, 36, 200))\n"
-                + "    render.drawText(\"FPS: \" .. client.getFPS(), 18, 208, -1)\n"
-                + "    render.drawText(\"Health: \" .. math.floor(player.getHealth() + 0.5), 18, 222, render.rgb(255, 80, 80))\n"
+                + "    render.drawRoundedRect(10, 200, 150, 40, 6, render.rgba(30, 30, 36, 200))\n"
+                + "    render.drawText(\"Arcadium Script Auth OK\", 18, 208, -1)\n"
                 + "end)\n\n"
-                + "-- 4. 监听玩家游戏刻 Update 事件 (GCD 修复自瞄示例)\n"
+                + "-- 4. 监听 Update 自瞄\n"
                 + "script:on(\"update\", function(event)\n"
                 + "    local target = world.getNearestEntity(reach:get(), \"player\")\n"
                 + "    if target and target:getId() ~= player.getId() then\n"
                 + "        local rot = player.getRotationsToEntity(target)\n"
                 + "        if rot then\n"
-                + "            local fixedRot = combat.applyGCD(rot.yaw, rot.pitch)\n"
-                + "            event:setRotation(fixedRot.yaw, fixedRot.pitch, 100)\n"
+                + "            local fixed = combat.applyGCD(rot.yaw, rot.pitch)\n"
+                + "            event:setRotation(fixed.yaw, fixed.pitch, 100)\n"
                 + "        end\n"
                 + "    end\n"
                 + "end)\n\n"
-                + "print(\"[ExampleScript] Loaded authenticated script successfully!\")\n";
+                + "print(\"[ExampleScript] Authenticated and loaded successfully!\")\n";
 
         try (OutputStreamWriter writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
             writer.write(exampleCode);
