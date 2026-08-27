@@ -1,6 +1,7 @@
 package arcadium.clientlua.event;
 
 import arcadium.clientlua.api.LuaArgHelper;
+import arcadium.clientlua.packet.LuaPacketWrapper;
 import arcadium.clientmisc.event.impl.PacketEvent;
 import arcadium.clientmisc.event.types.EventType;
 import net.minecraft.network.Packet;
@@ -16,6 +17,9 @@ public class PacketEventWrapper {
     public static LuaTable wrap(PacketEvent event) {
         LuaTable table = LuaEventWrapper.wrapGeneric(event, "packet");
         Packet<?> packet = event.getPacket();
+        LuaTable wrappedPacket = LuaPacketWrapper.wrap(packet, event);
+
+        table.set("packet", wrappedPacket);
 
         table.set("isSent", new VarArgFunction() {
             @Override public Varargs invoke(Varargs args) {
@@ -37,7 +41,7 @@ public class PacketEventWrapper {
 
         table.set("getPacket", new VarArgFunction() {
             @Override public Varargs invoke(Varargs args) {
-                return LuaValue.userdataOf(packet);
+                return wrappedPacket;
             }
         });
 

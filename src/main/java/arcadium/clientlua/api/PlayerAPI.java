@@ -458,14 +458,118 @@ public class PlayerAPI {
                 return LuaValue.NIL;
             }
         });
-        table.set("getName", new VarArgFunction() {
+        table.set("jump", new VarArgFunction() {
             @Override public Varargs invoke(Varargs args) {
-                return LuaValue.valueOf(mc.thePlayer != null ? mc.thePlayer.getName() : "Player");
+                if (mc.thePlayer != null) mc.thePlayer.jump();
+                return LuaValue.NIL;
             }
         });
-        table.set("getUUID", new VarArgFunction() {
+
+        table.set("swing", new VarArgFunction() {
             @Override public Varargs invoke(Varargs args) {
-                return LuaValue.valueOf(mc.thePlayer != null ? mc.thePlayer.getUniqueID().toString() : "");
+                if (mc.thePlayer != null) mc.thePlayer.swingItem();
+                return LuaValue.NIL;
+            }
+        });
+
+        table.set("isMoving", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                if (mc.thePlayer == null) return LuaValue.FALSE;
+                return LuaValue.valueOf(mc.thePlayer.movementInput != null && (mc.thePlayer.movementInput.moveForward != 0 || mc.thePlayer.movementInput.moveStrafe != 0));
+            }
+        });
+
+        table.set("setSpeed", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                if (mc.thePlayer == null) return LuaValue.NIL;
+                double speed = LuaArgHelper.optDouble(args, 1, 0.2);
+                float yaw = mc.thePlayer.rotationYaw;
+                if (mc.thePlayer.movementInput != null) {
+                    float forward = mc.thePlayer.movementInput.moveForward;
+                    float strafe = mc.thePlayer.movementInput.moveStrafe;
+                    if (forward != 0 || strafe != 0) {
+                        if (forward != 0) {
+                            if (strafe > 0) yaw += (forward > 0 ? -45 : 45);
+                            else if (strafe < 0) yaw += (forward > 0 ? 45 : -45);
+                            strafe = 0;
+                            if (forward > 0) forward = 1;
+                            else if (forward < 0) forward = -1;
+                        }
+                        double rad = Math.toRadians(yaw + 90);
+                        mc.thePlayer.motionX = Math.cos(rad) * speed;
+                        mc.thePlayer.motionZ = Math.sin(rad) * speed;
+                    }
+                }
+                return LuaValue.NIL;
+            }
+        });
+
+        table.set("getRotationsToEntity", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                if (mc.thePlayer == null) return LuaValue.NIL;
+                LuaValue target = LuaArgHelper.getArg(args, 1);
+                Entity entity = null;
+                if (target.istable() && target.get("getEntity").isfunction()) {
+                    Object obj = target.get("getEntity").call().touserdata();
+                    if (obj instanceof Entity) entity = (Entity) obj;
+                }
+                if (entity != null) {
+                    double x = entity.posX - mc.thePlayer.posX;
+                    double y = (entity.posY + entity.getEyeHeight() * 0.75) - (mc.thePlayer.posY + mc.thePlayer.getEyeHeight());
+                    double z = entity.posZ - mc.thePlayer.posZ;
+                    double dist = MathHelper.sqrt_double(x * x + z * z);
+                    float yaw = (float) (MathHelper.atan2(z, x) * 180.0D / Math.PI) - 90.0F;
+                    float pitch = (float) (-(MathHelper.atan2(y, dist) * 180.0D / Math.PI));
+                    LuaTable res = new LuaTable();
+                    res.set("yaw", LuaValue.valueOf(yaw));
+                    res.set("pitch", LuaValue.valueOf(pitch));
+                    return res;
+                }
+                return LuaValue.NIL;
+            }
+        });
+
+        table.set("getRotationsToBlock", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                if (mc.thePlayer == null || LuaArgHelper.getArgCount(args) < 3) return LuaValue.NIL;
+                double bx = LuaArgHelper.optDouble(args, 1, 0) + 0.5;
+                double by = LuaArgHelper.optDouble(args, 2, 0) + 0.5;
+                double bz = LuaArgHelper.optDouble(args, 3, 0) + 0.5;
+                double x = bx - mc.thePlayer.posX;
+                double y = by - (mc.thePlayer.posY + mc.thePlayer.getEyeHeight());
+                double z = bz - mc.thePlayer.posZ;
+                double dist = MathHelper.sqrt_double(x * x + z * z);
+                float yaw = (float) (MathHelper.atan2(z, x) * 180.0D / Math.PI) - 90.0F;
+                float pitch = (float) (-(MathHelper.atan2(y, dist) * 180.0D / Math.PI));
+                LuaTable res = new LuaTable();
+                res.set("yaw", LuaValue.valueOf(yaw));
+                res.set("pitch", LuaValue.valueOf(pitch));
+                return res;
+            }
+        });
+
+        table.set("dropItem", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                boolean dropStack = LuaArgHelper.optBoolean(args, 1, false);
+                if (mc.thePlayer != null) mc.thePlayer.dropOneItem(dropStack);
+                return LuaValue.NIL;
+            }
+        });
+
+        table.set("attack", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                if (mc.thePlayer == null || mc.playerController == null) return LuaValue.NIL;
+                LuaValue target = LuaArgHelper.getArg(args, 1);
+                Entity entity = null;
+                if (target.istable() && target.get("getEntity").isfunction()) {
+                    Object obj = target.get("getEntity").call().touserdata();
+                    if (obj instanceof Entity) entity = (Entity) obj;
+                }
+                if (entity != null) {
+                    mc.playerController.attackEntity(mc.thePlayer, entity);
+                    mc.thePlayer.swingItem();
+                }
+                return LuaValue.NIL;
             }
         });
 

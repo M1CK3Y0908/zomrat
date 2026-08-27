@@ -75,6 +75,11 @@ public class LuaEventBridge {
     public void onPacket(PacketEvent event) {
         LuaTable table = PacketEventWrapper.wrap(event);
         ScriptManager.getInstance().dispatchToAll("packet", table);
+        if (event.getType() == EventType.SEND) {
+            ScriptManager.getInstance().dispatchToAll("packetSent", table);
+        } else if (event.getType() == EventType.RECEIVE) {
+            ScriptManager.getInstance().dispatchToAll("packetReceived", table);
+        }
     }
 
     @EventTarget
@@ -137,6 +142,19 @@ public class LuaEventBridge {
             }
         });
         ScriptManager.getInstance().dispatchToAll("strafe", table);
+    }
+
+    @EventTarget
+    public void onKnockback(KnockbackEvent event) {
+        LuaTable table = LuaEventWrapper.wrapGeneric(event, "knockback");
+        table.set("getX", new VarArgFunction() { @Override public Varargs invoke(Varargs args) { return LuaValue.valueOf(event.getX()); } });
+        table.set("getY", new VarArgFunction() { @Override public Varargs invoke(Varargs args) { return LuaValue.valueOf(event.getY()); } });
+        table.set("getZ", new VarArgFunction() { @Override public Varargs invoke(Varargs args) { return LuaValue.valueOf(event.getZ()); } });
+        table.set("setX", new VarArgFunction() { @Override public Varargs invoke(Varargs args) { event.setX(LuaArgHelper.optDouble(args, 1, event.getX())); return LuaValue.NIL; } });
+        table.set("setY", new VarArgFunction() { @Override public Varargs invoke(Varargs args) { event.setY(LuaArgHelper.optDouble(args, 1, event.getY())); return LuaValue.NIL; } });
+        table.set("setZ", new VarArgFunction() { @Override public Varargs invoke(Varargs args) { event.setZ(LuaArgHelper.optDouble(args, 1, event.getZ())); return LuaValue.NIL; } });
+        table.set("cancel", new VarArgFunction() { @Override public Varargs invoke(Varargs args) { event.setCancelled(true); return LuaValue.NIL; } });
+        ScriptManager.getInstance().dispatchToAll("knockback", table);
     }
 
     @EventTarget

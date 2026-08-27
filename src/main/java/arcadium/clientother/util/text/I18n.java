@@ -53,7 +53,7 @@ public class I18n {
         // Theme 模块属性与模式值
         addProperty("ClientTheme", "Color Mode", "Color Mode", "颜色模式", "Select color cycle mode.", "选择客户端整体界面的主题颜色渐变模式。");
         addProperty("ClientTheme", "Font", "Font", "字体选择", "Select GUI font typeface.", "选择客户端界面使用的字体类型。");
-        addProperty("ClientTheme", "Language", "Language", "语言 (Language)", "Select UI language (English / Chinese).", "切换客户端界面显示语言（中文/英文）。");
+        addProperty("ClientTheme", "Language", "Language", "语言 (Language)", "Select UI language (English / Chinese).", "切换客户端界面显示语言。");
         addProperty("ClientTheme", "Color Speed", "Color Speed", "渐变速度", "Animation speed for rainbow and gradients.", "主题颜色流转和渐变切换的速度。");
         addProperty("ClientTheme", "Color Saturation", "Color Saturation", "颜色饱和度", "Saturation percentage for theme colors.", "主题颜色的鲜艳度与饱和度百分比。");
         addProperty("ClientTheme", "Color Brightness", "Color Brightness", "颜色亮度", "Brightness percentage for theme colors.", "主题颜色的明度与亮度百分比。");
@@ -73,42 +73,42 @@ public class I18n {
         add("CUSTOM1", "Custom 1", "双色渐变 1");
         add("CUSTOM12", "Custom 2", "双色渐变 2");
         add("CUSTOM123", "Custom 3", "三色渐变");
-        add("English", "English", "英文 (English)");
-        add("Chinese", "Chinese", "中文 (Chinese)");
-        add("50%", "50%", "50% (迷你)");
-        add("100%", "100%", "100% (标准)");
-        add("150%", "150%", "150% (中等)");
-        add("200%", "200%", "200% (特大)");
+        add("English", "English", "英文");
+        add("Chinese", "Chinese", "中文");
+        add("50%", "50%", "迷你");
+        add("100%", "100%", "标准");
+        add("150%", "150%", "中等");
+        add("200%", "200%", "特大");
 
         // =========================================================================
         // 2. 战斗与暴力模块 (Combat & Rage)
         // =========================================================================
         addModule("Rage", "Rage", "暴力",
                 "Powerful combat assistant. Features silent aim, dynamic prediction, auto-fire, and weapon-specific tuning.",
-                "强力战斗辅助模块。包含静默自瞄、动态弹道预判、自动开火、智能切枪与枪械独立精细配置。");
+                "暴力机器人 包含人性化 自动切换 预测 和武器库。");
         addModule("AutoRevive", "AutoRevive", "自动救援",
                 "Automatically approaches and revives downed teammates to minimize squad wipes.",
-                "在队友倒地时自动靠近并进行复活交互，争分夺秒挽救对局。");
+                "靠近队友自动救援。");
         addModule("BabyZombieWarning", "BabyZombieWarning", "小僵尸预警",
                 "Renders a high-visibility warning indicator and audio alert around dangerous baby zombies.",
-                "在屏幕上用显眼的警告标记提示附近的小僵尸（移速极快），防止猝死。");
+                "在屏幕上用显眼的警告标记提示附近的小僵尸。");
 
         // Rage 全局属性
         addProperty("Rage", "SilentAim", "SilentAim", "静默自瞄",
                 "Aims and fires server-side without altering your local camera view.",
-                "静默自瞄：在服务器端自动对准敌人并开火，但在你本地的屏幕上视角完全不改变（可正常观察走位）。");
+                "静默自瞄：在服务器端自动对准敌人并开火，但在你本地的屏幕上视角完全不改变。");
         addProperty("Rage", "AutoFire", "AutoFire", "自动开火",
                 "Automatically clicks attack button when aimbot locks onto a valid target.",
-                "当你或者自瞄将准星对准有效目标时，自动按下左键开火。");
+                "自动开火对的很简单的自动开火就这样。");
         addProperty("Rage", "ForceFire", "ForceFire", "强制开火",
                 "Forces weapon fire even if aim is not perfectly aligned. Good for close quarters.",
-                "无视一切条件强制开火，哪怕准星还没完全对准，适合近战糊脸。");
+                "字面意思");
         addProperty("Rage", "FireDelay(ms)", "FireDelay(ms)", "开火延迟(ms)",
                 "Minimum millisecond delay between consecutive shots.",
                 "每次开火之间的最小毫秒延迟，防止发包异常被检测。");
         addProperty("Rage", "Swap", "Swap", "自动切枪(DPS)",
                 "Cycles weapons after firing to maximize DPS and avoid empty ammo downtime.",
-                "智能速切(DPS)：开火后自动切换下一把武器最大化输出；当子弹耗尽或目标超出射程时强制切枪。");
+                "开火后自动切换下一把武器最大化输出；当子弹耗尽或目标超出射程时强制切枪。");
         addProperty("Rage", "SwapDelay(ms)", "SwapDelay(ms)", "切枪延迟(ms)",
                 "Delay before firing after switching weapons.",
                 "切换武器后等待多久才能再次射击。");
@@ -118,9 +118,9 @@ public class I18n {
         addProperty("Rage", "PredictDelay(ms)", "PredictDelay(ms)", "预判延迟补偿",
                 "Latency compensation parameter for prediction.",
                 "预判时考虑的延迟补偿时间，Ping 较高时可适当调大。");
-        addProperty("Rage", "SaveOne", "SaveOne", "保留一发子弹",
+        addProperty("Rage", "SaveOne", "SaveOne", "保留一个僵尸",
                 "Avoids firing the last bullet to prevent vanilla forced reload sequences.",
-                "保留一枪：切枪时如果开启此项，会强行留最后一发子弹不打出，避免触发游戏原生的强制换弹动作。");
+                "保留一个僵尸");
         addProperty("Rage", "WallCheck", "WallCheck", "掩体检测",
                 "Prevents aiming or shooting if line of sight is obstructed by walls.",
                 "穿墙检测：如果目标在墙后（视线被遮挡），则不进行瞄准或开火。");
@@ -157,7 +157,7 @@ public class I18n {
         add("rocket", "Rocket", "火箭筒");
         add("dart", "Dart Gun", "吹箭枪");
         add("rainbow", "Rainbow Gun", "彩虹枪");
-        add("goldDigger", "Gold Digger", "黄金矿工");
+        add("goldDigger", "Gold Digger", "黄金枪");
         add("zapper", "Zapper", "电击枪");
         add("elder", "Elder Gun", "远古守护枪");
         add("dbarrel", "Double Barrel", "双管猎枪");
@@ -175,11 +175,11 @@ public class I18n {
         // =========================================================================
         addModule("ESP", "ESP", "实体透视",
                 "Extra Sensory Perception. Draws 2D/3D boxes, health bars, and glow outlines on entities.",
-                "全能实体透视（Extra Sensory Perception）。可绘制 2D/3D 方框、血条、护甲，全方位掌控战场。");
+                "实体透视可绘制 2D/3D 方框、血条、护甲");
         addModule("DownedESP", "DownedESP", "倒地队友透视",
                 "Highlights downed teammates needing revival with bounding boxes and glowing indicators.",
-                "倒地队友透视：高亮显示倒地需要复活的队友，防止遗漏救援时机。");
-        addModule("Chams", "Chams", "模型涂色",
+                "倒地队友透视：高亮显示倒地需要复活的队友");
+        addModule("Chams", "Chams", "模型上色",
                 "Renders entities in glowing textures or solid colors through walls.",
                 "将实体渲染为纯色或者带有透视效果的发光模型，隔墙也能看清动作。");
         addModule("Tracers", "Tracers", "位置射线",
@@ -206,9 +206,9 @@ public class I18n {
         addModule("TargetMarker", "TargetMarker", "锁定目标光柱",
                 "Renders spinning target circles and beacon light pillars on locked targets.",
                 "在当前自瞄锁定或正在攻击的目标脚底生成旋转光盘与通天光柱标记。");
-        addModule("BulletTrails", "BulletTrails", "子弹飞行轨迹",
+        addModule("BulletTrails", "BulletTrails", "子弹轨迹",
                 "Visual bullet tracer trails to help adjust aim and prediction.",
-                "渲染出每一发子弹的飞行轨迹，帮助你修正弹道和预判。");
+                "渲染出每一发子弹的飞行轨迹");
         addModule("FlameTrail", "FlameTrail", "火焰拖尾",
                 "Spawns flame particle trails behind the player.",
                 "在玩家身后生成火焰粒子拖尾特效。");
@@ -221,12 +221,12 @@ public class I18n {
         addModule("ViewModel", "ViewModel", "第一人称模型调节",
                 "Adjusts first-person held weapon X/Y/Z offsets, scale, and swing speed.",
                 "第一人称手持模型精细调节：自定义武器手部在屏幕上的 X/Y/Z 偏移、缩放大小、旋转角度及挥手速率。");
-        addModule("MotionCamera", "MotionCamera", "动感惯性相机",
+        addModule("MotionCamera", "MotionCamera", "惯性相机",
                 "Dynamic inertia camera with smooth physics roll, tilt, and view bobbing.",
                 "动态惯性相机与平滑运镜：在移动、走位与转动视角时添加平滑物理倾斜与动感沉浸体验。");
         addModule("SkinLayers3D", "SkinLayers3D", "立体皮肤",
                 "Renders second skin layers (jacket, sleeves, pants) as 3D voxels.",
-                "将玩家皮肤的第二层（帽子、外套、袖套、裤腿）渲染为立体体素 3D 模型。");
+                "字面意思");
         addModule("FullBright", "FullBright", "全图夜视",
                 "Removes world darkness and keeps all areas fully lit.",
                 "夜视仪。移除游戏中的黑暗迷雾，使所有区域保持最亮状态。");
@@ -270,23 +270,23 @@ public class I18n {
         // =========================================================================
         addModule("FreeLook", "FreeLook", "自由视角",
                 "Freely orbit your 360° camera without altering movement or character aim.",
-                "自由环视：自由旋转 360° 视角观察周围，不改变角色身体朝向、移动方向和准星。推荐开启【按住模式】配合鼠标侧键使用。");
+                "frrrrrrrrrrrrrrrrrreeeeeeeeeeeeeeeeeeelooooooooooooookkk！！！！！！！！！！！！。");
         addModule("FreeCam", "FreeCam", "灵魂出窍",
                 "Leaves a dummy body behind while flying through walls in 3D noclip mode.",
                 "自由相机（灵魂出窍）：将肉身留在原地，视角脱体并在三维空间中穿墙自由飞行侦察。");
         addModule("PerspectiveFollowing", "PerspectiveFollowing", "视角随动",
                 "Enhances view bobbing and camera sway while moving for dynamic immersion.",
                 "走动时增强视角摇晃与镜头随动幅度，提供更强烈的动感。");
-        addModule("AiAssistant", "AiAssistant", "AI 战术助手",
+        addModule("AiAssistant", "AiAssistant", "AI助手",
                 "DeepSeek AI assistant: Type .ai in chat to ask tactics with live health and weapon armory context.",
-                "DeepSeek AI 游戏助手：在聊天栏输入 .ai <问题> 即可提问，支持感知当前血量与手持武器进行战术分析。");
+                "DeepSeek AI ");
         addModule("NameHider", "NameHider", "名字隐藏",
                 "Replaces your real username locally for recording and stream privacy.",
                 "名字隐藏：在本地将你的真实名字（以及其他玩家名字）替换为你自定义的假名，录制视频与直播时防止暴露真实 ID。在 ClickGui 中直接点击输入框即可修改假名。");
         addModule("ChatBypass", "ChatBypass", "聊天防屏蔽",
                 "Uses homoglyphs to bypass chat word filters and censors on servers.",
                 "聊天绕过：使用同形异义特殊字符自动替换聊天中的敏感词汇与屏蔽字，自由畅聊无惧服务器聊天过滤器。");
-        addModule("VisualAntiAim", "VisualAntiAim", "视觉假身/自旋",
+        addModule("VisualAntiAim", "VisualAntiAim", "反自瞄（只有视觉）",
                 "Pure client-side cosmetic model spinbot/jitter animations with 0% ban risk.",
                 "视觉假身/自旋 (Visual Anti-Aim)：纯本地客户端模型特效，支持自旋、抖动、背对、鬼畜乱晃与波浪等动作。不修改任何网络发包，绝对 0 Flag 零反作弊风险。");
 

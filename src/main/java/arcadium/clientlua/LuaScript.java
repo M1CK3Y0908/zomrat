@@ -349,6 +349,20 @@ public class LuaScript {
             }
         });
 
+        table.set("addKey", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                int count = LuaArgHelper.getArgCount(args);
+                if (count >= 1) {
+                    String propName = LuaArgHelper.optString(args, 1, "Key");
+                    int defKey = count >= 2 ? LuaArgHelper.optInt(args, 2, 0) : 0;
+                    IntProperty prop = new IntProperty(propName, defKey, 0, 255);
+                    properties.add(prop);
+                    return LuaPropertyAdapter.wrap(prop);
+                }
+                return LuaValue.NIL;
+            }
+        });
+
         table.set("setTimeout", new VarArgFunction() {
             @Override public Varargs invoke(Varargs args) {
                 int count = LuaArgHelper.getArgCount(args);

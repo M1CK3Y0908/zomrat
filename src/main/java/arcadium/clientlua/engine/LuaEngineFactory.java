@@ -59,6 +59,7 @@ public class LuaEngineFactory {
         globals.set("render", RenderAPI.create());
         globals.set("packet", PacketAPI.create());
         globals.set("client", ClientAPI.create());
+        globals.set("inventory", InventoryAPI.create());
         globals.set("hud", HudAPI.create(script));
         globals.set("zombies", ZombiesAPI.create());
         globals.set("http", HttpAPI.create());

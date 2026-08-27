@@ -499,6 +499,133 @@ public class RenderAPI {
             }
         });
 
+        // ---------------------------------------------------------
+        // 5. 3D World-To-Screen & Advanced Shaders
+        // ---------------------------------------------------------
+
+        table.set("worldToScreen", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                if (LuaArgHelper.getArgCount(args) < 3 || mc.getRenderManager() == null) return LuaValue.NIL;
+                double x = LuaArgHelper.optDouble(args, 1, 0);
+                double y = LuaArgHelper.optDouble(args, 2, 0);
+                double z = LuaArgHelper.optDouble(args, 3, 0);
+
+                double vx = ((arcadium.clientmain.mixin.IAccessorRenderManager) mc.getRenderManager()).getRenderPosX();
+                double vy = ((arcadium.clientmain.mixin.IAccessorRenderManager) mc.getRenderManager()).getRenderPosY();
+                double vz = ((arcadium.clientmain.mixin.IAccessorRenderManager) mc.getRenderManager()).getRenderPosZ();
+
+                java.nio.FloatBuffer modelView = net.minecraft.client.renderer.GLAllocation.createDirectFloatBuffer(16);
+                java.nio.FloatBuffer projection = net.minecraft.client.renderer.GLAllocation.createDirectFloatBuffer(16);
+                java.nio.IntBuffer viewport = net.minecraft.client.renderer.GLAllocation.createDirectIntBuffer(16);
+                java.nio.FloatBuffer screenCoords = net.minecraft.client.renderer.GLAllocation.createDirectFloatBuffer(3);
+
+                GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, modelView);
+                GL11.glGetFloat(GL11.GL_PROJECTION_MATRIX, projection);
+                GL11.glGetInteger(GL11.GL_VIEWPORT, viewport);
+
+                net.minecraft.client.gui.ScaledResolution sr = new net.minecraft.client.gui.ScaledResolution(mc);
+                if (org.lwjgl.util.glu.GLU.gluProject((float)(x - vx), (float)(y - vy), (float)(z - vz), modelView, projection, viewport, screenCoords)) {
+                    float sx = screenCoords.get(0) / sr.getScaleFactor();
+                    float sy = (org.lwjgl.opengl.Display.getHeight() - screenCoords.get(1)) / sr.getScaleFactor();
+                    float depth = screenCoords.get(2);
+                    if (depth >= 0.0f && depth <= 1.0f) {
+                        LuaTable res = new LuaTable();
+                        res.set("x", LuaValue.valueOf(sx));
+                        res.set("y", LuaValue.valueOf(sy));
+                        res.set("depth", LuaValue.valueOf(depth));
+                        return res;
+                    }
+                }
+                return LuaValue.NIL;
+            }
+        });
+
+        table.set("line3d", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                if (LuaArgHelper.getArgCount(args) < 6 || mc.getRenderManager() == null) return LuaValue.NIL;
+                double x1 = LuaArgHelper.optDouble(args, 1, 0);
+                double y1 = LuaArgHelper.optDouble(args, 2, 0);
+                double z1 = LuaArgHelper.optDouble(args, 3, 0);
+                double x2 = LuaArgHelper.optDouble(args, 4, 0);
+                double y2 = LuaArgHelper.optDouble(args, 5, 0);
+                double z2 = LuaArgHelper.optDouble(args, 6, 0);
+                float lineWidth = LuaArgHelper.optFloat(args, 7, 2.0f);
+                int color = LuaArgHelper.optInt(args, 8, -1);
+
+                double vx = ((arcadium.clientmain.mixin.IAccessorRenderManager) mc.getRenderManager()).getRenderPosX();
+                double vy = ((arcadium.clientmain.mixin.IAccessorRenderManager) mc.getRenderManager()).getRenderPosY();
+                double vz = ((arcadium.clientmain.mixin.IAccessorRenderManager) mc.getRenderManager()).getRenderPosZ();
+
+                float a = (float)(color >> 24 & 255) / 255.0F;
+                float r = (float)(color >> 16 & 255) / 255.0F;
+                float g = (float)(color >> 8 & 255) / 255.0F;
+                float b = (float)(color & 255) / 255.0F;
+
+                GL11.glPushMatrix();
+                GL11.glEnable(GL11.GL_BLEND);
+                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+                GL11.glDisable(GL11.GL_TEXTURE_2D);
+                GL11.glDisable(GL11.GL_DEPTH_TEST);
+                GL11.glDepthMask(false);
+                GL11.glLineWidth(lineWidth);
+                GL11.glColor4f(r, g, b, a);
+
+                GL11.glBegin(GL11.GL_LINES);
+                GL11.glVertex3d(x1 - vx, y1 - vy, z1 - vz);
+                GL11.glVertex3d(x2 - vx, y2 - vy, z2 - vz);
+                GL11.glEnd();
+
+                GL11.glDepthMask(true);
+                GL11.glEnable(GL11.GL_DEPTH_TEST);
+                GL11.glEnable(GL11.GL_TEXTURE_2D);
+                GL11.glDisable(GL11.GL_BLEND);
+                GL11.glPopMatrix();
+                return LuaValue.NIL;
+            }
+        });
+
+        table.set("drawItem", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                if (LuaArgHelper.getArgCount(args) >= 3 && mc.getRenderItem() != null) {
+                    LuaValue itemVal = LuaArgHelper.getArg(args, 1);
+                    float x = LuaArgHelper.optFloat(args, 2, 0);
+                    float y = LuaArgHelper.optFloat(args, 3, 0);
+                    float scale = LuaArgHelper.optFloat(args, 4, 1.0f);
+
+                    net.minecraft.item.ItemStack stack = null;
+                    if (itemVal.istable() && itemVal.get("getItemStack").isfunction()) {
+                        Object obj = itemVal.get("getItemStack").call().touserdata();
+                        if (obj instanceof net.minecraft.item.ItemStack) stack = (net.minecraft.item.ItemStack) obj;
+                    }
+                    if (stack != null) {
+                        GlStateManager.pushMatrix();
+                        if (scale != 1.0f) GlStateManager.scale(scale, scale, scale);
+                        net.minecraft.client.renderer.RenderHelper.enableGUIStandardItemLighting();
+                        mc.getRenderItem().renderItemIntoGUI(stack, (int)(x / scale), (int)(y / scale));
+                        net.minecraft.client.renderer.RenderHelper.disableStandardItemLighting();
+                        GlStateManager.popMatrix();
+                    }
+                }
+                return LuaValue.NIL;
+            }
+        });
+
+        table.set("blur", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                float radius = LuaArgHelper.optFloat(args, 1, 10.0f);
+                float x = LuaArgHelper.optFloat(args, 2, 0);
+                float y = LuaArgHelper.optFloat(args, 3, 0);
+                float w = LuaArgHelper.optFloat(args, 4, 0);
+                float h = LuaArgHelper.optFloat(args, 5, 0);
+                if (w > 0 && h > 0) {
+                    arcadium.clientvisual.shaders.GaussianBlurShader.renderBlur(radius, 1.0f, () -> {
+                        net.minecraft.client.gui.Gui.drawRect((int)x, (int)y, (int)(x + w), (int)(y + h), -1);
+                    });
+                }
+                return LuaValue.NIL;
+            }
+        });
+
         return table;
     }
 }

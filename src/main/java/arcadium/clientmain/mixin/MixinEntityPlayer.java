@@ -1,5 +1,7 @@
 package arcadium.clientmain.mixin;
 
+import arcadium.clientvisual.capes.CapeHolder;
+import arcadium.clientvisual.capes.sim.StickSimulation;
 import arcadium.clientvisual.skins.accessor.IPlayerSkinLayers;
 import arcadium.clientvisual.skins.render.CustomizableModelPart;
 import net.minecraft.entity.EntityLivingBase;
@@ -9,13 +11,30 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @SideOnly(Side.CLIENT)
 @Mixin(EntityPlayer.class)
-public abstract class MixinEntityPlayer extends EntityLivingBase implements IPlayerSkinLayers {
+public abstract class MixinEntityPlayer extends EntityLivingBase implements IPlayerSkinLayers, CapeHolder {
 
     public MixinEntityPlayer(World worldIn) {
         super(worldIn);
+    }
+
+    private final StickSimulation stickSimulation = new StickSimulation();
+
+    @Override
+    public StickSimulation getSimulation() {
+        return this.stickSimulation;
+    }
+
+    @Inject(method = "onUpdate", at = @At("HEAD"))
+    private void updateWaveyCape(CallbackInfo info) {
+        if ((Object) this instanceof EntityPlayer) {
+            simulate((EntityPlayer) (Object) this);
+        }
     }
 
     private CustomizableModelPart headLayer;
