@@ -456,6 +456,73 @@ public class ClientAPI {
             }
         });
 
+        // ---------------------------------------------------------
+        // Client Core Managers Direct Access
+        // ---------------------------------------------------------
+        LuaTable managers = new LuaTable();
+
+        // 1. Rotation Manager
+        LuaTable rotMgr = new LuaTable();
+        rotMgr.set("setRotation", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs a) {
+                float yaw = LuaArgHelper.optFloat(a, 1, 0);
+                float pitch = LuaArgHelper.optFloat(a, 2, 0);
+                int prio = LuaArgHelper.optInt(a, 3, 100);
+                boolean force = LuaArgHelper.optBoolean(a, 4, false);
+                if (Arcadium.rotationManager != null) {
+                    Arcadium.rotationManager.setRotation(yaw, pitch, prio, force);
+                }
+                return LuaValue.NIL;
+            }
+        });
+        managers.set("rotation", rotMgr);
+
+        // 2. Blink Manager
+        LuaTable blinkMgr = new LuaTable();
+        blinkMgr.set("startBlink", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs a) {
+                if (Arcadium.blinkManager != null) {
+                    Arcadium.blinkManager.setBlinkState(true, arcadium.clientmisc.enums.BlinkModules.BLINK);
+                }
+                return LuaValue.NIL;
+            }
+        });
+        blinkMgr.set("releaseBlink", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs a) {
+                if (Arcadium.blinkManager != null) {
+                    Arcadium.blinkManager.setBlinkState(false, arcadium.clientmisc.enums.BlinkModules.BLINK);
+                }
+                return LuaValue.NIL;
+            }
+        });
+        blinkMgr.set("getBufferSize", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs a) {
+                return LuaValue.valueOf(Arcadium.blinkManager != null ? Arcadium.blinkManager.blinkedPackets.size() : 0);
+            }
+        });
+        blinkMgr.set("isBlinking", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs a) {
+                return LuaValue.valueOf(Arcadium.blinkManager != null && Arcadium.blinkManager.blinking);
+            }
+        });
+        managers.set("blink", blinkMgr);
+
+        // 3. Friend Manager
+        LuaTable friendMgr = new LuaTable();
+        friendMgr.set("isFriend", table.get("isFriend"));
+        friendMgr.set("add", table.get("addFriend"));
+        friendMgr.set("remove", table.get("removeFriend"));
+        managers.set("friend", friendMgr);
+
+        // 4. Target Manager
+        LuaTable targetMgr = new LuaTable();
+        targetMgr.set("isTarget", table.get("isTarget"));
+        targetMgr.set("add", table.get("addTarget"));
+        targetMgr.set("remove", table.get("removeTarget"));
+        managers.set("target", targetMgr);
+
+        table.set("managers", managers);
+
         return table;
     }
 }

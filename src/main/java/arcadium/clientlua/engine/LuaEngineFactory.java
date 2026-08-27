@@ -53,7 +53,12 @@ public class LuaEngineFactory {
             }
         });
 
-        // 3. Inject Core Arcadium APIs
+        // 3. Inject Core Arcadium APIs (Full Low-Level Access)
+        globals.set("gl", GLAPI.create());
+        globals.set("font", FontAPI.create());
+        globals.set("camera", CameraAPI.create());
+        globals.set("timer", TimerAPI.create());
+        globals.set("network", NetworkAPI.create());
         globals.set("player", PlayerAPI.create());
         globals.set("world", WorldAPI.create());
         globals.set("render", RenderAPI.create());
