@@ -118,6 +118,21 @@ public class LuaScript {
                 this.description = scriptHandle.get("description").tojstring();
             }
 
+            // If author is not explicitly specified in script, extract from verified signature (username + UID)
+            if (this.author.equals("Unknown") || this.author.isEmpty()) {
+                LuaValue luaVal = globals.get("lua");
+                if (luaVal != null && luaVal.istable() && luaVal.get("verify").isstring()) {
+                    String verifyStr = luaVal.get("verify").tojstring();
+                    String[] parts = verifyStr.split(":");
+                    if (parts.length >= 2) {
+                        String sigUser = parts[0];
+                        int sigUid = 0;
+                        try { sigUid = Integer.parseInt(parts[1]); } catch (Exception ignored) {}
+                        this.author = sigUser + (sigUid > 0 ? " (UID: " + sigUid + ")" : "");
+                    }
+                }
+            }
+
             this.module = new ScriptModule(this);
             for (Property<?> p : properties) {
                 module.addDynamicProperty(p);

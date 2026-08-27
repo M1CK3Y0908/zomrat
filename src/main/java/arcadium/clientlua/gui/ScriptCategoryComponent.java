@@ -360,7 +360,17 @@ public class ScriptCategoryComponent extends CategoryComponent {
             if (mouseX >= leftX + 8 + (btnW + 4) * 2 && mouseX <= leftX + 8 + (btnW + 4) * 2 + btnW) {
                 GuiInput.prompt(I18n.get("New Script Name"), "myscript.lua", (name) -> {
                     if (!name.isEmpty()) {
-                        ScriptManager.getInstance().createScript(name, "script.name = \"" + name.replace(".lua", "") + "\"\nprint(\"Hello Arcadium!\")\n");
+                        String authorName = arcadium.clientmisc.backend.WebClient.currentUsername != null && !arcadium.clientmisc.backend.WebClient.currentUsername.isEmpty()
+                                ? arcadium.clientmisc.backend.WebClient.currentUsername : "ArcadiumUser";
+                        int uid = arcadium.clientmisc.backend.WebClient.currentUid;
+                        String authorDisplay = authorName + (uid > 0 ? " (UID: " + uid + ")" : "");
+                        String template = "script.name = \"" + name.replace(".lua", "") + "\"\n"
+                                + "script.author = \"" + authorDisplay + "\"\n"
+                                + "script.version = \"1.0.0\"\n"
+                                + "script.description = \"Created with Arcadium Client by " + authorName + "\"\n\n"
+                                + "-- Write your custom module code here\n"
+                                + "print(\"[" + name.replace(".lua", "") + "] Loaded successfully by " + authorDisplay + "\")\n";
+                        ScriptManager.getInstance().createScript(name, template);
                     }
                 }, ClickGui.getInstance());
                 return;
