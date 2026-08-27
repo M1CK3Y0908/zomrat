@@ -195,6 +195,53 @@ public class HudAPI {
             }
         });
 
+        table.set("registerIndicator", table.get("addIndicator"));
+
+        table.set("getWatermark", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                return LuaValue.valueOf(arcadium.Arcadium.name + " " + arcadium.Arcadium.version);
+            }
+        });
+
+        table.set("isHudEnabled", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                if (arcadium.Arcadium.moduleManager != null) {
+                    arcadium.clientother.module.Module hudMod = arcadium.Arcadium.moduleManager.getModule("HUD");
+                    return LuaValue.valueOf(hudMod != null && hudMod.isEnabled());
+                }
+                return LuaValue.FALSE;
+            }
+        });
+
+        table.set("setHudEnabled", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                if (arcadium.Arcadium.moduleManager != null) {
+                    arcadium.clientother.module.Module hudMod = arcadium.Arcadium.moduleManager.getModule("HUD");
+                    if (hudMod != null) {
+                        hudMod.setEnabled(LuaArgHelper.optBoolean(args, 1, true));
+                    }
+                }
+                return LuaValue.NIL;
+            }
+        });
+
+        table.set("getArrayList", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                LuaTable list = new LuaTable();
+                if (arcadium.Arcadium.moduleManager != null) {
+                    int idx = 1;
+                    for (arcadium.clientother.module.Module mod : arcadium.Arcadium.moduleManager.modules.values()) {
+                        if (mod.isEnabled() && !mod.isHidden()) {
+                            LuaTable entry = new LuaTable();
+                            entry.set("name", LuaValue.valueOf(mod.getName()));
+                            list.set(idx++, entry);
+                        }
+                    }
+                }
+                return list;
+            }
+        });
+
         return table;
     }
 }

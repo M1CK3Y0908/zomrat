@@ -187,6 +187,113 @@ public class ClientAPI {
             }
         });
 
+        // ---------------------------------------------------------
+        // User Identity & Cloud Information (Safe Sandbox - No Token Leak)
+        // ---------------------------------------------------------
+        table.set("getUser", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                LuaTable user = new LuaTable();
+                user.set("username", LuaValue.valueOf(arcadium.clientmisc.backend.WebClient.currentUsername != null ? arcadium.clientmisc.backend.WebClient.currentUsername : ""));
+                user.set("uid", LuaValue.valueOf(arcadium.clientmisc.backend.WebClient.currentUid));
+                user.set("role", LuaValue.valueOf(arcadium.clientmisc.backend.WebClient.currentRole != null ? arcadium.clientmisc.backend.WebClient.currentRole : "User"));
+                user.set("group", user.get("role"));
+                user.set("points", LuaValue.valueOf(arcadium.clientmisc.backend.WebClient.currentPoints));
+                user.set("isLoggedIn", LuaValue.valueOf(arcadium.clientmisc.backend.WebClient.isLoggedIn));
+                String avatarUrl = arcadium.clientmisc.backend.WebClient.currentUsername != null && !arcadium.clientmisc.backend.WebClient.currentUsername.isEmpty()
+                        ? arcadium.clientmisc.backend.WebClient.getAvatarUrl(arcadium.clientmisc.backend.WebClient.currentUsername) : "";
+                user.set("avatarUrl", LuaValue.valueOf(avatarUrl));
+                return user;
+            }
+        });
+
+        table.set("getUsername", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                return LuaValue.valueOf(arcadium.clientmisc.backend.WebClient.currentUsername != null ? arcadium.clientmisc.backend.WebClient.currentUsername : "");
+            }
+        });
+
+        table.set("getUID", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                return LuaValue.valueOf(arcadium.clientmisc.backend.WebClient.currentUid);
+            }
+        });
+
+        table.set("getRole", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                return LuaValue.valueOf(arcadium.clientmisc.backend.WebClient.currentRole != null ? arcadium.clientmisc.backend.WebClient.currentRole : "User");
+            }
+        });
+
+        table.set("getGroup", table.get("getRole"));
+
+        table.set("getPoints", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                return LuaValue.valueOf(arcadium.clientmisc.backend.WebClient.currentPoints);
+            }
+        });
+
+        table.set("isLoggedIn", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                return LuaValue.valueOf(arcadium.clientmisc.backend.WebClient.isLoggedIn);
+            }
+        });
+
+        table.set("getAvatarUrl", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                String u = LuaArgHelper.optString(args, 1, arcadium.clientmisc.backend.WebClient.currentUsername);
+                return LuaValue.valueOf(u != null && !u.isEmpty() ? arcadium.clientmisc.backend.WebClient.getAvatarUrl(u) : "");
+            }
+        });
+
+        // ---------------------------------------------------------
+        // ClickGUI & Theme Controls
+        // ---------------------------------------------------------
+        table.set("openClickGui", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                mc.addScheduledTask(() -> {
+                    mc.displayGuiScreen(arcadium.clientvisual.ui.ClickGui.getInstance());
+                });
+                return LuaValue.NIL;
+            }
+        });
+
+        table.set("closeClickGui", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                mc.addScheduledTask(() -> {
+                    if (mc.currentScreen instanceof arcadium.clientvisual.ui.ClickGui) {
+                        mc.displayGuiScreen(null);
+                    }
+                });
+                return LuaValue.NIL;
+            }
+        });
+
+        table.set("isClickGuiOpen", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                return LuaValue.valueOf(mc.currentScreen instanceof arcadium.clientvisual.ui.ClickGui);
+            }
+        });
+
+        table.set("getThemeName", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                arcadium.clientother.module.modules.ClientTheme theme = arcadium.clientother.module.modules.ClientTheme.getInstance();
+                return LuaValue.valueOf(theme != null && theme.colorMode != null ? theme.colorMode.getModeString() : "Default");
+            }
+        });
+
+        table.set("getModules", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                LuaTable list = new LuaTable();
+                if (Arcadium.moduleManager != null) {
+                    int i = 1;
+                    for (Module mod : Arcadium.moduleManager.modules.values()) {
+                        list.set(i++, LuaValue.valueOf(mod.getName()));
+                    }
+                }
+                return list;
+            }
+        });
+
         table.set("getModule", new VarArgFunction() {
             @Override public Varargs invoke(Varargs args) {
                 String modName = LuaArgHelper.optString(args, 1, "");
@@ -196,6 +303,9 @@ public class ClientAPI {
                         LuaTable modTable = new LuaTable();
                         modTable.set("getName", new VarArgFunction() {
                             @Override public Varargs invoke(Varargs a) { return LuaValue.valueOf(mod.getName()); }
+                        });
+                        modTable.set("getDescription", new VarArgFunction() {
+                            @Override public Varargs invoke(Varargs a) { return LuaValue.valueOf(mod.getDescription()); }
                         });
                         modTable.set("isEnabled", new VarArgFunction() {
                             @Override public Varargs invoke(Varargs a) { return LuaValue.valueOf(mod.isEnabled()); }
@@ -212,6 +322,30 @@ public class ClientAPI {
                                 return LuaValue.valueOf(mod.toggle());
                             }
                         });
+                        modTable.set("getKey", new VarArgFunction() {
+                            @Override public Varargs invoke(Varargs a) { return LuaValue.valueOf(mod.getKey()); }
+                        });
+                        modTable.set("setKey", new VarArgFunction() {
+                            @Override public Varargs invoke(Varargs a) {
+                                mod.setKey(LuaArgHelper.optInt(a, 1, 0));
+                                return LuaValue.NIL;
+                            }
+                        });
+                        modTable.set("getProperties", new VarArgFunction() {
+                            @Override public Varargs invoke(Varargs a) {
+                                LuaTable propList = new LuaTable();
+                                if (Arcadium.propertyManager != null) {
+                                    java.util.List<Property<?>> list = Arcadium.propertyManager.properties.get(mod.getClass());
+                                    if (list != null) {
+                                        int idx = 1;
+                                        for (Property<?> p : list) {
+                                            propList.set(idx++, LuaPropertyAdapter.wrap(p));
+                                        }
+                                    }
+                                }
+                                return propList;
+                            }
+                        });
                         modTable.set("getProperty", new VarArgFunction() {
                             @Override public Varargs invoke(Varargs a) {
                                 String propName = LuaArgHelper.optString(a, 1, "");
@@ -225,6 +359,22 @@ public class ClientAPI {
                         return modTable;
                     }
                 }
+                return LuaValue.NIL;
+            }
+        });
+
+        table.set("loadConfig", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                String cfg = LuaArgHelper.optString(args, 1, "default");
+                new arcadium.clientmisc.config.Config(cfg, false).load();
+                return LuaValue.NIL;
+            }
+        });
+
+        table.set("saveConfig", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                String cfg = LuaArgHelper.optString(args, 1, "default");
+                new arcadium.clientmisc.config.Config(cfg, false).save();
                 return LuaValue.NIL;
             }
         });
