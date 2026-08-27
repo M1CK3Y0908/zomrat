@@ -47,6 +47,8 @@ public class ModuleComponent implements Component {
                     this.settings.add(new ModeComponent((ModeProperty) baseProperty, this, 0));
                 } else if (baseProperty instanceof ColorProperty) {
                     this.settings.add(new ColorSliderComponent((ColorProperty) baseProperty, this, 0));
+                } else if (baseProperty instanceof BoundsProperty) {
+                    this.settings.add(new BoundsComponent((BoundsProperty) baseProperty, this, 0));
                 } else if (baseProperty instanceof TextProperty) {
                     this.settings.add(new TextComponent((TextProperty) baseProperty, this, 0));
                 }

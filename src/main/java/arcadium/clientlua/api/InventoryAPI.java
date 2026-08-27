@@ -159,6 +159,48 @@ public class InventoryAPI {
             }
         });
 
+        // Slot Spoofing (Server-Side Silent Slot Spoof)
+        table.set("spoofSlot", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                int slot = LuaArgHelper.optInt(args, 1, 0);
+                arcadium.clientother.component.SlotSpoofComponent.setSpoofedSlot(slot);
+                return LuaValue.NIL;
+            }
+        });
+
+        table.set("setServerSlot", table.get("spoofSlot"));
+
+        table.set("resetSlot", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                arcadium.clientother.component.SlotSpoofComponent.resetSlot();
+                return LuaValue.NIL;
+            }
+        });
+
+        table.set("resetServerSlot", table.get("resetSlot"));
+
+        table.set("getServerSlot", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                return LuaValue.valueOf(arcadium.clientother.component.SlotSpoofComponent.getServerSlot());
+            }
+        });
+
+        table.set("getSpoofedSlot", table.get("getServerSlot"));
+
+        table.set("isSlotSpoofed", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                return LuaValue.valueOf(arcadium.clientother.component.SlotSpoofComponent.isSpoofed());
+            }
+        });
+
+        table.set("getServerStack", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                ItemStack stack = arcadium.clientother.component.SlotSpoofComponent.getServerItemStack();
+                if (stack != null) return ItemStackWrapper.wrap(stack);
+                return LuaValue.NIL;
+            }
+        });
+
         return table;
     }
 }

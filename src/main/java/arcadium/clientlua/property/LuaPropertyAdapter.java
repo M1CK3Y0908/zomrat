@@ -36,8 +36,14 @@ public class LuaPropertyAdapter {
                     return LuaValue.valueOf((Float) val);
                 } else if (val instanceof Double) {
                     return LuaValue.valueOf((Double) val);
-                } else if (val instanceof String) {
-                    return LuaValue.valueOf((String) val);
+                } else if (val instanceof float[]) {
+                    float[] arr = (float[]) val;
+                    LuaTable t = new LuaTable();
+                    t.set("min", LuaValue.valueOf(arr[0]));
+                    t.set("max", LuaValue.valueOf(arr[1]));
+                    t.set(1, LuaValue.valueOf(arr[0]));
+                    t.set(2, LuaValue.valueOf(arr[1]));
+                    return t;
                 }
                 return LuaValue.NIL;
             }
@@ -64,11 +70,31 @@ public class LuaPropertyAdapter {
                         ((ColorProperty) property).setValue(val.toint());
                     } else if (property instanceof TextProperty && val.isstring()) {
                         ((TextProperty) property).setValue(val.tojstring());
+                    } else if (property instanceof BoundsProperty) {
+                        if (val.istable()) {
+                            float min = (float) LuaArgHelper.optDouble(val.get("min"), 1, val.get(1).optint(0));
+                            float max = (float) LuaArgHelper.optDouble(val.get("max"), 1, val.get(2).optint(0));
+                            ((BoundsProperty) property).setBounds(min, max);
+                        } else if (LuaArgHelper.getArgCount(args) >= 2) {
+                            float min = LuaArgHelper.optFloat(args, 1, 0);
+                            float max = LuaArgHelper.optFloat(args, 2, 0);
+                            ((BoundsProperty) property).setBounds(min, max);
+                        }
                     }
                 }
                 return LuaValue.NIL;
             }
         });
+
+        if (property instanceof BoundsProperty) {
+            BoundsProperty bp = (BoundsProperty) property;
+            table.set("getMin", new VarArgFunction() { @Override public Varargs invoke(Varargs args) { return LuaValue.valueOf(bp.getMin()); } });
+            table.set("getMax", new VarArgFunction() { @Override public Varargs invoke(Varargs args) { return LuaValue.valueOf(bp.getMax()); } });
+            table.set("getRandom", new VarArgFunction() { @Override public Varargs invoke(Varargs args) { return LuaValue.valueOf(bp.getRandomValue()); } });
+            table.set("setMin", new VarArgFunction() { @Override public Varargs invoke(Varargs args) { bp.setMin(LuaArgHelper.optFloat(args, 1, bp.getMin())); return LuaValue.NIL; } });
+            table.set("setMax", new VarArgFunction() { @Override public Varargs invoke(Varargs args) { bp.setMax(LuaArgHelper.optFloat(args, 1, bp.getMax())); return LuaValue.NIL; } });
+            table.set("setBounds", new VarArgFunction() { @Override public Varargs invoke(Varargs args) { bp.setBounds(LuaArgHelper.optFloat(args, 1, bp.getMin()), LuaArgHelper.optFloat(args, 2, bp.getMax())); return LuaValue.NIL; } });
+        }
 
         if (property instanceof ModeProperty) {
             ModeProperty mp = (ModeProperty) property;

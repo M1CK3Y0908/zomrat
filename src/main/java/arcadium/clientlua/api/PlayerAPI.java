@@ -573,6 +573,33 @@ public class PlayerAPI {
             }
         });
 
+        table.set("spoofSlot", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                int slot = LuaArgHelper.optInt(args, 1, 0);
+                arcadium.clientother.component.SlotSpoofComponent.setSpoofedSlot(slot);
+                return LuaValue.NIL;
+            }
+        });
+
+        table.set("resetSlot", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                arcadium.clientother.component.SlotSpoofComponent.resetSlot();
+                return LuaValue.NIL;
+            }
+        });
+
+        table.set("getServerSlot", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                return LuaValue.valueOf(arcadium.clientother.component.SlotSpoofComponent.getServerSlot());
+            }
+        });
+
+        table.set("isSlotSpoofed", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                return LuaValue.valueOf(arcadium.clientother.component.SlotSpoofComponent.isSpoofed());
+            }
+        });
+
         return table;
     }
 }

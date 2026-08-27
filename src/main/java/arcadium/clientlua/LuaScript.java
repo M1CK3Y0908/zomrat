@@ -291,6 +291,23 @@ public class LuaScript {
             }
         });
 
+        table.set("addBounds", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                int count = LuaArgHelper.getArgCount(args);
+                if (count >= 5) {
+                    String propName = LuaArgHelper.optString(args, 1, "Bounds");
+                    float defMin = LuaArgHelper.optFloat(args, 2, 0);
+                    float defMax = LuaArgHelper.optFloat(args, 3, 1);
+                    float min = LuaArgHelper.optFloat(args, 4, 0);
+                    float max = LuaArgHelper.optFloat(args, 5, 1);
+                    BoundsProperty prop = new BoundsProperty(propName, defMin, defMax, min, max);
+                    properties.add(prop);
+                    return LuaPropertyAdapter.wrap(prop);
+                }
+                return LuaValue.NIL;
+            }
+        });
+
         table.set("addMode", new VarArgFunction() {
             @Override public Varargs invoke(Varargs args) {
                 int count = LuaArgHelper.getArgCount(args);
