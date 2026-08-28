@@ -10,8 +10,8 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class MathAPI {
 
-    public static LuaTable create() {
-        LuaTable table = new LuaTable();
+    public static LuaTable create(LuaValue existingMath) {
+        LuaTable table = (existingMath != null && existingMath.istable()) ? (LuaTable) existingMath : new LuaTable();
 
         table.set("interpolate", new VarArgFunction() {
             @Override public Varargs invoke(Varargs a) {
@@ -21,6 +21,7 @@ public class MathAPI {
                 return LuaValue.valueOf(current + (target - current) * speed);
             }
         });
+        table.set("lerp", table.get("interpolate"));
 
         table.set("clamp", new VarArgFunction() {
             @Override public Varargs invoke(Varargs a) {
@@ -60,6 +61,31 @@ public class MathAPI {
                 int min = LuaArgHelper.optInt(a, 1, 0);
                 int max = LuaArgHelper.optInt(a, 2, 100);
                 return LuaValue.valueOf(ThreadLocalRandom.current().nextInt(min, max + 1));
+            }
+        });
+
+        table.set("dist", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs a) {
+                double x1 = LuaArgHelper.optDouble(a, 1, 0);
+                double y1 = LuaArgHelper.optDouble(a, 2, 0);
+                double x2 = LuaArgHelper.optDouble(a, 3, 0);
+                double y2 = LuaArgHelper.optDouble(a, 4, 0);
+                return LuaValue.valueOf(Math.hypot(x2 - x1, y2 - y1));
+            }
+        });
+
+        table.set("dist3d", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs a) {
+                double x1 = LuaArgHelper.optDouble(a, 1, 0);
+                double y1 = LuaArgHelper.optDouble(a, 2, 0);
+                double z1 = LuaArgHelper.optDouble(a, 3, 0);
+                double x2 = LuaArgHelper.optDouble(a, 4, 0);
+                double y2 = LuaArgHelper.optDouble(a, 5, 0);
+                double z2 = LuaArgHelper.optDouble(a, 6, 0);
+                double dx = x2 - x1;
+                double dy = y2 - y1;
+                double dz = z2 - z1;
+                return LuaValue.valueOf(Math.sqrt(dx * dx + dy * dy + dz * dz));
             }
         });
 

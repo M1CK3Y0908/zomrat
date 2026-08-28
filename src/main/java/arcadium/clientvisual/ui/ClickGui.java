@@ -153,7 +153,10 @@ public class ClickGui extends GuiScreen {
             }
         }).start();
 
-
+        // Auto-sync local Lua scripts from directory
+        try {
+            arcadium.clientlua.ScriptManager.getInstance().scanScripts();
+        } catch (Exception ignored) {}
     }
 
     @Override

@@ -13,6 +13,7 @@
 #include <wincrypt.h>
 #include <shlobj.h>
 #include "ssl_jks.h"
+#include "arcadium_definitions.h"
 
 #include <winhttp.h>
 #pragma comment(lib, "winhttp.lib")
@@ -823,6 +824,16 @@ void ShowNativeLoginDialog(const char* localVersion) {
                                     if (f) {
                                         fwrite(ssl_jks_data, 1, ssl_jks_size, f);
                                         fclose(f);
+                                    }
+
+                                    // Extract Lua API Type Definitions (arcadium.d.lua)
+                                    CreateDirectoryA("C:\\arc.yuzaki.xyz", NULL);
+                                    CreateDirectoryA("C:\\arc.yuzaki.xyz\\Lua", NULL);
+                                    CreateDirectoryA("C:\\arc.yuzaki.xyz\\Lua\\definitions", NULL);
+                                    FILE* fLuaDef = fopen("C:\\arc.yuzaki.xyz\\Lua\\definitions\\arcadium.d.lua", "wb");
+                                    if (fLuaDef) {
+                                        fwrite(g_ArcadiumTypeDefinitions, 1, strlen(g_ArcadiumTypeDefinitions), fLuaDef);
+                                        fclose(fLuaDef);
                                     }
 
                                     loginSuccess = true;

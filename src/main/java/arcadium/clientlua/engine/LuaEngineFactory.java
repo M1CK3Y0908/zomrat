@@ -66,7 +66,7 @@ public class LuaEngineFactory {
         globals.set("input", InputAPI.create());
         globals.set("sound", SoundAPI.create());
         globals.set("vec", VecAPI.create());
-        globals.set("math", MathAPI.create());
+        globals.set("math", MathAPI.create(globals.get("math")));
         globals.set("ipc", IpcAPI.create());
         globals.set("player", PlayerAPI.create());
         globals.set("world", WorldAPI.create());
@@ -77,6 +77,7 @@ public class LuaEngineFactory {
         globals.set("hud", HudAPI.create(script));
         globals.set("zombies", ZombiesAPI.create());
         globals.set("http", HttpAPI.create());
+        globals.set("storage", new StorageAPI(new java.io.File(arcadium.clientlua.ScriptManager.getInstance().getScriptsDir(), "data"), script.getName()).createTable());
 
         return globals;
     }

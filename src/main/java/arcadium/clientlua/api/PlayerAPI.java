@@ -406,6 +406,13 @@ public class PlayerAPI {
         });
 
         // 8. Health, Hunger, Status
+        table.set("getId", new VarArgFunction() {
+            @Override public Varargs invoke(Varargs args) {
+                return LuaValue.valueOf(mc.thePlayer != null ? mc.thePlayer.getEntityId() : 0);
+            }
+        });
+        table.set("getEntityId", table.get("getId"));
+
         table.set("getHealth", new VarArgFunction() {
             @Override public Varargs invoke(Varargs args) {
                 return LuaValue.valueOf(mc.thePlayer != null ? mc.thePlayer.getHealth() : 0);

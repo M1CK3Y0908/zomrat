@@ -1,7 +1,3 @@
-// -----------------------------------------------------------------------------
-// Zelix KlassMaster (ZKM 26) Auto-Generated Script for Arcadium Client
-// -----------------------------------------------------------------------------
-
 classpath
     "C:/Program Files/Java/jdk1.8.0_202/jre/lib/rt.jar"
     "C:/Program Files/Java/jdk1.8.0_202/jre/lib/jce.jar"
@@ -75,50 +71,465 @@ classpath
     "C:/Users/93593/.gradle/caches/modules-2/files-2.1/tv.twitch/twitch-external-platform/4.5/c3cde57891b935d41b6680a9c5e1502eeab76d86/twitch-external-platform-4.5-natives-windows-64.jar"
 ;
 
+
+
 open "D:/Google/OpenArcadium-main/build/libs/Arcadium-073026.jar";
 
-// Exclude Mod Entry Points
-exclude arcadium.clientmain.init.ClientMain;
-exclude arcadium.clientmain.init.ClientMain *;
+// 1. Exclude Forge & CoreMod launch packages
+exclude dev.vonrommel.org.mod.*;
+exclude dev.vonrommel.org.mod.* *;
+exclude dev.vonrommel.org.mod.* *(*);
+exclude dev.vonrommel.org.mod.* private *(*);
+exclude dev.vonrommel.org.mod.* protected *(*);
+exclude dev.vonrommel.org.mod.* public *(*);
+exclude dev.vonrommel.org.mod.* static *(*);
 
-exclude dev.vonrommel.org.mod.FisProxyMod;
-exclude dev.vonrommel.org.mod.FisProxyMod *;
+exclude arcadium.clientmain.init.*;
+exclude arcadium.clientmain.init.* *;
+exclude arcadium.clientmain.init.* *(*);
+exclude arcadium.clientmain.init.* private *(*);
+exclude arcadium.clientmain.init.* protected *(*);
+exclude arcadium.clientmain.init.* public *(*);
+exclude arcadium.clientmain.init.* static *(*);
 
-// Exclude CoreMod Loading Plugin
-exclude arcadium.clientmain.init.FMLLoadingPlugin;
-exclude arcadium.clientmain.init.FMLLoadingPlugin *;
-
-// Exclude Mixins
+// 2. Exclude All Mixin Classes, Accessors, Shadow, Overwrite & Injected Methods
 exclude arcadium.clientmain.mixin.*;
 exclude arcadium.clientmain.mixin.* *;
+exclude arcadium.clientmain.mixin.* *(*);
+exclude arcadium.clientmain.mixin.* private *(*);
+exclude arcadium.clientmain.mixin.* protected *(*);
+exclude arcadium.clientmain.mixin.* public *(*);
+exclude arcadium.clientmain.mixin.* static *(*);
 
-// Exclude Models & Reflection Serialization
-exclude dev.vonrommel.org.model.**;
-exclude dev.vonrommel.org.model.** *;
+// 3. Exclude NativeGuard for JNI Linkage with DLL
+exclude arcadium.clientmisc.backend.NativeGuard;
+exclude arcadium.clientmisc.backend.NativeGuard *;
+exclude arcadium.clientmisc.backend.NativeGuard *(*);
+exclude arcadium.clientmisc.backend.NativeGuard private *(*);
+exclude arcadium.clientmisc.backend.NativeGuard protected *(*);
+exclude arcadium.clientmisc.backend.NativeGuard public *(*);
+exclude arcadium.clientmisc.backend.NativeGuard static *(*);
 
-// Exclude Shadowed third-party libraries
-exclude org.spongepowered.**;
-exclude org.spongepowered.** *;
+// 4. Exclude Models & Reflection classes
+exclude dev.vonrommel.org.model.*;
+exclude dev.vonrommel.org.model.* *;
+exclude dev.vonrommel.org.model.* *(*);
+exclude dev.vonrommel.org.model.config.*;
+exclude dev.vonrommel.org.model.config.* *;
+exclude dev.vonrommel.org.model.config.* *(*);
 
-exclude org.java_websocket.**;
-exclude org.java_websocket.** *;
+// 5. Exclude SpongePowered Mixin framework subpackages & annotations completely
+exclude org.spongepowered.asm.bridge.*;
+exclude org.spongepowered.asm.bridge.* *;
+exclude org.spongepowered.asm.bridge.* *(*);
+exclude org.spongepowered.asm.bridge.* private *(*);
+exclude org.spongepowered.asm.bridge.* protected *(*);
+exclude org.spongepowered.asm.bridge.* public *(*);
+exclude org.spongepowered.asm.bridge.* static *(*);
+exclude org.spongepowered.asm.launch.*;
+exclude org.spongepowered.asm.launch.* *;
+exclude org.spongepowered.asm.launch.* *(*);
+exclude org.spongepowered.asm.launch.* private *(*);
+exclude org.spongepowered.asm.launch.* protected *(*);
+exclude org.spongepowered.asm.launch.* public *(*);
+exclude org.spongepowered.asm.launch.* static *(*);
+exclude org.spongepowered.asm.launch.platform.*;
+exclude org.spongepowered.asm.launch.platform.* *;
+exclude org.spongepowered.asm.launch.platform.* *(*);
+exclude org.spongepowered.asm.launch.platform.* private *(*);
+exclude org.spongepowered.asm.launch.platform.* protected *(*);
+exclude org.spongepowered.asm.launch.platform.* public *(*);
+exclude org.spongepowered.asm.launch.platform.* static *(*);
+exclude org.spongepowered.asm.lib.*;
+exclude org.spongepowered.asm.lib.* *;
+exclude org.spongepowered.asm.lib.* *(*);
+exclude org.spongepowered.asm.lib.* private *(*);
+exclude org.spongepowered.asm.lib.* protected *(*);
+exclude org.spongepowered.asm.lib.* public *(*);
+exclude org.spongepowered.asm.lib.* static *(*);
+exclude org.spongepowered.asm.lib.commons.*;
+exclude org.spongepowered.asm.lib.commons.* *;
+exclude org.spongepowered.asm.lib.commons.* *(*);
+exclude org.spongepowered.asm.lib.commons.* private *(*);
+exclude org.spongepowered.asm.lib.commons.* protected *(*);
+exclude org.spongepowered.asm.lib.commons.* public *(*);
+exclude org.spongepowered.asm.lib.commons.* static *(*);
+exclude org.spongepowered.asm.lib.signature.*;
+exclude org.spongepowered.asm.lib.signature.* *;
+exclude org.spongepowered.asm.lib.signature.* *(*);
+exclude org.spongepowered.asm.lib.signature.* private *(*);
+exclude org.spongepowered.asm.lib.signature.* protected *(*);
+exclude org.spongepowered.asm.lib.signature.* public *(*);
+exclude org.spongepowered.asm.lib.signature.* static *(*);
+exclude org.spongepowered.asm.lib.tree.*;
+exclude org.spongepowered.asm.lib.tree.* *;
+exclude org.spongepowered.asm.lib.tree.* *(*);
+exclude org.spongepowered.asm.lib.tree.* private *(*);
+exclude org.spongepowered.asm.lib.tree.* protected *(*);
+exclude org.spongepowered.asm.lib.tree.* public *(*);
+exclude org.spongepowered.asm.lib.tree.* static *(*);
+exclude org.spongepowered.asm.lib.tree.analysis.*;
+exclude org.spongepowered.asm.lib.tree.analysis.* *;
+exclude org.spongepowered.asm.lib.tree.analysis.* *(*);
+exclude org.spongepowered.asm.lib.tree.analysis.* private *(*);
+exclude org.spongepowered.asm.lib.tree.analysis.* protected *(*);
+exclude org.spongepowered.asm.lib.tree.analysis.* public *(*);
+exclude org.spongepowered.asm.lib.tree.analysis.* static *(*);
+exclude org.spongepowered.asm.lib.util.*;
+exclude org.spongepowered.asm.lib.util.* *;
+exclude org.spongepowered.asm.lib.util.* *(*);
+exclude org.spongepowered.asm.lib.util.* private *(*);
+exclude org.spongepowered.asm.lib.util.* protected *(*);
+exclude org.spongepowered.asm.lib.util.* public *(*);
+exclude org.spongepowered.asm.lib.util.* static *(*);
+exclude org.spongepowered.asm.mixin.*;
+exclude org.spongepowered.asm.mixin.* *;
+exclude org.spongepowered.asm.mixin.* *(*);
+exclude org.spongepowered.asm.mixin.* private *(*);
+exclude org.spongepowered.asm.mixin.* protected *(*);
+exclude org.spongepowered.asm.mixin.* public *(*);
+exclude org.spongepowered.asm.mixin.* static *(*);
+exclude org.spongepowered.asm.mixin.extensibility.*;
+exclude org.spongepowered.asm.mixin.extensibility.* *;
+exclude org.spongepowered.asm.mixin.extensibility.* *(*);
+exclude org.spongepowered.asm.mixin.extensibility.* private *(*);
+exclude org.spongepowered.asm.mixin.extensibility.* protected *(*);
+exclude org.spongepowered.asm.mixin.extensibility.* public *(*);
+exclude org.spongepowered.asm.mixin.extensibility.* static *(*);
+exclude org.spongepowered.asm.mixin.gen.*;
+exclude org.spongepowered.asm.mixin.gen.* *;
+exclude org.spongepowered.asm.mixin.gen.* *(*);
+exclude org.spongepowered.asm.mixin.gen.* private *(*);
+exclude org.spongepowered.asm.mixin.gen.* protected *(*);
+exclude org.spongepowered.asm.mixin.gen.* public *(*);
+exclude org.spongepowered.asm.mixin.gen.* static *(*);
+exclude org.spongepowered.asm.mixin.gen.throwables.*;
+exclude org.spongepowered.asm.mixin.gen.throwables.* *;
+exclude org.spongepowered.asm.mixin.gen.throwables.* *(*);
+exclude org.spongepowered.asm.mixin.gen.throwables.* private *(*);
+exclude org.spongepowered.asm.mixin.gen.throwables.* protected *(*);
+exclude org.spongepowered.asm.mixin.gen.throwables.* public *(*);
+exclude org.spongepowered.asm.mixin.gen.throwables.* static *(*);
+exclude org.spongepowered.asm.mixin.injection.*;
+exclude org.spongepowered.asm.mixin.injection.* *;
+exclude org.spongepowered.asm.mixin.injection.* *(*);
+exclude org.spongepowered.asm.mixin.injection.* private *(*);
+exclude org.spongepowered.asm.mixin.injection.* protected *(*);
+exclude org.spongepowered.asm.mixin.injection.* public *(*);
+exclude org.spongepowered.asm.mixin.injection.* static *(*);
+exclude org.spongepowered.asm.mixin.injection.callback.*;
+exclude org.spongepowered.asm.mixin.injection.callback.* *;
+exclude org.spongepowered.asm.mixin.injection.callback.* *(*);
+exclude org.spongepowered.asm.mixin.injection.callback.* private *(*);
+exclude org.spongepowered.asm.mixin.injection.callback.* protected *(*);
+exclude org.spongepowered.asm.mixin.injection.callback.* public *(*);
+exclude org.spongepowered.asm.mixin.injection.callback.* static *(*);
+exclude org.spongepowered.asm.mixin.injection.code.*;
+exclude org.spongepowered.asm.mixin.injection.code.* *;
+exclude org.spongepowered.asm.mixin.injection.code.* *(*);
+exclude org.spongepowered.asm.mixin.injection.code.* private *(*);
+exclude org.spongepowered.asm.mixin.injection.code.* protected *(*);
+exclude org.spongepowered.asm.mixin.injection.code.* public *(*);
+exclude org.spongepowered.asm.mixin.injection.code.* static *(*);
+exclude org.spongepowered.asm.mixin.injection.invoke.*;
+exclude org.spongepowered.asm.mixin.injection.invoke.* *;
+exclude org.spongepowered.asm.mixin.injection.invoke.* *(*);
+exclude org.spongepowered.asm.mixin.injection.invoke.* private *(*);
+exclude org.spongepowered.asm.mixin.injection.invoke.* protected *(*);
+exclude org.spongepowered.asm.mixin.injection.invoke.* public *(*);
+exclude org.spongepowered.asm.mixin.injection.invoke.* static *(*);
+exclude org.spongepowered.asm.mixin.injection.invoke.arg.*;
+exclude org.spongepowered.asm.mixin.injection.invoke.arg.* *;
+exclude org.spongepowered.asm.mixin.injection.invoke.arg.* *(*);
+exclude org.spongepowered.asm.mixin.injection.invoke.arg.* private *(*);
+exclude org.spongepowered.asm.mixin.injection.invoke.arg.* protected *(*);
+exclude org.spongepowered.asm.mixin.injection.invoke.arg.* public *(*);
+exclude org.spongepowered.asm.mixin.injection.invoke.arg.* static *(*);
+exclude org.spongepowered.asm.mixin.injection.invoke.util.*;
+exclude org.spongepowered.asm.mixin.injection.invoke.util.* *;
+exclude org.spongepowered.asm.mixin.injection.invoke.util.* *(*);
+exclude org.spongepowered.asm.mixin.injection.invoke.util.* private *(*);
+exclude org.spongepowered.asm.mixin.injection.invoke.util.* protected *(*);
+exclude org.spongepowered.asm.mixin.injection.invoke.util.* public *(*);
+exclude org.spongepowered.asm.mixin.injection.invoke.util.* static *(*);
+exclude org.spongepowered.asm.mixin.injection.modify.*;
+exclude org.spongepowered.asm.mixin.injection.modify.* *;
+exclude org.spongepowered.asm.mixin.injection.modify.* *(*);
+exclude org.spongepowered.asm.mixin.injection.modify.* private *(*);
+exclude org.spongepowered.asm.mixin.injection.modify.* protected *(*);
+exclude org.spongepowered.asm.mixin.injection.modify.* public *(*);
+exclude org.spongepowered.asm.mixin.injection.modify.* static *(*);
+exclude org.spongepowered.asm.mixin.injection.points.*;
+exclude org.spongepowered.asm.mixin.injection.points.* *;
+exclude org.spongepowered.asm.mixin.injection.points.* *(*);
+exclude org.spongepowered.asm.mixin.injection.points.* private *(*);
+exclude org.spongepowered.asm.mixin.injection.points.* protected *(*);
+exclude org.spongepowered.asm.mixin.injection.points.* public *(*);
+exclude org.spongepowered.asm.mixin.injection.points.* static *(*);
+exclude org.spongepowered.asm.mixin.injection.struct.*;
+exclude org.spongepowered.asm.mixin.injection.struct.* *;
+exclude org.spongepowered.asm.mixin.injection.struct.* *(*);
+exclude org.spongepowered.asm.mixin.injection.struct.* private *(*);
+exclude org.spongepowered.asm.mixin.injection.struct.* protected *(*);
+exclude org.spongepowered.asm.mixin.injection.struct.* public *(*);
+exclude org.spongepowered.asm.mixin.injection.struct.* static *(*);
+exclude org.spongepowered.asm.mixin.injection.throwables.*;
+exclude org.spongepowered.asm.mixin.injection.throwables.* *;
+exclude org.spongepowered.asm.mixin.injection.throwables.* *(*);
+exclude org.spongepowered.asm.mixin.injection.throwables.* private *(*);
+exclude org.spongepowered.asm.mixin.injection.throwables.* protected *(*);
+exclude org.spongepowered.asm.mixin.injection.throwables.* public *(*);
+exclude org.spongepowered.asm.mixin.injection.throwables.* static *(*);
+exclude org.spongepowered.asm.mixin.refmap.*;
+exclude org.spongepowered.asm.mixin.refmap.* *;
+exclude org.spongepowered.asm.mixin.refmap.* *(*);
+exclude org.spongepowered.asm.mixin.refmap.* private *(*);
+exclude org.spongepowered.asm.mixin.refmap.* protected *(*);
+exclude org.spongepowered.asm.mixin.refmap.* public *(*);
+exclude org.spongepowered.asm.mixin.refmap.* static *(*);
+exclude org.spongepowered.asm.mixin.struct.*;
+exclude org.spongepowered.asm.mixin.struct.* *;
+exclude org.spongepowered.asm.mixin.struct.* *(*);
+exclude org.spongepowered.asm.mixin.struct.* private *(*);
+exclude org.spongepowered.asm.mixin.struct.* protected *(*);
+exclude org.spongepowered.asm.mixin.struct.* public *(*);
+exclude org.spongepowered.asm.mixin.struct.* static *(*);
+exclude org.spongepowered.asm.mixin.throwables.*;
+exclude org.spongepowered.asm.mixin.throwables.* *;
+exclude org.spongepowered.asm.mixin.throwables.* *(*);
+exclude org.spongepowered.asm.mixin.throwables.* private *(*);
+exclude org.spongepowered.asm.mixin.throwables.* protected *(*);
+exclude org.spongepowered.asm.mixin.throwables.* public *(*);
+exclude org.spongepowered.asm.mixin.throwables.* static *(*);
+exclude org.spongepowered.asm.mixin.transformer.*;
+exclude org.spongepowered.asm.mixin.transformer.* *;
+exclude org.spongepowered.asm.mixin.transformer.* *(*);
+exclude org.spongepowered.asm.mixin.transformer.* private *(*);
+exclude org.spongepowered.asm.mixin.transformer.* protected *(*);
+exclude org.spongepowered.asm.mixin.transformer.* public *(*);
+exclude org.spongepowered.asm.mixin.transformer.* static *(*);
+exclude org.spongepowered.asm.mixin.transformer.debug.*;
+exclude org.spongepowered.asm.mixin.transformer.debug.* *;
+exclude org.spongepowered.asm.mixin.transformer.debug.* *(*);
+exclude org.spongepowered.asm.mixin.transformer.debug.* private *(*);
+exclude org.spongepowered.asm.mixin.transformer.debug.* protected *(*);
+exclude org.spongepowered.asm.mixin.transformer.debug.* public *(*);
+exclude org.spongepowered.asm.mixin.transformer.debug.* static *(*);
+exclude org.spongepowered.asm.mixin.transformer.ext.*;
+exclude org.spongepowered.asm.mixin.transformer.ext.* *;
+exclude org.spongepowered.asm.mixin.transformer.ext.* *(*);
+exclude org.spongepowered.asm.mixin.transformer.ext.* private *(*);
+exclude org.spongepowered.asm.mixin.transformer.ext.* protected *(*);
+exclude org.spongepowered.asm.mixin.transformer.ext.* public *(*);
+exclude org.spongepowered.asm.mixin.transformer.ext.* static *(*);
+exclude org.spongepowered.asm.mixin.transformer.ext.extensions.*;
+exclude org.spongepowered.asm.mixin.transformer.ext.extensions.* *;
+exclude org.spongepowered.asm.mixin.transformer.ext.extensions.* *(*);
+exclude org.spongepowered.asm.mixin.transformer.ext.extensions.* private *(*);
+exclude org.spongepowered.asm.mixin.transformer.ext.extensions.* protected *(*);
+exclude org.spongepowered.asm.mixin.transformer.ext.extensions.* public *(*);
+exclude org.spongepowered.asm.mixin.transformer.ext.extensions.* static *(*);
+exclude org.spongepowered.asm.mixin.transformer.meta.*;
+exclude org.spongepowered.asm.mixin.transformer.meta.* *;
+exclude org.spongepowered.asm.mixin.transformer.meta.* *(*);
+exclude org.spongepowered.asm.mixin.transformer.meta.* private *(*);
+exclude org.spongepowered.asm.mixin.transformer.meta.* protected *(*);
+exclude org.spongepowered.asm.mixin.transformer.meta.* public *(*);
+exclude org.spongepowered.asm.mixin.transformer.meta.* static *(*);
+exclude org.spongepowered.asm.mixin.transformer.throwables.*;
+exclude org.spongepowered.asm.mixin.transformer.throwables.* *;
+exclude org.spongepowered.asm.mixin.transformer.throwables.* *(*);
+exclude org.spongepowered.asm.mixin.transformer.throwables.* private *(*);
+exclude org.spongepowered.asm.mixin.transformer.throwables.* protected *(*);
+exclude org.spongepowered.asm.mixin.transformer.throwables.* public *(*);
+exclude org.spongepowered.asm.mixin.transformer.throwables.* static *(*);
+exclude org.spongepowered.asm.obfuscation.*;
+exclude org.spongepowered.asm.obfuscation.* *;
+exclude org.spongepowered.asm.obfuscation.* *(*);
+exclude org.spongepowered.asm.obfuscation.* private *(*);
+exclude org.spongepowered.asm.obfuscation.* protected *(*);
+exclude org.spongepowered.asm.obfuscation.* public *(*);
+exclude org.spongepowered.asm.obfuscation.* static *(*);
+exclude org.spongepowered.asm.obfuscation.mapping.*;
+exclude org.spongepowered.asm.obfuscation.mapping.* *;
+exclude org.spongepowered.asm.obfuscation.mapping.* *(*);
+exclude org.spongepowered.asm.obfuscation.mapping.* private *(*);
+exclude org.spongepowered.asm.obfuscation.mapping.* protected *(*);
+exclude org.spongepowered.asm.obfuscation.mapping.* public *(*);
+exclude org.spongepowered.asm.obfuscation.mapping.* static *(*);
+exclude org.spongepowered.asm.obfuscation.mapping.common.*;
+exclude org.spongepowered.asm.obfuscation.mapping.common.* *;
+exclude org.spongepowered.asm.obfuscation.mapping.common.* *(*);
+exclude org.spongepowered.asm.obfuscation.mapping.common.* private *(*);
+exclude org.spongepowered.asm.obfuscation.mapping.common.* protected *(*);
+exclude org.spongepowered.asm.obfuscation.mapping.common.* public *(*);
+exclude org.spongepowered.asm.obfuscation.mapping.common.* static *(*);
+exclude org.spongepowered.asm.obfuscation.mapping.mcp.*;
+exclude org.spongepowered.asm.obfuscation.mapping.mcp.* *;
+exclude org.spongepowered.asm.obfuscation.mapping.mcp.* *(*);
+exclude org.spongepowered.asm.obfuscation.mapping.mcp.* private *(*);
+exclude org.spongepowered.asm.obfuscation.mapping.mcp.* protected *(*);
+exclude org.spongepowered.asm.obfuscation.mapping.mcp.* public *(*);
+exclude org.spongepowered.asm.obfuscation.mapping.mcp.* static *(*);
+exclude org.spongepowered.asm.service.*;
+exclude org.spongepowered.asm.service.* *;
+exclude org.spongepowered.asm.service.* *(*);
+exclude org.spongepowered.asm.service.* private *(*);
+exclude org.spongepowered.asm.service.* protected *(*);
+exclude org.spongepowered.asm.service.* public *(*);
+exclude org.spongepowered.asm.service.* static *(*);
+exclude org.spongepowered.asm.service.mojang.*;
+exclude org.spongepowered.asm.service.mojang.* *;
+exclude org.spongepowered.asm.service.mojang.* *(*);
+exclude org.spongepowered.asm.service.mojang.* private *(*);
+exclude org.spongepowered.asm.service.mojang.* protected *(*);
+exclude org.spongepowered.asm.service.mojang.* public *(*);
+exclude org.spongepowered.asm.service.mojang.* static *(*);
+exclude org.spongepowered.asm.transformers.*;
+exclude org.spongepowered.asm.transformers.* *;
+exclude org.spongepowered.asm.transformers.* *(*);
+exclude org.spongepowered.asm.transformers.* private *(*);
+exclude org.spongepowered.asm.transformers.* protected *(*);
+exclude org.spongepowered.asm.transformers.* public *(*);
+exclude org.spongepowered.asm.transformers.* static *(*);
+exclude org.spongepowered.asm.util.*;
+exclude org.spongepowered.asm.util.* *;
+exclude org.spongepowered.asm.util.* *(*);
+exclude org.spongepowered.asm.util.* private *(*);
+exclude org.spongepowered.asm.util.* protected *(*);
+exclude org.spongepowered.asm.util.* public *(*);
+exclude org.spongepowered.asm.util.* static *(*);
+exclude org.spongepowered.asm.util.asm.*;
+exclude org.spongepowered.asm.util.asm.* *;
+exclude org.spongepowered.asm.util.asm.* *(*);
+exclude org.spongepowered.asm.util.asm.* private *(*);
+exclude org.spongepowered.asm.util.asm.* protected *(*);
+exclude org.spongepowered.asm.util.asm.* public *(*);
+exclude org.spongepowered.asm.util.asm.* static *(*);
+exclude org.spongepowered.asm.util.perf.*;
+exclude org.spongepowered.asm.util.perf.* *;
+exclude org.spongepowered.asm.util.perf.* *(*);
+exclude org.spongepowered.asm.util.perf.* private *(*);
+exclude org.spongepowered.asm.util.perf.* protected *(*);
+exclude org.spongepowered.asm.util.perf.* public *(*);
+exclude org.spongepowered.asm.util.perf.* static *(*);
+exclude org.spongepowered.asm.util.throwables.*;
+exclude org.spongepowered.asm.util.throwables.* *;
+exclude org.spongepowered.asm.util.throwables.* *(*);
+exclude org.spongepowered.asm.util.throwables.* private *(*);
+exclude org.spongepowered.asm.util.throwables.* protected *(*);
+exclude org.spongepowered.asm.util.throwables.* public *(*);
+exclude org.spongepowered.asm.util.throwables.* static *(*);
+exclude org.spongepowered.tools.agent.*;
+exclude org.spongepowered.tools.agent.* *;
+exclude org.spongepowered.tools.agent.* *(*);
+exclude org.spongepowered.tools.agent.* private *(*);
+exclude org.spongepowered.tools.agent.* protected *(*);
+exclude org.spongepowered.tools.agent.* public *(*);
+exclude org.spongepowered.tools.agent.* static *(*);
+exclude org.spongepowered.tools.obfuscation.*;
+exclude org.spongepowered.tools.obfuscation.* *;
+exclude org.spongepowered.tools.obfuscation.* *(*);
+exclude org.spongepowered.tools.obfuscation.* private *(*);
+exclude org.spongepowered.tools.obfuscation.* protected *(*);
+exclude org.spongepowered.tools.obfuscation.* public *(*);
+exclude org.spongepowered.tools.obfuscation.* static *(*);
+exclude org.spongepowered.tools.obfuscation.interfaces.*;
+exclude org.spongepowered.tools.obfuscation.interfaces.* *;
+exclude org.spongepowered.tools.obfuscation.interfaces.* *(*);
+exclude org.spongepowered.tools.obfuscation.interfaces.* private *(*);
+exclude org.spongepowered.tools.obfuscation.interfaces.* protected *(*);
+exclude org.spongepowered.tools.obfuscation.interfaces.* public *(*);
+exclude org.spongepowered.tools.obfuscation.interfaces.* static *(*);
+exclude org.spongepowered.tools.obfuscation.mapping.*;
+exclude org.spongepowered.tools.obfuscation.mapping.* *;
+exclude org.spongepowered.tools.obfuscation.mapping.* *(*);
+exclude org.spongepowered.tools.obfuscation.mapping.* private *(*);
+exclude org.spongepowered.tools.obfuscation.mapping.* protected *(*);
+exclude org.spongepowered.tools.obfuscation.mapping.* public *(*);
+exclude org.spongepowered.tools.obfuscation.mapping.* static *(*);
+exclude org.spongepowered.tools.obfuscation.mapping.common.*;
+exclude org.spongepowered.tools.obfuscation.mapping.common.* *;
+exclude org.spongepowered.tools.obfuscation.mapping.common.* *(*);
+exclude org.spongepowered.tools.obfuscation.mapping.common.* private *(*);
+exclude org.spongepowered.tools.obfuscation.mapping.common.* protected *(*);
+exclude org.spongepowered.tools.obfuscation.mapping.common.* public *(*);
+exclude org.spongepowered.tools.obfuscation.mapping.common.* static *(*);
+exclude org.spongepowered.tools.obfuscation.mapping.mcp.*;
+exclude org.spongepowered.tools.obfuscation.mapping.mcp.* *;
+exclude org.spongepowered.tools.obfuscation.mapping.mcp.* *(*);
+exclude org.spongepowered.tools.obfuscation.mapping.mcp.* private *(*);
+exclude org.spongepowered.tools.obfuscation.mapping.mcp.* protected *(*);
+exclude org.spongepowered.tools.obfuscation.mapping.mcp.* public *(*);
+exclude org.spongepowered.tools.obfuscation.mapping.mcp.* static *(*);
+exclude org.spongepowered.tools.obfuscation.mcp.*;
+exclude org.spongepowered.tools.obfuscation.mcp.* *;
+exclude org.spongepowered.tools.obfuscation.mcp.* *(*);
+exclude org.spongepowered.tools.obfuscation.mcp.* private *(*);
+exclude org.spongepowered.tools.obfuscation.mcp.* protected *(*);
+exclude org.spongepowered.tools.obfuscation.mcp.* public *(*);
+exclude org.spongepowered.tools.obfuscation.mcp.* static *(*);
+exclude org.spongepowered.tools.obfuscation.mirror.*;
+exclude org.spongepowered.tools.obfuscation.mirror.* *;
+exclude org.spongepowered.tools.obfuscation.mirror.* *(*);
+exclude org.spongepowered.tools.obfuscation.mirror.* private *(*);
+exclude org.spongepowered.tools.obfuscation.mirror.* protected *(*);
+exclude org.spongepowered.tools.obfuscation.mirror.* public *(*);
+exclude org.spongepowered.tools.obfuscation.mirror.* static *(*);
+exclude org.spongepowered.tools.obfuscation.mirror.mapping.*;
+exclude org.spongepowered.tools.obfuscation.mirror.mapping.* *;
+exclude org.spongepowered.tools.obfuscation.mirror.mapping.* *(*);
+exclude org.spongepowered.tools.obfuscation.mirror.mapping.* private *(*);
+exclude org.spongepowered.tools.obfuscation.mirror.mapping.* protected *(*);
+exclude org.spongepowered.tools.obfuscation.mirror.mapping.* public *(*);
+exclude org.spongepowered.tools.obfuscation.mirror.mapping.* static *(*);
+exclude org.spongepowered.tools.obfuscation.service.*;
+exclude org.spongepowered.tools.obfuscation.service.* *;
+exclude org.spongepowered.tools.obfuscation.service.* *(*);
+exclude org.spongepowered.tools.obfuscation.service.* private *(*);
+exclude org.spongepowered.tools.obfuscation.service.* protected *(*);
+exclude org.spongepowered.tools.obfuscation.service.* public *(*);
+exclude org.spongepowered.tools.obfuscation.service.* static *(*);
+exclude org.spongepowered.tools.obfuscation.struct.*;
+exclude org.spongepowered.tools.obfuscation.struct.* *;
+exclude org.spongepowered.tools.obfuscation.struct.* *(*);
+exclude org.spongepowered.tools.obfuscation.struct.* private *(*);
+exclude org.spongepowered.tools.obfuscation.struct.* protected *(*);
+exclude org.spongepowered.tools.obfuscation.struct.* public *(*);
+exclude org.spongepowered.tools.obfuscation.struct.* static *(*);
+exclude org.spongepowered.tools.obfuscation.validation.*;
+exclude org.spongepowered.tools.obfuscation.validation.* *;
+exclude org.spongepowered.tools.obfuscation.validation.* *(*);
+exclude org.spongepowered.tools.obfuscation.validation.* private *(*);
+exclude org.spongepowered.tools.obfuscation.validation.* protected *(*);
+exclude org.spongepowered.tools.obfuscation.validation.* public *(*);
+exclude org.spongepowered.tools.obfuscation.validation.* static *(*);
 
-exclude org.slf4j.**;
-exclude org.slf4j.** *;
+// 6. Exclude Third-party libraries
+exclude org.java_websocket.*;
+exclude org.java_websocket.* *;
+exclude org.java_websocket.* *(*);
+exclude org.slf4j.*;
+exclude org.slf4j.* *;
+exclude org.slf4j.* *(*);
+exclude org.luaj.vm2.*;
+exclude org.luaj.vm2.* *;
+exclude org.luaj.vm2.* *(*);
 
-exclude org.luaj.**;
-exclude org.luaj.** *;
-
-// Obfuscation configuration
+// 7. Maximum Obfuscation Settings with Custom Dictionary
 obfuscate
-    allClassesOpened=false
+    changeLogFileIn="D:/obf/ZKM26_Cracked/inputChangeLog.txt"
+    newPackageNameFile="D:/Google/OpenArcadium-main/dictionary.txt"
+    newClassNameFile="D:/Google/OpenArcadium-main/dictionary.txt"
+    newMethodNameFile="D:/Google/OpenArcadium-main/dictionary.txt"
+    newFieldNameFile="D:/Google/OpenArcadium-main/dictionary.txt"
+    mixedCaseClassNames=true
+    keepGenericsInfo=false
+    keepInnerClassInfo=true
     obfuscateFlow=aggressive
     encryptStringLiterals=enhanced
     obfuscateReferences=none
-    keepInnerClassInfo=true
-    keepGenericsInfo=false
     lineNumbers=delete
-    localVariables=delete
-    mixedCaseClassNames=false;
+    localVariables=delete;
 
 saveAll "D:/Google/OpenArcadium-main/build/libs/Arcadium-obf-zkm.jar";

@@ -143,6 +143,16 @@ public class ScriptManager {
             createExampleScript(exampleFile);
         }
 
+        // Generate definitions file for IDE autocompletion
+        File defDir = new File(scriptsDir, "definitions");
+        if (!defDir.exists()) {
+            defDir.mkdirs();
+        }
+        File defFile = new File(defDir, "arcadium.d.lua");
+        if (!defFile.exists()) {
+            createDefinitionsFile(defFile);
+        }
+
         scanScripts();
         EventManager.register(eventBridge);
         System.out.println("[Arcadium-Lua] ScriptManager initialized at " + scriptsDir.getAbsolutePath() + ". Loaded " + scripts.size() + " authenticated scripts.");
@@ -155,20 +165,19 @@ public class ScriptManager {
         List<File> currentFiles = new ArrayList<>();
         if (files != null) {
             for (File f : files) {
-                // Security Check: Only load & display verified scripts with valid lua.verify statement
-                if (verifyScript(f)) {
+                if (f.isFile()) {
                     currentFiles.add(f);
                 }
             }
         }
 
-        // 1. Remove scripts that no longer exist or are invalid
+        // 1. Remove scripts that no longer exist
         List<LuaScript> toRemove = new ArrayList<>();
         for (LuaScript script : scripts) {
             if (script.getFile() == null) continue;
             boolean exists = false;
             for (File f : currentFiles) {
-                if (f.getAbsolutePath().equals(script.getFile().getAbsolutePath())) {
+                if (f.getAbsolutePath().equalsIgnoreCase(script.getFile().getAbsolutePath())) {
                     exists = true;
                     break;
                 }
@@ -181,49 +190,106 @@ public class ScriptManager {
         }
         scripts.removeAll(toRemove);
 
-        // 2. Add new verified scripts
+        // 2. Add or update scripts
         for (File file : currentFiles) {
-            boolean alreadyLoaded = false;
+            boolean isVerified = verifyScript(file);
+            LuaScript existingScript = null;
             for (LuaScript script : scripts) {
-                if (script.getFile() != null && script.getFile().getAbsolutePath().equals(file.getAbsolutePath())) {
-                    alreadyLoaded = true;
+                if (script.getFile() != null && script.getFile().getAbsolutePath().equalsIgnoreCase(file.getAbsolutePath())) {
+                    existingScript = script;
                     break;
                 }
             }
-            if (!alreadyLoaded) {
+
+            if (existingScript == null) {
                 LuaScript script = new LuaScript(file);
+                script.setUnsigned(!isVerified);
                 script.load();
                 scripts.add(script);
+            } else {
+                existingScript.setUnsigned(!isVerified);
             }
         }
     }
 
     public void reloadScript(LuaScript script) {
         if (script != null) {
+            if (script.getFile() != null) {
+                script.setUnsigned(!verifyScript(script.getFile()));
+            }
             script.reload();
         }
     }
 
     public void reloadAll() {
         for (LuaScript script : scripts) {
+            if (script.getFile() != null) {
+                script.setUnsigned(!verifyScript(script.getFile()));
+            }
             script.reload();
         }
         scanScripts();
     }
 
-    public synchronized void createScript(String name, String content) {
+    public synchronized LuaScript createScript(String name, String content) {
         try {
+            if (name == null || name.trim().isEmpty()) name = "myscript";
+            name = name.trim().replaceAll("[\\\\/:*?\"<>|]", "_");
             if (!name.endsWith(".lua")) name += ".lua";
+
             File file = new File(scriptsDir, name);
             String fullContent = generateVerifyStatement() + "\n" + content;
             try (OutputStreamWriter writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
                 writer.write(fullContent);
             }
+
+            // Check if already in list
+            for (LuaScript script : scripts) {
+                if (script.getFile() != null && script.getFile().getAbsolutePath().equalsIgnoreCase(file.getAbsolutePath())) {
+                    script.setUnsigned(false);
+                    script.load();
+                    return script;
+                }
+            }
+
             LuaScript script = new LuaScript(file);
+            script.setUnsigned(false);
             script.load();
             scripts.add(script);
+            return script;
         } catch (Exception e) {
             e.printStackTrace();
+            return null;
+        }
+    }
+
+    public synchronized boolean signScript(LuaScript script) {
+        if (script == null || script.getFile() == null || !script.getFile().exists()) return false;
+        try {
+            File file = script.getFile();
+            StringBuilder sb = new StringBuilder();
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+                String line;
+                boolean skippedHeader = false;
+                while ((line = reader.readLine()) != null) {
+                    String trimmed = line.trim();
+                    if (trimmed.startsWith("lua = lua or") || trimmed.startsWith("lua.verify =") || trimmed.startsWith("-- @ArcadiumAuth:")) {
+                        skippedHeader = true;
+                        continue;
+                    }
+                    sb.append(line).append("\n");
+                }
+            }
+            String newContent = generateVerifyStatement() + "\n" + sb.toString().trim() + "\n";
+            try (OutputStreamWriter writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
+                writer.write(newContent);
+            }
+            script.setUnsigned(false);
+            script.reload();
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
         }
     }
 
@@ -291,6 +357,22 @@ public class ScriptManager {
 
         try (OutputStreamWriter writer = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
             writer.write(exampleCode);
+        } catch (Exception ignored) {}
+    }
+
+    public static void createDefinitionsFile(File file) {
+        // Reads from classpath or fallback if available, or writes the EmmyLua meta definitions
+        try (InputStream in = ScriptManager.class.getResourceAsStream("/arcadium.d.lua")) {
+            if (in != null) {
+                try (FileOutputStream out = new FileOutputStream(file)) {
+                    byte[] buffer = new byte[8192];
+                    int len;
+                    while ((len = in.read(buffer)) != -1) {
+                        out.write(buffer, 0, len);
+                    }
+                    return;
+                }
+            }
         } catch (Exception ignored) {}
     }
 }

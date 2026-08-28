@@ -4,13 +4,12 @@ import arcadium.Arcadium;
 import arcadium.clientlua.LuaScript;
 import arcadium.clientlua.ScriptManager;
 import arcadium.clientlua.engine.LuaLogger;
+import arcadium.clientother.module.modules.ClientTheme;
 import arcadium.clientother.property.Property;
 import arcadium.clientother.property.properties.*;
-import arcadium.clientother.module.modules.ClientTheme;
 import arcadium.clientother.util.text.ChatUtil;
 import arcadium.clientother.util.text.I18n;
 import arcadium.clientvisual.font.UFontRenderer;
-import arcadium.clientvisual.shaders.RQShader;
 import arcadium.clientvisual.ui.ClickGui;
 import arcadium.clientvisual.ui.Component;
 import arcadium.clientvisual.ui.clickgui.callback.GuiInput;
@@ -57,6 +56,9 @@ public class ScriptCategoryComponent extends CategoryComponent {
     private double animRightScroll = 0;
     private int totalRightHeight = 0;
 
+    private double consoleScroll = 0;
+    private double animConsoleScroll = 0;
+
     public ScriptCategoryComponent(String category) {
         super(category, new ArrayList<>());
     }
@@ -64,7 +66,7 @@ public class ScriptCategoryComponent extends CategoryComponent {
     private void rebuildSettings(LuaScript script) {
         dynamicSettingComponents.clear();
         lastLoadedScript = script;
-        if (script == null) return;
+        if (script == null || script.getModule() == null) return;
 
         ModuleComponent dummyParent = new ModuleComponent(script.getModule(), rightPaneCategory, 0);
         dummyParent.hideHeader = true;
@@ -101,17 +103,18 @@ public class ScriptCategoryComponent extends CategoryComponent {
         }
 
         int padding = 10;
-        int leftWidth = 240;
-        int rightX = x + padding + leftWidth + padding;
-        int rightWidth = width - leftWidth - padding * 3;
+        int listWidth = 320;
+        int rightX = x + padding + listWidth + padding;
+        int rightWidth = width - listWidth - padding * 3;
         int rightY = y + padding;
         int rightH = height - padding * 2;
 
-        int tabY = rightY + 8 + 64 + 8;
-        int contentY = tabY + 24 + 8;
-        int contentH = rightH - (contentY - rightY) - 8;
+        int headerH = 68;
+        int tabY = rightY + headerH + 6;
+        int contentY = tabY + 36 + 6;
+        int contentH = rightH - (contentY - rightY);
 
-        rightPaneCategory.setBounds(rightX + 8, contentY, rightWidth - 16, contentH);
+        rightPaneCategory.setBounds(rightX, contentY, rightWidth, contentH);
 
         int currentY = 0;
         for (Component c : dynamicSettingComponents) {
@@ -124,213 +127,327 @@ public class ScriptCategoryComponent extends CategoryComponent {
 
     @Override
     public void render(int mouseX, int mouseY) {
-        UFontRenderer titleFont = Arcadium.fontManager != null ? Arcadium.fontManager.getFont(24) : null;
-        UFontRenderer smallFont = Arcadium.fontManager != null ? Arcadium.fontManager.getFont(18) : null;
+        UFontRenderer font36 = Arcadium.fontManager != null ? Arcadium.fontManager.getFont(36) : null;
+        UFontRenderer font18 = Arcadium.fontManager != null ? Arcadium.fontManager.getFont(18) : null;
         ClientTheme theme = ClientTheme.getInstance();
         int themeColor = theme != null ? theme.getColor(System.currentTimeMillis(), 0) : 0xFF3B82F6;
-        float scale = ClickGui.getInstance() != null ? ClickGui.getInstance().getCustomScale() : 1.0f;
+
+        int themeScaleSetting = ClientTheme.getInstance().clickGuiScale.getValue();
+        float userScale = 1.0f;
+        if (themeScaleSetting == 0) userScale = 0.5f;
+        else if (themeScaleSetting == 1) userScale = 1.0f;
+        else if (themeScaleSetting == 2) userScale = 1.5f;
+        else if (themeScaleSetting == 3) userScale = 2.0f;
 
         int padding = 10;
-        int leftWidth = 250;
+        int listWidth = 320;
 
-        int leftX = x + padding;
-        int leftY = y + padding;
-        int leftH = height - padding * 2;
+        int listX = x + padding;
+        int listY = y + padding;
+        int listH = height - padding * 2;
 
-        // Draw Left Panel Background
-        Gui.drawRect(leftX, leftY, leftX + leftWidth, leftY + leftH, new Color(22, 22, 22, 255).getRGB());
+        // 1. Left Script Management Toolbar ([新建] [打开目录] [刷新])
+        int toolBarH = 34;
+        int toolBtnW1 = 98;
+        int toolBtnW2 = 108;
+        int toolBtnW3 = 98;
 
-        // Toolbar Buttons: [Refresh] [Folder] [New]
-        int btnW = (leftWidth - 16 - 8) / 3;
-        int btnH = 24;
-        int btnY = leftY + 10;
+        drawCleanButton("New", listX + 2, listY, toolBtnW1, toolBarH, mouseX, mouseY, font18);
+        drawCleanButton("Folder", listX + 2 + toolBtnW1 + 4, listY, toolBtnW2, toolBarH, mouseX, mouseY, font18);
+        drawCleanButton("Refresh", listX + 2 + toolBtnW1 + 4 + toolBtnW2 + 4, listY, toolBtnW3, toolBarH, mouseX, mouseY, font18);
 
-        drawToolButton("Refresh", leftX + 8, btnY, btnW, btnH, mouseX, mouseY, smallFont, theme);
-        drawToolButton("Folder", leftX + 8 + btnW + 4, btnY, btnW, btnH, mouseX, mouseY, smallFont, theme);
-        drawToolButton("New", leftX + 8 + (btnW + 4) * 2, btnY, btnW, btnH, mouseX, mouseY, smallFont, theme);
-
-        // Separator line
-        Gui.drawRect(leftX + 8, btnY + btnH + 8, leftX + leftWidth - 8, btnY + btnH + 9, new Color(50, 50, 55).getRGB());
-
-        // Left List Scissor Area
-        int listStartY = btnY + btnH + 14;
-        int listAreaH = leftH - (listStartY - leftY) - 8;
-        int itemH = 44;
+        // 2. Left Script List Container
+        int scrollListY = listY + toolBarH + 6;
+        int scrollListH = listH - toolBarH - 6;
+        Gui.drawRect(listX, scrollListY, listX + listWidth, scrollListY + scrollListH, new Color(30, 30, 30, 255).getRGB());
 
         List<LuaScript> scripts = ScriptManager.getInstance().getScripts();
-        totalLeftHeight = scripts.size() * (itemH + 6);
-        int maxLeftScroll = Math.max(0, totalLeftHeight - listAreaH + 10);
+        int itemH = 44;
+        totalLeftHeight = scripts.size() * (itemH + 2);
+        int maxLeftScroll = Math.max(0, totalLeftHeight - scrollListH + 10);
         if (leftScroll > maxLeftScroll) leftScroll = maxLeftScroll;
         if (leftScroll < 0) leftScroll = 0;
-        animLeftScroll += (leftScroll - animLeftScroll) * 0.2;
+        animLeftScroll += (leftScroll - animLeftScroll) * 0.25;
 
-        GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        GL11.glScissor((int) ((leftX + 4) * scale), (int) (Minecraft.getMinecraft().displayHeight - (listStartY + listAreaH) * scale), (int) ((leftWidth - 8) * scale), (int) (listAreaH * scale));
-        GL11.glPushMatrix();
-        GL11.glTranslatef(0, (float) -animLeftScroll, 0);
+        // Scissor test for Left List
+        int scissorX = (int) (listX * userScale);
+        int scissorY = Minecraft.getMinecraft().displayHeight - (int) ((scrollListY + scrollListH) * userScale);
+        int scissorW = (int) (listWidth * userScale);
+        int scissorH = (int) (scrollListH * userScale);
 
-        int currentItemY = listStartY;
+        if (scissorW > 0 && scissorH > 0) {
+            GL11.glEnable(GL11.GL_SCISSOR_TEST);
+            GL11.glScissor(scissorX, scissorY, scissorW, scissorH);
+            GL11.glPushMatrix();
+            GL11.glTranslatef(0, (float) -animLeftScroll, 0);
 
-        for (int i = 0; i < scripts.size(); i++) {
-            LuaScript script = scripts.get(i);
-            boolean isSelected = (i == selectedScriptIndex);
-            boolean isHovered = mouseX >= leftX + 8 && mouseX <= leftX + leftWidth - 8 && (mouseY + animLeftScroll) >= currentItemY && (mouseY + animLeftScroll) <= currentItemY + itemH;
+            int currentY = scrollListY + 4;
+            for (int i = 0; i < scripts.size(); i++) {
+                LuaScript script = scripts.get(i);
+                boolean isSelected = (i == selectedScriptIndex);
+                boolean isHovered = mouseX >= listX && mouseX <= listX + listWidth && (mouseY + animLeftScroll) >= currentY && (mouseY + animLeftScroll) <= currentY + itemH;
 
-            renderScriptCard(leftX + 8, currentItemY, leftWidth - 16, itemH, script.getName(), "v" + script.getVersion() + " · " + script.getAuthor(), isSelected, isHovered, themeColor, smallFont);
+                // Item Background (Solid clean block, NO lines)
+                int bg = isSelected ? new Color(60, 60, 60, 255).getRGB() : (isHovered ? new Color(42, 42, 42, 255).getRGB() : new Color(30, 30, 30, 255).getRGB());
+                Gui.drawRect(listX + 2, currentY, listX + listWidth - 2, currentY + itemH, bg);
 
-            // Switch toggle
-            int switchX = leftX + leftWidth - 44;
-            int switchY = currentItemY + 13;
-            renderToggleSwitch(switchX, switchY, 28, 16, script.isEnabled(), script.hasError(), themeColor, smallFont);
+                if (font36 != null) {
+                    font36.drawString(script.getName(), listX + 10, currentY + 7, -1);
+                }
+                if (font18 != null) {
+                    String sub = "v" + script.getVersion() + " · " + script.getAuthor();
+                    font18.drawString(sub, listX + 10, currentY + 26, new Color(160, 160, 160).getRGB());
+                }
 
-            currentItemY += itemH + 6;
+                // Status Badge on right of item
+                int badgeW = 42;
+                int badgeH = 22;
+                int badgeX = listX + listWidth - badgeW - 8;
+                int badgeY = currentY + (itemH - badgeH) / 2;
+
+                String badgeText;
+                int badgeBg;
+                int badgeFg = Color.WHITE.getRGB();
+
+                if (script.hasError()) {
+                    badgeText = "ERR";
+                    badgeBg = new Color(180, 45, 45, 255).getRGB();
+                } else if (script.isUnsigned()) {
+                    badgeText = "DEV";
+                    badgeBg = new Color(170, 120, 20, 255).getRGB();
+                } else if (script.isEnabled()) {
+                    badgeText = "ON";
+                    badgeBg = themeColor;
+                } else {
+                    badgeText = "OFF";
+                    badgeBg = new Color(48, 48, 48, 255).getRGB();
+                    badgeFg = new Color(160, 160, 160).getRGB();
+                }
+
+                Gui.drawRect(badgeX, badgeY, badgeX + badgeW, badgeY + badgeH, badgeBg);
+                if (font18 != null) {
+                    int tw = font18.getStringWidth(badgeText);
+                    font18.drawString(badgeText, badgeX + (badgeW - tw) / 2, badgeY + 5, badgeFg);
+                }
+
+                currentY += itemH + 2;
+            }
+
+            if (scripts.isEmpty() && font36 != null) {
+                font36.drawString(I18n.get("No scripts loaded."), listX + 16, scrollListY + 16, new Color(140, 140, 140).getRGB());
+            }
+
+            GL11.glPopMatrix();
+            GL11.glDisable(GL11.GL_SCISSOR_TEST);
         }
 
-        if (scripts.isEmpty() && smallFont != null) {
-            smallFont.drawString(I18n.get("No scripts loaded."), leftX + 16, listStartY + 16, new Color(140, 140, 140).getRGB());
-        }
+        // 3. Right Details & Actions Container
+        int rightX = listX + listWidth + padding;
+        int rightWidth = width - listWidth - padding * 3;
+        int rightY = listY;
+        int rightH = listH;
 
-        GL11.glPopMatrix();
-        GL11.glDisable(GL11.GL_SCISSOR_TEST);
-
-        // Draw Right Panel Background
-        int rightX = leftX + leftWidth + padding;
-        int rightWidth = width - leftWidth - padding * 3;
-        int rightY = leftY;
-        int rightH = leftH;
-
-        Gui.drawRect(rightX, rightY, rightX + rightWidth, rightY + rightH, new Color(22, 22, 22, 255).getRGB());
-
-        renderLocalScriptDetails(rightX, rightY, rightWidth, rightH, mouseX, mouseY, themeColor, titleFont, smallFont, scale);
+        renderRightPanel(rightX, rightY, rightWidth, rightH, mouseX, mouseY, themeColor, font36, font18, userScale);
     }
 
-    private void renderScriptCard(int cx, int cy, int cw, int ch, String title, String sub, boolean isSelected, boolean isHovered, int themeColor, UFontRenderer smallFont) {
-        int itemBg = isSelected ? new Color(45, 45, 45).getRGB() : (isHovered ? new Color(35, 35, 35).getRGB() : new Color(28, 28, 28).getRGB());
-        Gui.drawRect(cx, cy, cx + cw, cy + ch, itemBg);
-        if (isSelected) {
-            Gui.drawRect(cx, cy, cx + 3, cy + ch, themeColor);
-        }
-        if (smallFont != null) {
-            smallFont.drawString(title, cx + 8, cy + 6, -1);
-            smallFont.drawString(sub, cx + 8, cy + 24, new Color(140, 140, 140).getRGB());
-        }
-    }
-
-    private void renderToggleSwitch(int sx, int sy, int sw, int sh, boolean enabled, boolean hasError, int themeColor, UFontRenderer smallFont) {
-        if (hasError) {
-            Gui.drawRect(sx, sy, sx + sw, sy + sh, new Color(220, 50, 50).getRGB());
-            if (smallFont != null) smallFont.drawString("ERR", sx + 4, sy + 3, -1);
-        } else if (enabled) {
-            Gui.drawRect(sx, sy, sx + sw, sy + sh, themeColor);
-            Gui.drawRect(sx + sw - 14, sy + 2, sx + sw - 2, sy + sh - 2, Color.WHITE.getRGB());
-        } else {
-            Gui.drawRect(sx, sy, sx + sw, sy + sh, new Color(40, 40, 40).getRGB());
-            Gui.drawRect(sx + 2, sy + 2, sx + 14, sy + sh - 2, new Color(140, 140, 140).getRGB());
-        }
-    }
-
-    private void renderLocalScriptDetails(int rightX, int rightY, int rightWidth, int rightH, int mouseX, int mouseY, int themeColor, UFontRenderer titleFont, UFontRenderer smallFont, float scale) {
+    private void renderRightPanel(int rightX, int rightY, int rightWidth, int rightH, int mouseX, int mouseY, int themeColor, UFontRenderer font36, UFontRenderer font18, float userScale) {
         List<LuaScript> scripts = ScriptManager.getInstance().getScripts();
         LuaScript selectedScript = !scripts.isEmpty() && selectedScriptIndex >= 0 && selectedScriptIndex < scripts.size() ? scripts.get(selectedScriptIndex) : null;
+
+        int headerH = 68;
+
+        // Header Card (Clean solid background, NO lines)
+        Gui.drawRect(rightX, rightY, rightX + rightWidth, rightY + headerH, new Color(30, 30, 30, 255).getRGB());
+
+        if (selectedScript != null) {
+            if (font36 != null) {
+                font36.drawString(selectedScript.getName() + " v" + selectedScript.getVersion(), rightX + 12, rightY + 10, -1);
+            }
+            if (font18 != null) {
+                font18.drawString(I18n.get("Author: ") + selectedScript.getAuthor() + " | " + (selectedScript.getFile() != null ? selectedScript.getFile().getName() : "Local"), rightX + 12, rightY + 32, new Color(160, 160, 160).getRGB());
+                font18.drawString(selectedScript.getDescription(), rightX + 12, rightY + 49, new Color(200, 200, 200).getRGB());
+            }
+
+            // Top-right Action Buttons
+            int btnW = 68;
+            int btnH = 26;
+            int btnY = rightY + 10;
+            int curBtnX = rightX + rightWidth - btnW - 8;
+
+            drawCleanButton("Delete", curBtnX, btnY, btnW, btnH, mouseX, mouseY, font18);
+            curBtnX -= (btnW + 6);
+
+            drawCleanButton("Reload", curBtnX, btnY, btnW, btnH, mouseX, mouseY, font18);
+            curBtnX -= (btnW + 6);
+
+            if (selectedScript.isUnsigned()) {
+                drawCleanButton("Sign", curBtnX, btnY, btnW, btnH, mouseX, mouseY, font18);
+            }
+        } else {
+            if (font36 != null) {
+                font36.drawString(I18n.get("No script selected"), rightX + 12, rightY + 24, new Color(160, 160, 160).getRGB());
+            }
+        }
+
+        // Navigation Tabs: Symmetrically divide rightWidth 50% / 50%
+        int tabY = rightY + headerH + 6;
+        int tabH = 36;
+        int halfTabW = (rightWidth - 6) / 2;
+
+        drawTabSolidButton("Settings", rightX, tabY, halfTabW, tabH, currentTab == 0, mouseX, mouseY, font36);
+        drawTabSolidButton("Console", rightX + halfTabW + 6, tabY, rightWidth - halfTabW - 6, tabH, currentTab == 1, mouseX, mouseY, font36);
+
+        // Content Area
+        int contentY = tabY + tabH + 6;
+        int contentH = rightH - (contentY - rightY);
+
         if (selectedScript == null) {
-            if (titleFont != null) titleFont.drawString(I18n.get("No scripts loaded."), rightX + 20, rightY + 30, new Color(170, 170, 170).getRGB());
+            Gui.drawRect(rightX, contentY, rightX + rightWidth, contentY + contentH, new Color(25, 25, 25, 255).getRGB());
             return;
         }
 
-        int headerH = 64;
-        Gui.drawRect(rightX + 8, rightY + 8, rightX + rightWidth - 8, rightY + 8 + headerH, new Color(30, 30, 30).getRGB());
-
-        if (titleFont != null) {
-            titleFont.drawString(selectedScript.getName() + " v" + selectedScript.getVersion(), rightX + 18, rightY + 14, themeColor);
-        }
-        if (smallFont != null) {
-            smallFont.drawString(I18n.get("Author: ") + selectedScript.getAuthor() + " | " + (selectedScript.getFile() != null ? selectedScript.getFile().getName() : "Local"), rightX + 18, rightY + 34, new Color(160, 160, 160).getRGB());
-            smallFont.drawString(selectedScript.getDescription(), rightX + 18, rightY + 48, new Color(200, 200, 200).getRGB());
-        }
-
-        int headerBtnW = 56;
-        int headerBtnH = 22;
-        int reloadBtnX = rightX + rightWidth - 8 - headerBtnW * 2 - 6;
-        int deleteBtnX = rightX + rightWidth - 8 - headerBtnW;
-        int headerBtnY = rightY + 14;
-
-        ClientTheme theme = ClientTheme.getInstance();
-        drawToolButton("Reload", reloadBtnX, headerBtnY, headerBtnW, headerBtnH, mouseX, mouseY, smallFont, theme);
-        drawToolButton("Delete", deleteBtnX, headerBtnY, headerBtnW, headerBtnH, mouseX, mouseY, smallFont, theme);
-
-        int tabY = rightY + 8 + headerH + 8;
-        drawTabButton("Settings", rightX + 8, tabY, 90, 24, currentTab == 0, mouseX, mouseY, smallFont, theme);
-        drawTabButton("Console", rightX + 8 + 96, tabY, 90, 24, currentTab == 1, mouseX, mouseY, smallFont, theme);
-
-        int contentY = tabY + 24 + 8;
-        int contentH = rightH - (contentY - rightY) - 8;
-
         if (currentTab == 0) {
-            if (dynamicSettingComponents.isEmpty()) {
-                if (smallFont != null) smallFont.drawString(I18n.get("This script has no configurable settings."), rightX + 20, contentY + 20, new Color(140, 140, 140).getRGB());
+            // Tab 0: Settings / Properties
+            if (selectedScript.hasError()) {
+                Gui.drawRect(rightX, contentY, rightX + rightWidth, contentY + Math.min(contentH, 120), new Color(42, 22, 22, 255).getRGB());
+                if (font36 != null) {
+                    font36.drawString("Script Error", rightX + 14, contentY + 12, new Color(255, 80, 80).getRGB());
+                }
+                if (font18 != null) {
+                    font18.drawString(selectedScript.getLastError(), rightX + 14, contentY + 38, new Color(220, 190, 190).getRGB());
+                    font18.drawString("Click [Console] tab above to inspect full error stack trace and copy logs.", rightX + 14, contentY + 58, new Color(170, 150, 150).getRGB());
+                }
+            } else if (selectedScript.isUnsigned()) {
+                Gui.drawRect(rightX, contentY, rightX + rightWidth, contentY + Math.min(contentH, 100), new Color(40, 34, 20, 255).getRGB());
+                if (font36 != null) {
+                    font36.drawString("Unsigned Development Script", rightX + 14, contentY + 12, new Color(240, 180, 40).getRGB());
+                }
+                if (font18 != null) {
+                    font18.drawString("This local script is unsigned. Click [Sign] above to add valid digital signature.", rightX + 14, contentY + 38, new Color(210, 200, 170).getRGB());
+                }
+            } else if (dynamicSettingComponents.isEmpty()) {
+                Gui.drawRect(rightX, contentY, rightX + rightWidth, contentY + contentH, new Color(25, 25, 25, 255).getRGB());
+                if (font36 != null) {
+                    font36.drawString(I18n.get("This script has no configurable settings."), rightX + 16, contentY + 24, new Color(140, 140, 140).getRGB());
+                }
             } else {
                 int maxRightScroll = Math.max(0, totalRightHeight - contentH + 20);
                 if (rightScroll > maxRightScroll) rightScroll = maxRightScroll;
                 if (rightScroll < 0) rightScroll = 0;
-                animRightScroll += (rightScroll - animRightScroll) * 0.2;
+                animRightScroll += (rightScroll - animRightScroll) * 0.25;
 
+                int rightScissorX = (int) (rightX * userScale);
+                int rightScissorY = Minecraft.getMinecraft().displayHeight - (int) ((contentY + contentH) * userScale);
+                int rightScissorW = (int) (rightWidth * userScale);
+                int rightScissorH = (int) (contentH * userScale);
+
+                if (rightScissorW > 0 && rightScissorH > 0) {
+                    GL11.glEnable(GL11.GL_SCISSOR_TEST);
+                    GL11.glScissor(rightScissorX, rightScissorY, rightScissorW, rightScissorH);
+                    GL11.glPushMatrix();
+                    GL11.glTranslatef(0, (float) -animRightScroll, 0);
+
+                    java.util.concurrent.atomic.AtomicInteger offset = new java.util.concurrent.atomic.AtomicInteger(0);
+                    for (Component c : dynamicSettingComponents) {
+                        c.draw(offset);
+                    }
+
+                    GL11.glPopMatrix();
+                    GL11.glDisable(GL11.GL_SCISSOR_TEST);
+                }
+            }
+        } else {
+            // Tab 1: Console / Output Logs
+            Gui.drawRect(rightX, contentY, rightX + rightWidth, contentY + contentH, new Color(22, 22, 22, 255).getRGB());
+
+            // Top action bar in console
+            int barH = 34;
+            Gui.drawRect(rightX, contentY, rightX + rightWidth, contentY + barH, new Color(30, 30, 30, 255).getRGB());
+            if (font18 != null) {
+                font18.drawString("Console Logs", rightX + 10, contentY + 11, new Color(160, 160, 160).getRGB());
+            }
+
+            int copyBtnW = 76;
+            int clearBtnW = 56;
+            int curCBtnX = rightX + rightWidth - copyBtnW - 8;
+            drawCleanButton("Copy", curCBtnX, contentY + 4, copyBtnW, 26, mouseX, mouseY, font18);
+            curCBtnX -= (clearBtnW + 6);
+            drawCleanButton("Clear", curCBtnX, contentY + 4, clearBtnW, 26, mouseX, mouseY, font18);
+
+            // Log rendering with scroll & copy
+            List<LuaLogger.LogEntry> logs = selectedScript.getLogger().getLogs();
+            int logLineH = 16;
+            int totalConsoleHeight = logs.size() * logLineH;
+            int logViewY = contentY + barH;
+            int logViewH = contentH - barH;
+
+            int maxConsoleScroll = Math.max(0, totalConsoleHeight - logViewH + 10);
+            if (consoleScroll > maxConsoleScroll) consoleScroll = maxConsoleScroll;
+            if (consoleScroll < 0) consoleScroll = 0;
+            animConsoleScroll += (consoleScroll - animConsoleScroll) * 0.25;
+
+            int conScissorX = (int) (rightX * userScale);
+            int conScissorY = Minecraft.getMinecraft().displayHeight - (int) ((logViewY + logViewH) * userScale);
+            int conScissorW = (int) (rightWidth * userScale);
+            int conScissorH = (int) (logViewH * userScale);
+
+            if (conScissorW > 0 && conScissorH > 0) {
                 GL11.glEnable(GL11.GL_SCISSOR_TEST);
-                GL11.glScissor((int) ((rightX + 4) * scale), (int) (Minecraft.getMinecraft().displayHeight - (contentY + contentH) * scale), (int) ((rightWidth - 8) * scale), (int) (contentH * scale));
+                GL11.glScissor(conScissorX, conScissorY, conScissorW, conScissorH);
                 GL11.glPushMatrix();
-                GL11.glTranslatef(0, (float) -animRightScroll, 0);
+                GL11.glTranslatef(0, (float) -animConsoleScroll, 0);
 
-                java.util.concurrent.atomic.AtomicInteger offset = new java.util.concurrent.atomic.AtomicInteger(0);
-                for (Component c : dynamicSettingComponents) {
-                    c.draw(offset);
+                int logLineY = logViewY + 4;
+
+                if (logs.isEmpty()) {
+                    if (font18 != null) {
+                        font18.drawString("No console logs captured yet.", rightX + 12, logLineY, new Color(110, 110, 110).getRGB());
+                    }
+                } else {
+                    for (int idx = 0; idx < logs.size(); idx++) {
+                        LuaLogger.LogEntry entry = logs.get(idx);
+                        boolean lineHovered = mouseX >= rightX && mouseX <= rightX + rightWidth && (mouseY + animConsoleScroll) >= logLineY && (mouseY + animConsoleScroll) <= logLineY + logLineH;
+
+                        if (lineHovered) {
+                            Gui.drawRect(rightX, logLineY, rightX + rightWidth, logLineY + logLineH, new Color(38, 38, 38, 255).getRGB());
+                        }
+
+                        int logColor = entry.getType() == LuaLogger.LogEntry.Type.ERROR ? new Color(255, 80, 80).getRGB()
+                                : (entry.getType() == LuaLogger.LogEntry.Type.WARN ? new Color(240, 180, 50).getRGB() : new Color(210, 210, 210).getRGB());
+
+                        if (font18 != null) {
+                            font18.drawString(entry.getFormatted(), rightX + 10, logLineY + 2, logColor);
+                        }
+                        logLineY += logLineH;
+                    }
                 }
 
                 GL11.glPopMatrix();
                 GL11.glDisable(GL11.GL_SCISSOR_TEST);
             }
-        } else {
-            Gui.drawRect(rightX + 8, contentY, rightX + rightWidth - 8, contentY + contentH, new Color(16, 16, 16).getRGB());
-
-            drawToolButton("Clear", rightX + rightWidth - 120, contentY + 6, 48, 18, mouseX, mouseY, smallFont, theme);
-            drawToolButton("Copy", rightX + rightWidth - 64, contentY + 6, 48, 18, mouseX, mouseY, smallFont, theme);
-
-            List<LuaLogger.LogEntry> logs = selectedScript.getLogger().getLogs();
-            int logLineY = contentY + 28;
-            int maxLines = (contentH - 36) / 14;
-
-            if (smallFont != null) {
-                for (int idx = Math.max(0, logs.size() - maxLines); idx < logs.size(); idx++) {
-                    LuaLogger.LogEntry entry = logs.get(idx);
-                    int logColor = entry.getType() == LuaLogger.LogEntry.Type.ERROR ? new Color(255, 80, 80).getRGB()
-                            : (entry.getType() == LuaLogger.LogEntry.Type.WARN ? new Color(255, 200, 50).getRGB() : new Color(210, 210, 210).getRGB());
-                    smallFont.drawString(entry.getFormatted(), rightX + 16, logLineY, logColor);
-                    logLineY += 14;
-                }
-            }
         }
     }
 
-    private void drawToolButton(String text, int bx, int by, int bw, int bh, int mouseX, int mouseY, UFontRenderer smallFont, ClientTheme theme) {
+    private void drawCleanButton(String text, int bx, int by, int bw, int bh, int mouseX, int mouseY, UFontRenderer font) {
         boolean hovered = mouseX >= bx && mouseX <= bx + bw && mouseY >= by && mouseY <= by + bh;
+        Gui.drawRect(bx, by, bx + bw, by + bh, hovered ? new Color(50, 50, 50, 255).getRGB() : new Color(40, 40, 40, 255).getRGB());
 
-        int bg = hovered ? new Color(50, 50, 50).getRGB() : new Color(38, 38, 38).getRGB();
-        Gui.drawRect(bx, by, bx + bw, by + bh, bg);
-
-        if (smallFont != null) {
+        if (font != null) {
             String label = I18n.get(text);
-            smallFont.drawString(label, bx + (bw - smallFont.getStringWidth(label)) / 2, by + (bh - 8) / 2, hovered ? -1 : new Color(180, 180, 180).getRGB());
+            int tw = font.getStringWidth(label);
+            font.drawString(label, bx + (bw - tw) / 2, by + (bh - font.getHeight()) / 2, hovered ? -1 : new Color(200, 200, 200).getRGB());
         }
     }
 
-    private void drawTabButton(String text, int bx, int by, int bw, int bh, boolean isSelected, int mouseX, int mouseY, UFontRenderer smallFont, ClientTheme theme) {
+    private void drawTabSolidButton(String text, int bx, int by, int bw, int bh, boolean isSelected, int mouseX, int mouseY, UFontRenderer font) {
         boolean hovered = mouseX >= bx && mouseX <= bx + bw && mouseY >= by && mouseY <= by + bh;
-        int themeColor = theme != null ? theme.getColor(System.currentTimeMillis(), 0) : 0xFF3B82F6;
-
-        int bg = isSelected ? themeColor : (hovered ? new Color(45, 45, 45).getRGB() : new Color(30, 30, 30).getRGB());
+        int bg = isSelected ? new Color(60, 60, 60, 255).getRGB() : (hovered ? new Color(45, 45, 45, 255).getRGB() : new Color(35, 35, 35, 255).getRGB());
         Gui.drawRect(bx, by, bx + bw, by + bh, bg);
 
-        if (smallFont != null) {
+        if (font != null) {
             String label = I18n.get(text);
-            smallFont.drawString(label, bx + (bw - smallFont.getStringWidth(label)) / 2, by + (bh - 8) / 2, isSelected ? -1 : (hovered ? new Color(220, 220, 220).getRGB() : new Color(150, 150, 150).getRGB()));
+            int tw = font.getStringWidth(label);
+            font.drawString(label, bx + (bw - tw) / 2, by + (bh - font.getHeight()) / 2, isSelected ? -1 : (hovered ? new Color(220, 220, 220).getRGB() : new Color(160, 160, 160).getRGB()));
         }
     }
 
@@ -339,130 +456,187 @@ public class ScriptCategoryComponent extends CategoryComponent {
         if (button != 0) return;
 
         int padding = 10;
-        int leftWidth = 250;
-        int leftX = x + padding;
-        int leftY = y + padding;
+        int listWidth = 320;
+        int listX = x + padding;
+        int listY = y + padding;
+        int listH = height - padding * 2;
+        int toolBarH = 34;
 
-        // Toolbar Buttons: [Refresh] [Folder] [New]
-        int btnW = (leftWidth - 16 - 8) / 3;
-        int btnH = 24;
-        int btnY = leftY + 10;
+        // 1. Check Left Management Buttons ([New] [Folder] [Refresh])
+        int toolBtnW1 = 98;
+        int toolBtnW2 = 108;
+        int toolBtnW3 = 98;
 
-        if (mouseY >= btnY && mouseY <= btnY + btnH) {
-            if (mouseX >= leftX + 8 && mouseX <= leftX + 8 + btnW) {
-                ScriptManager.getInstance().scanScripts();
-                return;
-            }
-            if (mouseX >= leftX + 8 + btnW + 4 && mouseX <= leftX + 8 + (btnW + 4) + btnW) {
-                ScriptManager.getInstance().openFolder();
-                return;
-            }
-            if (mouseX >= leftX + 8 + (btnW + 4) * 2 && mouseX <= leftX + 8 + (btnW + 4) * 2 + btnW) {
-                GuiInput.prompt(I18n.get("New Script Name"), "myscript.lua", (name) -> {
-                    if (!name.isEmpty()) {
-                        String authorName = arcadium.clientmisc.backend.WebClient.currentUsername != null && !arcadium.clientmisc.backend.WebClient.currentUsername.isEmpty()
-                                ? arcadium.clientmisc.backend.WebClient.currentUsername : "ArcadiumUser";
-                        int uid = arcadium.clientmisc.backend.WebClient.currentUid;
-                        String authorDisplay = authorName + (uid > 0 ? " (UID: " + uid + ")" : "");
-                        String template = "script.name = \"" + name.replace(".lua", "") + "\"\n"
-                                + "script.author = \"" + authorDisplay + "\"\n"
-                                + "script.version = \"1.0.0\"\n"
-                                + "script.description = \"Created with Arcadium Client by " + authorName + "\"\n\n"
-                                + "-- Write your custom module code here\n"
-                                + "print(\"[" + name.replace(".lua", "") + "] Loaded successfully by " + authorDisplay + "\")\n";
-                        ScriptManager.getInstance().createScript(name, template);
+        // New
+        if (mouseX >= listX + 2 && mouseX <= listX + 2 + toolBtnW1 && mouseY >= listY && mouseY <= listY + toolBarH) {
+            GuiInput.prompt(I18n.get("New Script Name"), "myscript.lua", (name) -> {
+                if (name != null && !name.trim().isEmpty()) {
+                    String cleanName = name.trim().replaceAll("[\\\\/:*?\"<>|]", "_");
+                    String authorName = arcadium.clientmisc.backend.WebClient.currentUsername != null && !arcadium.clientmisc.backend.WebClient.currentUsername.isEmpty()
+                            ? arcadium.clientmisc.backend.WebClient.currentUsername : "ArcadiumUser";
+                    int uid = arcadium.clientmisc.backend.WebClient.currentUid;
+                    String authorDisplay = authorName + (uid > 0 ? " (UID: " + uid + ")" : "");
+                    String template = "script.name = \"" + cleanName.replace(".lua", "") + "\"\n"
+                            + "script.author = \"" + authorDisplay + "\"\n"
+                            + "script.version = \"1.0.0\"\n"
+                            + "script.description = \"Created with Arcadium Client by " + authorName + "\"\n\n"
+                            + "-- Write your custom module logic here\n"
+                            + "local myToggle = script:addBoolean(\"Enabled\", true)\n\n"
+                            + "script:on(\"update\", function(event)\n"
+                            + "    if myToggle:get() and player.isMoving() then\n"
+                            + "        -- update action\n"
+                            + "    end\n"
+                            + "end)\n\n"
+                            + "print(\"[\" .. \"" + cleanName.replace(".lua", "") + "\" .. \"] Loaded successfully by " + authorDisplay + "\")\n";
+                    LuaScript created = ScriptManager.getInstance().createScript(cleanName, template);
+                    List<LuaScript> allScripts = ScriptManager.getInstance().getScripts();
+                    if (created != null) {
+                        for (int idx = 0; idx < allScripts.size(); idx++) {
+                            if (allScripts.get(idx) == created) {
+                                selectedScriptIndex = idx;
+                                break;
+                            }
+                        }
                     }
-                }, ClickGui.getInstance());
-                return;
-            }
+                }
+            }, ClickGui.getInstance());
+            return;
         }
 
-        // Left List Items Clicks
-        int listStartY = btnY + btnH + 14;
-        int listAreaH = height - padding * 2 - (listStartY - leftY) - 8;
-        int itemH = 44;
-        int currentItemY = listStartY;
+        // Folder
+        int fX = listX + 2 + toolBtnW1 + 4;
+        if (mouseX >= fX && mouseX <= fX + toolBtnW2 && mouseY >= listY && mouseY <= listY + toolBarH) {
+            ScriptManager.getInstance().openFolder();
+            return;
+        }
 
-        if (mouseX >= leftX + 4 && mouseX <= leftX + leftWidth - 4 && mouseY >= listStartY && mouseY <= listStartY + listAreaH) {
+        // Refresh
+        int rX = fX + toolBtnW2 + 4;
+        if (mouseX >= rX && mouseX <= rX + toolBtnW3 && mouseY >= listY && mouseY <= listY + toolBarH) {
+            ScriptManager.getInstance().scanScripts();
+            return;
+        }
+
+        // 2. Check Left List Clicks
+        int scrollListY = listY + toolBarH + 6;
+        int scrollListH = listH - toolBarH - 6;
+        if (mouseX >= listX && mouseX <= listX + listWidth && mouseY >= scrollListY && mouseY <= scrollListY + scrollListH) {
             List<LuaScript> scripts = ScriptManager.getInstance().getScripts();
+            int itemH = 44;
+            int currentY = scrollListY + 4;
+
             for (int i = 0; i < scripts.size(); i++) {
                 LuaScript script = scripts.get(i);
-                int switchX = leftX + leftWidth - 44;
-                int switchY = currentItemY + 13;
-                int switchW = 28;
-                int switchH = 16;
                 int testY = (int) (mouseY + animLeftScroll);
 
-                if (mouseX >= switchX && mouseX <= switchX + switchW && testY >= switchY && testY <= switchY + switchH) {
-                    script.setEnabled(!script.isEnabled());
-                    return;
-                }
-                if (testY >= currentItemY && testY <= currentItemY + itemH) {
+                int badgeW = 42;
+                int badgeH = 22;
+                int badgeX = listX + listWidth - badgeW - 8;
+                int badgeY = currentY + (itemH - badgeH) / 2;
+
+                if (mouseX >= badgeX && mouseX <= badgeX + badgeW && testY >= badgeY && testY <= badgeY + badgeH) {
+                    if (!script.hasError() && !script.isUnsigned()) {
+                        script.setEnabled(!script.isEnabled());
+                    }
                     selectedScriptIndex = i;
                     return;
                 }
-                currentItemY += itemH + 6;
-            }
-            return;
-        }
 
-        // Right Pane Clicks
-        handleRightClicks(mouseX, mouseY);
-    }
-
-    private void handleRightClicks(int mouseX, int mouseY) {
-        int padding = 10;
-        int leftWidth = 250;
-        int rightX = x + padding + leftWidth + padding;
-        int rightWidth = width - leftWidth - padding * 3;
-        int rightY = y + padding;
-        int headerH = 64;
-
-        int headerBtnW = 56;
-        int headerBtnH = 22;
-        int reloadBtnX = rightX + rightWidth - 8 - headerBtnW * 2 - 6;
-        int deleteBtnX = rightX + rightWidth - 8 - headerBtnW;
-        int headerBtnY = rightY + 14;
-
-        if (mouseY >= headerBtnY && mouseY <= headerBtnY + headerBtnH) {
-            if (mouseX >= reloadBtnX && mouseX <= reloadBtnX + headerBtnW) {
-                List<LuaScript> scripts = ScriptManager.getInstance().getScripts();
-                if (selectedScriptIndex >= 0 && selectedScriptIndex < scripts.size()) {
-                    scripts.get(selectedScriptIndex).reload();
-                }
-                return;
-            }
-            if (mouseX >= deleteBtnX && mouseX <= deleteBtnX + headerBtnW) {
-                List<LuaScript> scripts = ScriptManager.getInstance().getScripts();
-                if (selectedScriptIndex >= 0 && selectedScriptIndex < scripts.size()) {
-                    ScriptManager.getInstance().deleteScript(scripts.get(selectedScriptIndex));
-                }
-                return;
-            }
-        }
-
-        int tabY = rightY + 8 + headerH + 8;
-        if (mouseY >= tabY && mouseY <= tabY + 24) {
-            if (mouseX >= rightX + 8 && mouseX <= rightX + 8 + 90) currentTab = 0;
-            else if (mouseX >= rightX + 8 + 96 && mouseX <= rightX + 8 + 96 + 90) currentTab = 1;
-            return;
-        }
-
-        int contentY = tabY + 24 + 8;
-        if (currentTab == 0) {
-            int testMouseY = (int) (mouseY + animRightScroll);
-            for (Component c : dynamicSettingComponents) {
-                c.mouseDown(mouseX, testMouseY, 0);
-            }
-        } else {
-            List<LuaScript> scripts = ScriptManager.getInstance().getScripts();
-            LuaScript selectedScript = !scripts.isEmpty() && selectedScriptIndex >= 0 && selectedScriptIndex < scripts.size() ? scripts.get(selectedScriptIndex) : null;
-            if (selectedScript != null) {
-                if (mouseX >= rightX + rightWidth - 120 && mouseX <= rightX + rightWidth - 72 && mouseY >= contentY + 6 && mouseY <= contentY + 24) {
-                    selectedScript.getLogger().clear();
+                if (testY >= currentY && testY <= currentY + itemH) {
+                    selectedScriptIndex = i;
                     return;
                 }
-                if (mouseX >= rightX + rightWidth - 64 && mouseX <= rightX + rightWidth - 16 && mouseY >= contentY + 6 && mouseY <= contentY + 24) {
+
+                currentY += itemH + 2;
+            }
+            return;
+        }
+
+        // 3. Check Right Pane Clicks
+        handleRightPaneClicks(mouseX, mouseY);
+    }
+
+    private void handleRightPaneClicks(int mouseX, int mouseY) {
+        int padding = 10;
+        int listWidth = 320;
+        int rightX = x + padding + listWidth + padding;
+        int rightWidth = width - listWidth - padding * 3;
+        int rightY = y + padding;
+        int headerH = 68;
+
+        List<LuaScript> scripts = ScriptManager.getInstance().getScripts();
+        LuaScript selectedScript = !scripts.isEmpty() && selectedScriptIndex >= 0 && selectedScriptIndex < scripts.size() ? scripts.get(selectedScriptIndex) : null;
+
+        // Header Buttons
+        if (selectedScript != null) {
+            int btnW = 68;
+            int btnH = 26;
+            int btnY = rightY + 10;
+            int curBtnX = rightX + rightWidth - btnW - 8;
+
+            // Delete
+            if (mouseX >= curBtnX && mouseX <= curBtnX + btnW && mouseY >= btnY && mouseY <= btnY + btnH) {
+                ScriptManager.getInstance().deleteScript(selectedScript);
+                if (selectedScriptIndex >= ScriptManager.getInstance().getScripts().size()) {
+                    selectedScriptIndex = Math.max(0, ScriptManager.getInstance().getScripts().size() - 1);
+                }
+                return;
+            }
+            curBtnX -= (btnW + 6);
+
+            // Reload
+            if (mouseX >= curBtnX && mouseX <= curBtnX + btnW && mouseY >= btnY && mouseY <= btnY + btnH) {
+                ScriptManager.getInstance().reloadScript(selectedScript);
+                rebuildSettings(selectedScript);
+                return;
+            }
+            curBtnX -= (btnW + 6);
+
+            // Sign
+            if (selectedScript.isUnsigned() && mouseX >= curBtnX && mouseX <= curBtnX + btnW && mouseY >= btnY && mouseY <= btnY + btnH) {
+                boolean ok = ScriptManager.getInstance().signScript(selectedScript);
+                if (ok) {
+                    ChatUtil.sendFormatted("Script [" + selectedScript.getName() + "] signed successfully.");
+                    rebuildSettings(selectedScript);
+                }
+                return;
+            }
+        }
+
+        // Tab Row (50% / 50% split)
+        int tabY = rightY + headerH + 6;
+        int tabH = 36;
+        int halfTabW = (rightWidth - 6) / 2;
+
+        if (mouseY >= tabY && mouseY <= tabY + tabH) {
+            if (mouseX >= rightX && mouseX <= rightX + halfTabW) {
+                currentTab = 0;
+                return;
+            }
+            if (mouseX >= rightX + halfTabW + 6 && mouseX <= rightX + rightWidth) {
+                currentTab = 1;
+                return;
+            }
+        }
+
+        // Content Clicks
+        int contentY = tabY + tabH + 6;
+        if (selectedScript != null) {
+            if (currentTab == 0) {
+                if (!selectedScript.hasError() && !selectedScript.isUnsigned()) {
+                    int testMouseY = (int) (mouseY + animRightScroll);
+                    for (Component c : dynamicSettingComponents) {
+                        c.mouseDown(mouseX, testMouseY, 0);
+                    }
+                }
+            } else {
+                // Console Actions
+                int copyBtnW = 76;
+                int clearBtnW = 56;
+                int curCBtnX = rightX + rightWidth - copyBtnW - 8;
+
+                // Copy All
+                if (mouseX >= curCBtnX && mouseX <= curCBtnX + copyBtnW && mouseY >= contentY + 4 && mouseY <= contentY + 30) {
                     StringBuilder sb = new StringBuilder();
                     for (LuaLogger.LogEntry log : selectedScript.getLogger().getLogs()) {
                         sb.append(log.getFormatted()).append("\n");
@@ -470,6 +644,26 @@ public class ScriptCategoryComponent extends CategoryComponent {
                     Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(sb.toString()), null);
                     ChatUtil.sendFormatted(I18n.get("Copied logs to clipboard."));
                     return;
+                }
+                curCBtnX -= (clearBtnW + 6);
+
+                // Clear
+                if (mouseX >= curCBtnX && mouseX <= curCBtnX + clearBtnW && mouseY >= contentY + 4 && mouseY <= contentY + 30) {
+                    selectedScript.getLogger().clear();
+                    return;
+                }
+
+                // Click line to copy single line
+                int barH = 34;
+                int logViewY = contentY + barH;
+                int logLineH = 16;
+                List<LuaLogger.LogEntry> logs = selectedScript.getLogger().getLogs();
+                int testY = (int) (mouseY + animConsoleScroll);
+                int clickedLogIdx = (testY - logViewY - 4) / logLineH;
+                if (clickedLogIdx >= 0 && clickedLogIdx < logs.size()) {
+                    String lineText = logs.get(clickedLogIdx).getFormatted();
+                    Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(lineText), null);
+                    ChatUtil.sendFormatted(I18n.get("Copied log line: ") + lineText);
                 }
             }
         }
@@ -497,14 +691,17 @@ public class ScriptCategoryComponent extends CategoryComponent {
     @Override
     public void onScroll(int mouseX, int mouseY, int scrollDir) {
         int padding = 10;
-        int leftWidth = 250;
-        int leftX = x + padding;
+        int listWidth = 320;
+        int listX = x + padding;
 
-        if (mouseX >= leftX && mouseX <= leftX + leftWidth) {
+        if (mouseX >= listX && mouseX <= listX + listWidth) {
             leftScroll -= scrollDir * 24;
         } else {
-            rightScroll -= scrollDir * 24;
+            if (currentTab == 0) {
+                rightScroll -= scrollDir * 24;
+            } else {
+                consoleScroll -= scrollDir * 24;
+            }
         }
     }
 }
-

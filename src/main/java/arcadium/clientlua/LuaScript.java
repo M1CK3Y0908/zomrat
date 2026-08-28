@@ -23,6 +23,7 @@ public class LuaScript {
     private final File file;
     private String memoryContent;
     private boolean isCloud = false;
+    private boolean isUnsigned = false;
     private Long marketItemId;
     private String name;
     private String author = "Unknown";
@@ -62,6 +63,8 @@ public class LuaScript {
     }
 
     public File getFile() { return file; }
+    public boolean isUnsigned() { return isUnsigned; }
+    public void setUnsigned(boolean isUnsigned) { this.isUnsigned = isUnsigned; }
     public boolean isCloud() { return isCloud; }
     public String getMemoryContent() { return memoryContent; }
     public void setMemoryContent(String memoryContent) { this.memoryContent = memoryContent; }
@@ -146,10 +149,16 @@ public class LuaScript {
             this.hasError = true;
             this.lastError = le.getMessage();
             logger.error("Lua Error during script loading: " + le.getMessage(), le);
+            if (this.module == null) {
+                this.module = new ScriptModule(this);
+            }
         } catch (Exception e) {
             this.hasError = true;
             this.lastError = e.getMessage();
             logger.error("Failed to load script: " + e.getMessage(), e);
+            if (this.module == null) {
+                this.module = new ScriptModule(this);
+            }
         }
     }
 
@@ -215,11 +224,17 @@ public class LuaScript {
                 } catch (LuaError le) {
                     this.hasError = true;
                     this.lastError = le.getMessage();
+                    this.enabled = false;
                     logger.error("Runtime error in event '" + eventName + "': " + le.getMessage(), le);
+                    arcadium.clientother.util.text.ChatUtil.sendFormatted("&c[Lua Error] Script '" + name + "' was disabled due to error: " + le.getMessage());
+                    break;
                 } catch (Exception e) {
                     this.hasError = true;
                     this.lastError = e.getMessage();
+                    this.enabled = false;
                     logger.error("Exception in event '" + eventName + "': " + e.getMessage(), e);
+                    arcadium.clientother.util.text.ChatUtil.sendFormatted("&c[Lua Error] Script '" + name + "' was disabled: " + e.getMessage());
+                    break;
                 }
             }
         }

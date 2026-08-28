@@ -238,6 +238,10 @@ public class RenderAPI {
             }
         });
 
+        table.set("drawText", table.get("drawString"));
+        table.set("drawTextWithShadow", table.get("drawStringWithShadow"));
+        table.set("drawCenteredText", table.get("drawCenteredString"));
+
         // drawCustomFont(size, text, x, y, color) or drawCustomFont(fontName, size, text, x, y, color)
         table.set("drawCustomFont", new VarArgFunction() {
             @Override public Varargs invoke(Varargs args) {
