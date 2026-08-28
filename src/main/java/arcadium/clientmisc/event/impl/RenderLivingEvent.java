@@ -1,10 +1,10 @@
 package arcadium.clientmisc.event.impl;
 
-import arcadium.clientmisc.event.events.Event;
+import arcadium.clientmisc.event.events.callables.EventCancellable;
 import arcadium.clientmisc.event.types.EventType;
 import net.minecraft.entity.EntityLivingBase;
 
-public class RenderLivingEvent implements Event {
+public class RenderLivingEvent extends EventCancellable {
     private final EventType type;
     private final EntityLivingBase entity;
 

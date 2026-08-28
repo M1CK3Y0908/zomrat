@@ -169,6 +169,15 @@ public abstract class MixinEntityPlayerSP extends MixinEntityLivingBase {
             return;
         }
 
+        if (message != null && (message.toLowerCase().startsWith(".ze") || message.toLowerCase().startsWith(".powerup"))) {
+            ci.cancel();
+            String[] parts = message.trim().split("\\s+");
+            String[] args = new String[Math.max(0, parts.length - 1)];
+            System.arraycopy(parts, 1, args, 0, args.length);
+            arcadium.clientother.zombies.powerups.PowerupPatternEngine.getInstance().handleCommand(args);
+            return;
+        }
+
         if (message != null && (message.toLowerCase().startsWith(".ai ") || message.equalsIgnoreCase(".ai") || message.toLowerCase().startsWith(".ask ") || message.equalsIgnoreCase(".ask"))) {
             ci.cancel();
 

@@ -19,74 +19,80 @@ public class SmoothCapeRenderer {
 
     public void renderSmoothCape(RenderPlayer playerRenderer, AbstractClientPlayer abstractClientPlayer, float delta) {
         WorldRenderer worldrenderer = Tessellator.getInstance().getWorldRenderer();
-        worldrenderer.begin(7, DefaultVertexFormats.POSITION_TEX_NORMAL);
-        PoseStack poseStack = new PoseStack();
-        poseStack.pushPose();
-        
-        Matrix4f oldPositionMatrix = null;
-        for (int part = 0; part < WaveyCapes.PART_COUNT; part++) {
-            modifyPoseStack(poseStack, abstractClientPlayer, delta, part);
+        try {
+            worldrenderer.begin(7, DefaultVertexFormats.POSITION_TEX_NORMAL);
+            PoseStack poseStack = new PoseStack();
+            poseStack.pushPose();
+            
+            Matrix4f oldPositionMatrix = null;
+            for (int part = 0; part < WaveyCapes.PART_COUNT; part++) {
+                modifyPoseStack(poseStack, abstractClientPlayer, delta, part);
 
-            if (oldPositionMatrix == null) {
+                if (oldPositionMatrix == null) {
+                    oldPositionMatrix = poseStack.last().pose();
+                }
+
+                if (part == 0) {
+                    addTopVertex(worldrenderer, poseStack.last().pose(), oldPositionMatrix,
+                            0.3F,
+                            0,
+                            0F,
+                            -0.3F,
+                            0,
+                            -0.06F, part);
+                }
+
+                if (part == WaveyCapes.PART_COUNT - 1) {
+                    addBottomVertex(worldrenderer, poseStack.last().pose(), poseStack.last().pose(),
+                            0.3F,
+                            (part + 1) * (0.96F / WaveyCapes.PART_COUNT),
+                            0F,
+                            -0.3F,
+                            (part + 1) * (0.96F / WaveyCapes.PART_COUNT),
+                            -0.06F, part);
+                }
+
+                addLeftVertex(worldrenderer, poseStack.last().pose(), oldPositionMatrix,
+                        -0.3F,
+                        (part + 1) * (0.96F / WaveyCapes.PART_COUNT),
+                        0F,
+                        -0.3F,
+                        part * (0.96F / WaveyCapes.PART_COUNT),
+                        -0.06F, part);
+
+                addRightVertex(worldrenderer, poseStack.last().pose(), oldPositionMatrix,
+                        0.3F,
+                        (part + 1) * (0.96F / WaveyCapes.PART_COUNT),
+                        0F,
+                        0.3F,
+                        part * (0.96F / WaveyCapes.PART_COUNT),
+                        -0.06F, part);
+
+                addBackVertex(worldrenderer, poseStack.last().pose(), oldPositionMatrix,
+                        0.3F,
+                        (part + 1) * (0.96F / WaveyCapes.PART_COUNT),
+                        -0.06F,
+                        -0.3F,
+                        part * (0.96F / WaveyCapes.PART_COUNT),
+                        -0.06F, part);
+
+                addFrontVertex(worldrenderer, oldPositionMatrix, poseStack.last().pose(),
+                        0.3F,
+                        (part + 1) * (0.96F / WaveyCapes.PART_COUNT),
+                        0F,
+                        -0.3F,
+                        part * (0.96F / WaveyCapes.PART_COUNT),
+                        0F, part);
+
                 oldPositionMatrix = poseStack.last().pose();
+                poseStack.popPose();
             }
-
-            if (part == 0) {
-                addTopVertex(worldrenderer, poseStack.last().pose(), oldPositionMatrix,
-                        0.3F,
-                        0,
-                        0F,
-                        -0.3F,
-                        0,
-                        -0.06F, part);
-            }
-
-            if (part == WaveyCapes.PART_COUNT - 1) {
-                addBottomVertex(worldrenderer, poseStack.last().pose(), poseStack.last().pose(),
-                        0.3F,
-                        (part + 1) * (0.96F / WaveyCapes.PART_COUNT),
-                        0F,
-                        -0.3F,
-                        (part + 1) * (0.96F / WaveyCapes.PART_COUNT),
-                        -0.06F, part);
-            }
-
-            addLeftVertex(worldrenderer, poseStack.last().pose(), oldPositionMatrix,
-                    -0.3F,
-                    (part + 1) * (0.96F / WaveyCapes.PART_COUNT),
-                    0F,
-                    -0.3F,
-                    part * (0.96F / WaveyCapes.PART_COUNT),
-                    -0.06F, part);
-
-            addRightVertex(worldrenderer, poseStack.last().pose(), oldPositionMatrix,
-                    0.3F,
-                    (part + 1) * (0.96F / WaveyCapes.PART_COUNT),
-                    0F,
-                    0.3F,
-                    part * (0.96F / WaveyCapes.PART_COUNT),
-                    -0.06F, part);
-
-            addBackVertex(worldrenderer, poseStack.last().pose(), oldPositionMatrix,
-                    0.3F,
-                    (part + 1) * (0.96F / WaveyCapes.PART_COUNT),
-                    -0.06F,
-                    -0.3F,
-                    part * (0.96F / WaveyCapes.PART_COUNT),
-                    -0.06F, part);
-
-            addFrontVertex(worldrenderer, oldPositionMatrix, poseStack.last().pose(),
-                    0.3F,
-                    (part + 1) * (0.96F / WaveyCapes.PART_COUNT),
-                    0F,
-                    -0.3F,
-                    part * (0.96F / WaveyCapes.PART_COUNT),
-                    0F, part);
-
-            oldPositionMatrix = poseStack.last().pose();
-            poseStack.popPose();
+            Tessellator.getInstance().draw();
+        } catch (Throwable t) {
+            try {
+                worldrenderer.finishDrawing();
+            } catch (Throwable ignored) {}
         }
-        Tessellator.getInstance().draw();
     }
     
     void modifyPoseStack(PoseStack poseStack, AbstractClientPlayer abstractClientPlayer, float h, int part) {
@@ -99,6 +105,10 @@ public class SmoothCapeRenderer {
     
     private void modifyPoseStackSimulation(PoseStack poseStack, AbstractClientPlayer abstractClientPlayer, float delta, int part) {
         StickSimulation simulation = ((CapeHolder) abstractClientPlayer).getSimulation();
+        if (simulation == null || simulation.points == null || simulation.points.size() < WaveyCapes.PART_COUNT) {
+            modifyPoseStackVanilla(poseStack, abstractClientPlayer, delta, part);
+            return;
+        }
         poseStack.pushPose();
         poseStack.translate(0.0D, 0.0D, 0.125D);
         

@@ -60,38 +60,15 @@ public class HUD extends Module {
     public final BooleanProperty puShowName = new BooleanProperty("Power-Up Name", true, () -> false);
     public final BooleanProperty puShowTime = new BooleanProperty("Power-Up Time", true, () -> false);
 
-    // Threat / Boss Indicator Properties
-    public final BooleanProperty tiShowName = new BooleanProperty("Threat Name", true, () -> false);
-    public final BooleanProperty tiShowThreatLevel = new BooleanProperty("Threat Level", true, () -> false);
-    public final BooleanProperty tiShowDistance = new BooleanProperty("Threat Distance", true, () -> false);
-    public final BooleanProperty tiShowDirection = new BooleanProperty("Threat Direction", true, () -> false);
-    public final BooleanProperty tiShowHPText = new BooleanProperty("Threat HP Text", true, () -> false);
-    public final BooleanProperty tiShowHPBar = new BooleanProperty("Threat HP Bar", true, () -> false);
-
-    // Lucky Chest Properties
-    public final BooleanProperty lcShowRoom = new BooleanProperty("Lucky Chest Room", true, () -> false);
-    public final BooleanProperty lcShowDistance = new BooleanProperty("Lucky Chest Distance", true, () -> false);
-    public final BooleanProperty lcShowDirection = new BooleanProperty("Lucky Chest Direction", true, () -> false);
-
-    // Revive Beacon Properties
-    public final BooleanProperty reviveShowName = new BooleanProperty("Revive Name", true, () -> false);
-    public final BooleanProperty reviveShowDistance = new BooleanProperty("Revive Distance", true, () -> false);
-    public final BooleanProperty reviveShowDirection = new BooleanProperty("Revive Direction", true, () -> false);
-    public final BooleanProperty reviveShowTimer = new BooleanProperty("Revive Timer", true, () -> false);
-
-    // Escape & Hazard Properties
-    public final BooleanProperty ehShowEscapeTimer = new BooleanProperty("Escape Timer", true, () -> false);
-    public final BooleanProperty ehShowHazardAlert = new BooleanProperty("Hazard Alert", true, () -> false);
-
     public final BooleanProperty showGold = new BooleanProperty("Gold Indicator", true);
     public final BooleanProperty showZombiesInfo = new BooleanProperty("Zombies Info", true);
+    public final BooleanProperty showSpawnTimes = new BooleanProperty("Spawn Times", true);
+    public final BooleanProperty showAlienSpawnOrder = new BooleanProperty("Alien Spawn Order", true);
+    public final BooleanProperty showSpeedrunTimer = new BooleanProperty("Speedrun Timer", true);
+    public final BooleanProperty showDPS = new BooleanProperty("DPS Counter", true);
     public final BooleanProperty showTargetHUD = new BooleanProperty("TargetHUD", true);
     public final BooleanProperty showWatermark = new BooleanProperty("Watermark", true);
     public final BooleanProperty showPowerUp = new BooleanProperty("Power-Up Indicator", true);
-    public final BooleanProperty showThreatIndicator = new BooleanProperty("Threat Indicator", true);
-    public final BooleanProperty showLuckyChest = new BooleanProperty("Lucky Chest Indicator", true);
-    public final BooleanProperty showReviveBeacon = new BooleanProperty("Revive Beacon Indicator", true);
-    public final BooleanProperty showEscapeHazard = new BooleanProperty("Escape & Hazard Indicator", true);
     
     // Position Properties (Hidden from ClickGui)
     public final IntProperty rageX = new IntProperty("Rage X", -1, -4000, 4000, () -> false);
@@ -100,20 +77,20 @@ public class HUD extends Module {
     public final IntProperty goldY = new IntProperty("Gold Y", -1, -4000, 4000, () -> false);
     public final IntProperty zombiesInfoX = new IntProperty("Zombies Info X", 6, -4000, 4000, () -> false);
     public final IntProperty zombiesInfoY = new IntProperty("Zombies Info Y", 65, -4000, 4000, () -> false);
+    public final IntProperty spawnTimesX = new IntProperty("Spawn Times X", 6, -4000, 4000, () -> false);
+    public final IntProperty spawnTimesY = new IntProperty("Spawn Times Y", 165, -4000, 4000, () -> false);
+    public final IntProperty alienSpawnOrderX = new IntProperty("Alien Spawn Order X", 6, -4000, 4000, () -> false);
+    public final IntProperty alienSpawnOrderY = new IntProperty("Alien Spawn Order Y", 235, -4000, 4000, () -> false);
+    public final IntProperty speedrunTimerX = new IntProperty("Speedrun Timer X", -1, -4000, 4000, () -> false);
+    public final IntProperty speedrunTimerY = new IntProperty("Speedrun Timer Y", -1, -4000, 4000, () -> false);
+    public final IntProperty dpsX = new IntProperty("DPS X", -1, -4000, 4000, () -> false);
+    public final IntProperty dpsY = new IntProperty("DPS Y", -1, -4000, 4000, () -> false);
     public final IntProperty targetHUDX = new IntProperty("TargetHUD X", -1, -4000, 4000, () -> false);
     public final IntProperty targetHUDY = new IntProperty("TargetHUD Y", -1, -4000, 4000, () -> false);
     public final IntProperty watermarkX = new IntProperty("Watermark X", 6, 0, 4000, () -> false);
     public final IntProperty watermarkY = new IntProperty("Watermark Y", 6, 0, 4000, () -> false);
     public final IntProperty powerUpX = new IntProperty("Power-Up X", -1, -4000, 4000, () -> false);
     public final IntProperty powerUpY = new IntProperty("Power-Up Y", -1, -4000, 4000, () -> false);
-    public final IntProperty threatIndicatorX = new IntProperty("Threat X", -1, -4000, 4000, () -> false); // -1 = center top
-    public final IntProperty threatIndicatorY = new IntProperty("Threat Y", -1, -4000, 4000, () -> false); // -1 = top
-    public final IntProperty luckyChestX = new IntProperty("Lucky Chest X", -1, -4000, 4000, () -> false);
-    public final IntProperty luckyChestY = new IntProperty("Lucky Chest Y", -1, -4000, 4000, () -> false);
-    public final IntProperty reviveBeaconX = new IntProperty("Revive Beacon X", -1, -4000, 4000, () -> false);
-    public final IntProperty reviveBeaconY = new IntProperty("Revive Beacon Y", -1, -4000, 4000, () -> false);
-    public final IntProperty escapeHazardX = new IntProperty("Escape Hazard X", -1, -4000, 4000, () -> false);
-    public final IntProperty escapeHazardY = new IntProperty("Escape Hazard Y", -1, -4000, 4000, () -> false);
     
     private arcadium.clientvisual.font.UFontRenderer getFontRenderer() {
         if (Arcadium.fontManager != null) {
@@ -180,13 +157,12 @@ public class HUD extends Module {
     private HudAnimState goldAnim = new HudAnimState();
     private HudAnimState targetAnim = new HudAnimState();
     private HudAnimState powerUpAnim = new HudAnimState();
-    private HudAnimState threatAnim = new HudAnimState();
-    private HudAnimState luckyChestAnim = new HudAnimState();
-    private HudAnimState reviveAnim = new HudAnimState();
-    private HudAnimState escapeHazardAnim = new HudAnimState();
+    private HudAnimState spawnTimesAnim = new HudAnimState();
+    private HudAnimState alienSpawnOrderAnim = new HudAnimState();
+    private HudAnimState speedrunTimerAnim = new HudAnimState();
+    private HudAnimState dpsAnim = new HudAnimState();
     private String currentPowerUpName = "";
     private String currentPowerUpTime = "";
-    private IndicatorTarget lastThreatTarget = null;
 
     private void doScissorBox(float x, float y, float width, float height) {
         if (width <= 0 || height <= 0) return;
@@ -213,8 +189,11 @@ public class HUD extends Module {
                 boolean matched = false;
                 
                 while (m.find()) {
-                    currentHitGold += Integer.parseInt(m.group(1));
+                    int g = Integer.parseInt(m.group(1));
+                    currentHitGold += g;
                     matched = true;
+                    // 估算伤害同步记录至 DPS 计数器 (每次命中大约 10 金币，造成对应武器伤害)
+                    arcadium.clientother.zombies.features.DPSCounter.getInstance().recordDamage(Math.max(10, g * 1.5));
                 }
                 
                 if (matched) {
@@ -230,8 +209,11 @@ public class HUD extends Module {
             if (packet.getAction() == net.minecraft.network.play.client.C02PacketUseEntity.Action.ATTACK) {
                 net.minecraft.entity.Entity entity = packet.getEntityFromWorld(mc.theWorld);
                 if (entity instanceof net.minecraft.entity.EntityLivingBase && !(entity instanceof net.minecraft.entity.item.EntityArmorStand)) {
-                    this.lastAttackTimer.reset();
-                    this.lastTarget = (net.minecraft.entity.EntityLivingBase) entity;
+                    if (!(entity instanceof net.minecraft.entity.player.EntityPlayer)) {
+                        this.lastAttackTimer.reset();
+                        this.lastTarget = (net.minecraft.entity.EntityLivingBase) entity;
+                    }
+                    arcadium.clientother.zombies.features.DPSCounter.getInstance().recordDamage(20.0);
                 }
             }
         }
@@ -252,16 +234,13 @@ public class HUD extends Module {
         if (watermarkY.getValue() == -1) watermarkY.setValue(6);
         if (zombiesInfoX.getValue() == -1) zombiesInfoX.setValue(6);
         if (zombiesInfoY.getValue() == -1) zombiesInfoY.setValue(65);
+        if (spawnTimesX.getValue() == -1) spawnTimesX.setValue(6);
+        if (spawnTimesY.getValue() == -1) spawnTimesY.setValue(165);
+        if (alienSpawnOrderX.getValue() == -1) alienSpawnOrderX.setValue(6);
+        if (alienSpawnOrderY.getValue() == -1) alienSpawnOrderY.setValue(235);
+        if (speedrunTimerX.getValue() == -1) speedrunTimerX.setValue(6);
+        if (speedrunTimerY.getValue() == -1) speedrunTimerY.setValue(275);
 
-        if (threatIndicatorX.getValue() == -1) threatIndicatorX.setValue((screenW - getThreatIndicatorWidth(true)) / 2);
-        if (threatIndicatorY.getValue() == -1) threatIndicatorY.setValue(8);
-        if (reviveBeaconX.getValue() == -1) reviveBeaconX.setValue((screenW - getReviveBeaconWidth(true)) / 2);
-        if (reviveBeaconY.getValue() == -1) reviveBeaconY.setValue(58);
-        if (escapeHazardX.getValue() == -1) escapeHazardX.setValue((screenW - getEscapeHazardWidth(true)) / 2);
-        if (escapeHazardY.getValue() == -1) escapeHazardY.setValue(86);
-
-        if (luckyChestX.getValue() == -1) luckyChestX.setValue(screenW - getLuckyChestWidth(true) - 6);
-        if (luckyChestY.getValue() == -1) luckyChestY.setValue(8);
         if (powerUpX.getValue() == -1) powerUpX.setValue(screenW - getPowerUpWidth(true) - 6);
         if (powerUpY.getValue() == -1) powerUpY.setValue(36);
 
@@ -269,19 +248,21 @@ public class HUD extends Module {
         if (targetHUDY.getValue() == -1) targetHUDY.setValue(screenH / 2 + 25);
         if (goldX.getValue() == -1) goldX.setValue((screenW - getGoldWidth(true)) / 2);
         if (goldY.getValue() == -1) goldY.setValue(screenH - 70);
+        if (dpsX.getValue() == -1) dpsX.setValue(screenW - getDPSWidth() - 6);
+        if (dpsY.getValue() == -1) dpsY.setValue(screenH - 58);
         if (rageX.getValue() == -1) rageX.setValue(screenW - getRageWidth() - 6);
         if (rageY.getValue() == -1) rageY.setValue(screenH - 30);
 
         // Clamp each indicator to safety zone
         clampIndicator(watermarkX, watermarkY, getWatermarkWidth(), 20, screenW, screenH);
         clampIndicator(zombiesInfoX, zombiesInfoY, 250, getZombiesInfoHeight(true), screenW, screenH);
-        clampIndicator(threatIndicatorX, threatIndicatorY, getThreatIndicatorWidth(true), getThreatIndicatorHeight(), screenW, screenH);
-        clampIndicator(reviveBeaconX, reviveBeaconY, getReviveBeaconWidth(true), 24, screenW, screenH);
-        clampIndicator(escapeHazardX, escapeHazardY, getEscapeHazardWidth(true), 24, screenW, screenH);
-        clampIndicator(luckyChestX, luckyChestY, getLuckyChestWidth(true), 24, screenW, screenH);
+        clampIndicator(spawnTimesX, spawnTimesY, getSpawnTimesWidth(), getSpawnTimesHeight(true), screenW, screenH);
+        clampIndicator(alienSpawnOrderX, alienSpawnOrderY, getAlienSpawnOrderWidth(), getAlienSpawnOrderHeight(), screenW, screenH);
+        clampIndicator(speedrunTimerX, speedrunTimerY, getSpeedrunTimerWidth(), getSpeedrunTimerHeight(), screenW, screenH);
         clampIndicator(powerUpX, powerUpY, getPowerUpWidth(true), 24, screenW, screenH);
         clampIndicator(targetHUDX, targetHUDY, 140, getTargetHUDHeight(), screenW, screenH);
         clampIndicator(goldX, goldY, getGoldWidth(true), 24, screenW, screenH);
+        clampIndicator(dpsX, dpsY, getDPSWidth(), getDPSHeight(), screenW, screenH);
         clampIndicator(rageX, rageY, getRageWidth(), 24, screenW, screenH);
     }
 
@@ -294,16 +275,13 @@ public class HUD extends Module {
         watermarkY.setValue(6);
         zombiesInfoX.setValue(6);
         zombiesInfoY.setValue(65);
+        spawnTimesX.setValue(6);
+        spawnTimesY.setValue(165);
+        alienSpawnOrderX.setValue(6);
+        alienSpawnOrderY.setValue(235);
+        speedrunTimerX.setValue(6);
+        speedrunTimerY.setValue(275);
 
-        threatIndicatorX.setValue((screenW - getThreatIndicatorWidth(true)) / 2);
-        threatIndicatorY.setValue(8);
-        reviveBeaconX.setValue((screenW - getReviveBeaconWidth(true)) / 2);
-        reviveBeaconY.setValue(58);
-        escapeHazardX.setValue((screenW - getEscapeHazardWidth(true)) / 2);
-        escapeHazardY.setValue(86);
-
-        luckyChestX.setValue(screenW - getLuckyChestWidth(true) - 6);
-        luckyChestY.setValue(8);
         powerUpX.setValue(screenW - getPowerUpWidth(true) - 6);
         powerUpY.setValue(36);
 
@@ -311,6 +289,8 @@ public class HUD extends Module {
         targetHUDY.setValue(screenH / 2 + 25);
         goldX.setValue((screenW - getGoldWidth(true)) / 2);
         goldY.setValue(screenH - 70);
+        dpsX.setValue(screenW - getDPSWidth() - 6);
+        dpsY.setValue(screenH - 58);
         rageX.setValue(screenW - getRageWidth() - 6);
         rageY.setValue(screenH - 30);
 
@@ -334,14 +314,14 @@ public class HUD extends Module {
         if (oldW > 0 && oldH > 0 && (oldW != newW || oldH != newH)) {
             adaptIndicator(rageX, rageY, getRageWidth(), 24, oldW, oldH, newW, newH);
             adaptIndicator(goldX, goldY, getGoldWidth(true), 24, oldW, oldH, newW, newH);
+            adaptIndicator(dpsX, dpsY, getDPSWidth(), getDPSHeight(), oldW, oldH, newW, newH);
             adaptIndicator(zombiesInfoX, zombiesInfoY, 250, getZombiesInfoHeight(true), oldW, oldH, newW, newH);
+            adaptIndicator(spawnTimesX, spawnTimesY, getSpawnTimesWidth(), getSpawnTimesHeight(true), oldW, oldH, newW, newH);
+            adaptIndicator(alienSpawnOrderX, alienSpawnOrderY, getAlienSpawnOrderWidth(), getAlienSpawnOrderHeight(), oldW, oldH, newW, newH);
+            adaptIndicator(speedrunTimerX, speedrunTimerY, getSpeedrunTimerWidth(), getSpeedrunTimerHeight(), oldW, oldH, newW, newH);
             adaptIndicator(targetHUDX, targetHUDY, 140, getTargetHUDHeight(), oldW, oldH, newW, newH);
             adaptIndicator(watermarkX, watermarkY, getWatermarkWidth(), 20, oldW, oldH, newW, newH);
             adaptIndicator(powerUpX, powerUpY, getPowerUpWidth(true), 24, oldW, oldH, newW, newH);
-            adaptIndicator(threatIndicatorX, threatIndicatorY, getThreatIndicatorWidth(true), getThreatIndicatorHeight(), oldW, oldH, newW, newH);
-            adaptIndicator(luckyChestX, luckyChestY, getLuckyChestWidth(true), 24, oldW, oldH, newW, newH);
-            adaptIndicator(reviveBeaconX, reviveBeaconY, getReviveBeaconWidth(true), 24, oldW, oldH, newW, newH);
-            adaptIndicator(escapeHazardX, escapeHazardY, getEscapeHazardWidth(true), 24, oldW, oldH, newW, newH);
         }
         clampAllToSafetyZone(sr);
     }
@@ -425,28 +405,28 @@ public class HUD extends Module {
             powerUpAnim.setVisible(false, true);
         }
 
-        if (showThreatIndicator.getValue()) {
-            drawThreatIndicator(isDebug);
+        if (showSpawnTimes.getValue()) {
+            drawSpawnTimesIndicator(isDebug);
         } else {
-            threatAnim.setVisible(false, true);
+            spawnTimesAnim.setVisible(false, true);
         }
 
-        if (showLuckyChest.getValue()) {
-            drawLuckyChestIndicator(isDebug);
+        if (showAlienSpawnOrder.getValue()) {
+            drawAlienSpawnOrderIndicator(isDebug);
         } else {
-            luckyChestAnim.setVisible(false, true);
+            alienSpawnOrderAnim.setVisible(false, true);
         }
 
-        if (showReviveBeacon.getValue()) {
-            drawReviveBeaconIndicator(isDebug);
+        if (showSpeedrunTimer.getValue()) {
+            drawSpeedrunTimerIndicator(isDebug);
         } else {
-            reviveAnim.setVisible(false, true);
+            speedrunTimerAnim.setVisible(false, true);
         }
 
-        if (showEscapeHazard.getValue()) {
-            drawEscapeHazardIndicator(isDebug);
+        if (showDPS.getValue()) {
+            drawDPSIndicator(isDebug);
         } else {
-            escapeHazardAnim.setVisible(false, true);
+            dpsAnim.setVisible(false, true);
         }
 
         drawLuaIndicators(isDebug);
@@ -500,11 +480,11 @@ public class HUD extends Module {
     // --- TargetHUD Render Logic ---
     private net.minecraft.entity.EntityLivingBase resolveTarget() {
         Rage rage = (Rage) Arcadium.moduleManager.getModule(Rage.class);
-        if (rage != null && rage.isEnabled() && arcadium.clientother.util.TeamUtil.isEntityLoaded(rage.getTarget())) {
+        if (rage != null && rage.isEnabled() && arcadium.clientother.util.TeamUtil.isEntityLoaded(rage.getTarget()) && !(rage.getTarget() instanceof net.minecraft.entity.player.EntityPlayer)) {
             return rage.getTarget();
-        } else if (!this.lastAttackTimer.hasTimeElapsed(2500L) && arcadium.clientother.util.TeamUtil.isEntityLoaded(this.lastTarget)) {
+        } else if (!this.lastAttackTimer.hasTimeElapsed(2500L) && arcadium.clientother.util.TeamUtil.isEntityLoaded(this.lastTarget) && !(this.lastTarget instanceof net.minecraft.entity.player.EntityPlayer)) {
             return this.lastTarget;
-        } else if (mc.pointedEntity instanceof net.minecraft.entity.EntityLivingBase && mc.pointedEntity != mc.thePlayer && mc.pointedEntity.isEntityAlive()) {
+        } else if (mc.pointedEntity instanceof net.minecraft.entity.EntityLivingBase && !(mc.pointedEntity instanceof net.minecraft.entity.player.EntityPlayer) && mc.pointedEntity.isEntityAlive()) {
             return (net.minecraft.entity.EntityLivingBase) mc.pointedEntity;
         }
         return null;
@@ -854,7 +834,7 @@ public class HUD extends Module {
         else h = 5;
         
         if (isEditMode) {
-            h += 2 * 35;
+            h += 4 * 35;
         } else {
             arcadium.clientother.util.ZombiesInfoHelper.GameInfo info = arcadium.clientother.util.ZombiesInfoHelper.parse();
             if (info != null && info.players != null) {
@@ -871,22 +851,34 @@ public class HUD extends Module {
             if (info == null) return;
         } else {
             info = new arcadium.clientother.util.ZombiesInfoHelper.GameInfo();
-            info.round = "Round 7";
-            info.zombiesLeft = "2";
+            info.round = "Round 15";
+            info.zombiesLeft = "1";
             info.difficulty = "Normal";
             info.area = "Park Entrance";
             
             arcadium.clientother.util.ZombiesInfoHelper.PlayerInfo p1 = new arcadium.clientother.util.ZombiesInfoHelper.PlayerInfo();
             p1.name = mc.thePlayer != null ? mc.thePlayer.getName() : "Player1";
-            p1.goldText = "1,111";
-            p1.kills = 37;
+            p1.goldText = "2,450";
+            p1.kills = 52;
             info.players.add(p1);
             
             arcadium.clientother.util.ZombiesInfoHelper.PlayerInfo p2 = new arcadium.clientother.util.ZombiesInfoHelper.PlayerInfo();
-            p2.name = "Player2";
-            p2.goldText = "DEAD";
-            p2.kills = 12;
+            p2.name = "Teammate_A";
+            p2.goldText = "1,800";
+            p2.kills = 38;
             info.players.add(p2);
+
+            arcadium.clientother.util.ZombiesInfoHelper.PlayerInfo p3 = new arcadium.clientother.util.ZombiesInfoHelper.PlayerInfo();
+            p3.name = "Teammate_B";
+            p3.goldText = "950";
+            p3.kills = 19;
+            info.players.add(p3);
+
+            arcadium.clientother.util.ZombiesInfoHelper.PlayerInfo p4 = new arcadium.clientother.util.ZombiesInfoHelper.PlayerInfo();
+            p4.name = "Teammate_C";
+            p4.goldText = "DEAD";
+            p4.kills = 8;
+            info.players.add(p4);
         }
         
         int x = zombiesInfoX.getValue();
@@ -919,7 +911,10 @@ public class HUD extends Module {
             roundLabel = I18n.get("Round") + " " + roundLabel.replace("Round ", "");
         }
         roundLabel = arcadium.clientother.util.text.TextSanitizer.clean(roundLabel);
-        String zombiesLeftLabel = arcadium.clientother.util.text.TextSanitizer.clean(I18n.get("Zombies Left: ") + info.zombiesLeft);
+        boolean isLastMobRemaining = "1".equals(info.zombiesLeft.trim());
+        String saveTag = isLastMobRemaining ? (I18n.isChinese() ? " (留怪)" : " (SAVE)") : "";
+        String zombiesLeftLabel = arcadium.clientother.util.text.TextSanitizer.clean(I18n.get("Zombies Left: ") + info.zombiesLeft + saveTag);
+        int zombiesLeftColor = isLastMobRemaining ? new Color(255, 170, 0, 255).getRGB() : -1;
         String diffLabel = arcadium.clientother.util.text.TextSanitizer.clean(I18n.get("Diff: ") + I18n.get(info.difficulty));
         String areaLabel = arcadium.clientother.util.text.TextSanitizer.clean(I18n.get("Area: ") + I18n.get(info.area));
 
@@ -928,7 +923,7 @@ public class HUD extends Module {
                 getFontRenderer().drawString(roundLabel, x + width - 10 - getFontRenderer().getStringWidth(roundLabel), y + row1Y, -1);
             }
             if (ziShowZombiesLeft.getValue()) {
-                getFontRenderer().drawString(zombiesLeftLabel, x + width - 10 - getFontRenderer().getStringWidth(zombiesLeftLabel), y + row2Y, -1);
+                getFontRenderer().drawString(zombiesLeftLabel, x + width - 10 - getFontRenderer().getStringWidth(zombiesLeftLabel), y + row2Y, zombiesLeftColor);
             }
             
             if (ziShowDifficulty.getValue()) {
@@ -942,7 +937,7 @@ public class HUD extends Module {
                 getFontRenderer().drawString(roundLabel, x + 10, y + row1Y, -1);
             }
             if (ziShowZombiesLeft.getValue()) {
-                getFontRenderer().drawString(zombiesLeftLabel, x + 10, y + row2Y, -1);
+                getFontRenderer().drawString(zombiesLeftLabel, x + 10, y + row2Y, zombiesLeftColor);
             }
             
             if (ziShowDifficulty.getValue()) {
@@ -968,7 +963,14 @@ public class HUD extends Module {
             
             String displayGold = dead ? (p.goldText.equalsIgnoreCase("QUIT") ? I18n.get("QUIT") : I18n.get("DEAD")) : p.goldText;
             displayGold = arcadium.clientother.util.text.TextSanitizer.clean(displayGold);
-            String pName = arcadium.clientother.util.text.TextSanitizer.clean(p.name);
+            
+            arcadium.clientother.zombies.api.HypixelZombiesApiHelper.ZombiesPlayerStats zStats =
+                    arcadium.clientother.zombies.api.HypixelZombiesApiHelper.getInstance().getCachedStats(p.name);
+            if (zStats == null) {
+                arcadium.clientother.zombies.api.HypixelZombiesApiHelper.getInstance().fetchPlayerZombiesStatsAsync(p.name, null);
+            }
+            String badge = (zStats != null && zStats.wins > 0) ? " [" + zStats.wins + "W]" : "";
+            String pName = arcadium.clientother.util.text.TextSanitizer.clean(p.name + badge);
 
             if (isRight) {
                 getFontRenderer().drawString(pName, x + width - 10 - getFontRenderer().getStringWidth(pName), currentY, nameColor);
@@ -988,8 +990,8 @@ public class HUD extends Module {
             } else if (mc.theWorld != null) {
                 playerEntity = mc.theWorld.getPlayerEntityByName(p.name);
             }
+            int armorX = isRight ? x + 10 : x + 130;
             if (playerEntity != null) {
-                int armorX = isRight ? x + 10 : x + 130;
                 for (int i = 3; i >= 0; i--) {
                     net.minecraft.item.ItemStack stack = playerEntity.getCurrentArmor(i);
                     if (stack != null) {
@@ -1001,6 +1003,24 @@ public class HUD extends Module {
                         net.minecraft.client.renderer.RenderHelper.disableStandardItemLighting();
                         GlStateManager.popMatrix();
                     }
+                    armorX += 16;
+                }
+            } else if (isEditMode) {
+                net.minecraft.item.Item[] dummyArmor = {
+                    net.minecraft.init.Items.diamond_boots,
+                    net.minecraft.init.Items.diamond_leggings,
+                    net.minecraft.init.Items.diamond_chestplate,
+                    net.minecraft.init.Items.diamond_helmet
+                };
+                for (int i = 3; i >= 0; i--) {
+                    net.minecraft.item.ItemStack stack = new net.minecraft.item.ItemStack(dummyArmor[i]);
+                    GlStateManager.pushMatrix();
+                    GlStateManager.translate(armorX, currentY - 5, 0);
+                    GlStateManager.scale(0.8f, 0.8f, 1.0f);
+                    net.minecraft.client.renderer.RenderHelper.enableGUIStandardItemLighting();
+                    mc.getRenderItem().renderItemIntoGUI(stack, 0, 0);
+                    net.minecraft.client.renderer.RenderHelper.disableStandardItemLighting();
+                    GlStateManager.popMatrix();
                     armorX += 16;
                 }
             }
@@ -1147,374 +1167,106 @@ public class HUD extends Module {
     }
 
     // ==========================================
-    // Boss / High Threat Indicator
+    // Spawn Times Indicator
     // ==========================================
 
-    private IndicatorTarget resolveThreatTarget() {
-        IndicatorTarget primary = ZombiesDetectionEngine.getInstance().getPrimaryTarget();
-        if (primary != null) {
-            if (primary.threat.isTopIndicatorEligible() || primary.type == IndicatorType.BOSS || primary.type == IndicatorType.FINAL_BOSS || primary.type == IndicatorType.MINI_BOSS || primary.type == IndicatorType.CRITICAL_ENEMY) {
-                return primary;
-            }
-        }
-        return null;
+    public int getSpawnTimesWidth() {
+        return 135;
     }
 
-    public int getThreatIndicatorWidth(boolean isEditMode) {
-        IndicatorTarget target = isEditMode ? getDummyThreatTarget() : (lastThreatTarget != null ? lastThreatTarget : getDummyThreatTarget());
-        if (target == null) return 210;
-
-        int leftWidth = 0;
-        if (tiShowThreatLevel.getValue()) {
-            String rawBadge = "[" + I18n.get(target.threat.name()) + "] ";
-            leftWidth += getFontRenderer() != null ? getFontRenderer().getStringWidth(rawBadge) : 65;
-        }
-        if (tiShowName.getValue()) {
-            String name = I18n.get(target.displayName);
-            leftWidth += getFontRenderer() != null ? getFontRenderer().getStringWidth(name) : 80;
-        }
-
-        int rightWidth = 0;
-        if (tiShowDirection.getValue()) {
-            rightWidth += (getFontRenderer() != null ? getFontRenderer().getStringWidth("▶ 180° ") : 45);
-        }
-        if (tiShowDistance.getValue()) {
-            rightWidth += (getFontRenderer() != null ? getFontRenderer().getStringWidth("120.0m") : 40);
-        }
-
-        int totalWidth = leftWidth + rightWidth + 36;
-        return Math.max(210, totalWidth);
-    }
-
-    public int getThreatIndicatorHeight() {
-        return 46;
-    }
-
-    private IndicatorTarget getDummyThreatTarget() {
-        return new IndicatorTarget("BROODMOTHER", "Broodmother", 0, UUID.randomUUID(),
-                0, 0, 0, 18.5, 45.0, 0.0,
-                IndicatorType.BOSS, ThreatLevel.FINAL_BOSS, 450.0f, 500.0f, 1.0f);
-    }
-
-    public void drawThreatIndicator(boolean isEditMode) {
-        IndicatorTarget currentThreat = resolveThreatTarget();
-        if (isEditMode) {
-            lastThreatTarget = getDummyThreatTarget();
-            threatAnim.setVisible(true, true);
-        } else {
-            if (currentThreat != null) {
-                lastThreatTarget = currentThreat;
-            }
-            threatAnim.setVisible(currentThreat != null, !hudAnimations.getValue());
-        }
-
-        threatAnim.update();
-        if (threatAnim.isCompletelyHidden()) return;
-
-        IndicatorTarget renderTarget = isEditMode ? getDummyThreatTarget() : lastThreatTarget;
-        if (renderTarget == null) return;
-
-        ScaledResolution sr = new ScaledResolution(mc);
-        int width = getThreatIndicatorWidth(isEditMode);
-        int height = getThreatIndicatorHeight();
-
-        if (threatIndicatorX.getValue() == -1) threatIndicatorX.setValue(sr.getScaledWidth() / 2 - width / 2);
-        if (threatIndicatorY.getValue() == -1) threatIndicatorY.setValue(20);
-
-        int x = threatIndicatorX.getValue();
-        int y = threatIndicatorY.getValue();
-
-        float lineAlpha = threatAnim.getSubProgress(0.0f, 0.35f);
-        float bgProgress = threatAnim.getSubProgress(0.2f, 0.9f);
-        float textAlpha = threatAnim.getSubProgress(0.4f, 1.0f);
-
-        ClientTheme theme = ClientTheme.getInstance();
-        int themeColor = theme.getColor(System.currentTimeMillis(), 0);
-        int r = (themeColor >> 16) & 0xFF;
-        int g = (themeColor >> 8) & 0xFF;
-        int b = themeColor & 0xFF;
-
-        if (renderTarget.threat == ThreatLevel.INSTANT_FAIL) {
-            boolean flash = (System.currentTimeMillis() / 250) % 2 == 0;
-            r = 255; g = flash ? 50 : 0; b = flash ? 50 : 0;
-        } else if (renderTarget.threat == ThreatLevel.CRITICAL) {
-            r = 255; g = 100; b = 50;
-        }
-
-        int lineRgba = new Color(r, g, b, (int)(255 * lineAlpha)).getRGB();
-        int textRgba = new Color(255, 255, 255, (int)(255 * textAlpha)).getRGB();
-        int hpThemeRgba = new Color(r, g, b, (int)(255 * textAlpha)).getRGB();
-
-        float healthRatio = renderTarget.maxHealth > 0 ? Math.min(Math.max(renderTarget.health / renderTarget.maxHealth, 0.0f), 1.0f) : 1.0f;
-        int currentBgHeight = (int)((height - 2) * bgProgress);
-
-        net.minecraft.client.gui.Gui.drawRect(x, y, x + width, y + 2, lineRgba);
-
-        if (currentBgHeight > 0) {
-            net.minecraft.client.gui.Gui.drawRect(x, y + 2, x + width, y + 2 + currentBgHeight, new Color(20, 20, 20, (int)(240 * textAlpha)).getRGB());
-
-            org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
-            doScissorBox(x, y + 2, width, currentBgHeight);
-
-            int row1Y = y + 7;
-            int currentX = x + 8;
-
-            if (tiShowThreatLevel.getValue()) {
-                String rawBadge = "[" + I18n.get(renderTarget.threat.name()) + "] ";
-                String threatBadge = arcadium.clientother.util.text.TextSanitizer.clean(rawBadge) + " ";
-                getFontRenderer().drawString(threatBadge, currentX, row1Y, hpThemeRgba);
-                currentX += getFontRenderer().getStringWidth(threatBadge);
-            }
-
-            if (tiShowName.getValue()) {
-                String cleanTargetName = arcadium.clientother.util.text.TextSanitizer.clean(I18n.get(renderTarget.displayName));
-                getFontRenderer().drawString(cleanTargetName, currentX, row1Y, textRgba);
-            }
-
-            StringBuilder rightInfo = new StringBuilder();
-            if (tiShowDirection.getValue()) {
-                double angle = renderTarget.horizontalAngle;
-                if (Math.abs(angle) <= 20.0) {
-                    rightInfo.append("▲ ").append(I18n.get("FRONT")).append(" ");
-                } else if (Math.abs(angle) >= 150.0) {
-                    rightInfo.append("▼ ").append(I18n.get("BEHIND")).append(" ");
-                } else if (angle < -20.0) {
-                    rightInfo.append(String.format("◀ %.0f° ", Math.abs(angle)));
-                } else {
-                    rightInfo.append(String.format("▶ %.0f° ", Math.abs(angle)));
-                }
-            }
-
-            if (tiShowDistance.getValue()) {
-                rightInfo.append(String.format("%.1fm", renderTarget.distance));
-            }
-
-            String rStr = arcadium.clientother.util.text.TextSanitizer.clean(rightInfo.toString().trim());
-            if (!rStr.isEmpty()) {
-                int rWidth = getFontRenderer().getStringWidth(rStr);
-                getFontRenderer().drawString(rStr, x + width - 8 - rWidth, row1Y, hpThemeRgba);
-            }
-
-            int barY = y + 26;
-            int barHeight = 12;
-            int barWidth = width - 16;
-            int barX = x + 8;
-
-            if (tiShowHPBar.getValue()) {
-                net.minecraft.client.gui.Gui.drawRect(barX, barY, barX + barWidth, barY + barHeight, new Color(40, 40, 40, (int)(200 * textAlpha)).getRGB());
-                int filledWidth = (int)(barWidth * healthRatio);
-                if (filledWidth > 0) {
-                    net.minecraft.client.gui.Gui.drawRect(barX, barY, barX + filledWidth, barY + barHeight, hpThemeRgba);
-                }
-            }
-
-            if (tiShowHPText.getValue()) {
-                String hpText = String.format("%.0f / %.0f (%.0f%%)", renderTarget.health, renderTarget.maxHealth, healthRatio * 100f);
-                hpText = arcadium.clientother.util.text.TextSanitizer.clean(hpText);
-                int hpTextW = getFontRenderer().getStringWidth(hpText);
-                int fontH2 = (getFontRenderer() != null ? 9 : 8);
-                int hpTextY = barY + (barHeight - fontH2) / 2;
-                getFontRenderer().drawString(hpText, x + (width - hpTextW) / 2, hpTextY, textRgba);
-            }
-
-            org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
-        }
-    }
-
-    // ==========================================
-    // Standalone Indicator 1: Lucky Chest Tracker
-    // ==========================================
-
-    private String buildLuckyChestText(boolean isEditMode) {
+    public int getSpawnTimesHeight(boolean isEditMode) {
         arcadium.clientother.zombies.data.ZombiesHudData data = arcadium.clientother.zombies.engine.ZombiesDetectionEngine.getInstance().getHudData();
-        String room = isEditMode ? "Gallery" : (data.luckyChest.currentRoom != null && !data.luckyChest.currentRoom.isEmpty() && !data.luckyChest.currentRoom.equals("未知") ? data.luckyChest.currentRoom : "Gallery");
-
-        StringBuilder sb = new StringBuilder();
-        sb.append("[").append(I18n.get("LUCKY CHEST")).append("] ").append(I18n.get(room));
-
-        if (isEditMode) {
-            if (lcShowDirection.getValue()) sb.append(" ◀ 30°");
-            if (lcShowDistance.getValue()) sb.append(" 18.5m");
-        } else {
-            if (lcShowDirection.getValue() && data.luckyChest.distance >= 0) {
-                double angle = data.luckyChest.horizontalAngle;
-                if (Math.abs(angle) <= 20.0) {
-                    sb.append(" ▲ ").append(I18n.get("FRONT"));
-                } else if (Math.abs(angle) >= 150.0) {
-                    sb.append(" ▼ ").append(I18n.get("BEHIND"));
-                } else if (angle < -20.0) {
-                    sb.append(String.format(" ◀ %.0f°", Math.abs(angle)));
-                } else {
-                    sb.append(String.format(" ▶ %.0f°", Math.abs(angle)));
-                }
-            }
-            if (lcShowDistance.getValue() && data.luckyChest.distance >= 0) {
-                sb.append(String.format(" %.1fm", data.luckyChest.distance));
-            }
-        }
-        return arcadium.clientother.util.text.TextSanitizer.clean(sb.toString());
+        int round = isEditMode ? 5 : data.currentRound;
+        int[] waves = isEditMode ? new int[]{10, 22, 37} : arcadium.clientother.zombies.spawntimes.SpawnTimesTracker.getInstance().getCurrentWaves(data.map, round);
+        int waveCount = (waves != null && waves.length > 0) ? waves.length : 3;
+        return 22 + waveCount * 14;
     }
 
-    public int getLuckyChestWidth(boolean isEditMode) {
-        String text = buildLuckyChestText(isEditMode);
-        int txtW = getFontRenderer() != null ? getFontRenderer().getStringWidth(text) : mc.fontRendererObj.getStringWidth(text);
-        return txtW + 24;
-    }
-
-    public void drawLuckyChestIndicator(boolean isEditMode) {
+    public void drawSpawnTimesIndicator(boolean isEditMode) {
         arcadium.clientother.zombies.data.ZombiesHudData data = arcadium.clientother.zombies.engine.ZombiesDetectionEngine.getInstance().getHudData();
-        boolean active = isEditMode || (data.inZombiesGame && data.luckyChest.active);
+        boolean active = isEditMode || (data.inZombiesGame && data.currentRound > 0);
 
-        luckyChestAnim.update();
-        luckyChestAnim.setVisible(active, isEditMode || !hudAnimations.getValue());
-        if (luckyChestAnim.isCompletelyHidden()) return;
+        spawnTimesAnim.update();
+        spawnTimesAnim.setVisible(active, isEditMode || !hudAnimations.getValue());
+        if (spawnTimesAnim.isCompletelyHidden()) return;
 
-        float alpha = luckyChestAnim.getValue();
+        float alpha = spawnTimesAnim.getValue();
         ScaledResolution sr = new ScaledResolution(mc);
-        String text = buildLuckyChestText(isEditMode);
-        int txtW = getFontRenderer() != null ? getFontRenderer().getStringWidth(text) : mc.fontRendererObj.getStringWidth(text);
-        int width = txtW + 24;
-        int height = 24;
 
-        if (luckyChestX.getValue() == -1) luckyChestX.setValue(sr.getScaledWidth() - width - 10);
-        if (luckyChestY.getValue() == -1) luckyChestY.setValue(50);
+        int width = getSpawnTimesWidth();
+        int height = getSpawnTimesHeight(isEditMode);
 
-        float x = luckyChestX.getValue();
-        float y = luckyChestY.getValue();
+        if (spawnTimesX.getValue() == -1) spawnTimesX.setValue(6);
+        if (spawnTimesY.getValue() == -1) spawnTimesY.setValue(165);
 
-        boolean isLeftAligned = (x + width / 2) < (sr.getScaledWidth() / 2);
-        float currentBgWidth = width * alpha;
+        float x = spawnTimesX.getValue();
+        float y = spawnTimesY.getValue();
 
-        int textRgba = new Color(255, 255, 255, (int)(255 * alpha)).getRGB();
-        int goldTheme = new Color(255, 200, 50, (int)(255 * alpha)).getRGB();
-
-        int fontH = getFontRenderer() != null ? 9 : 8;
-        float textY = y + (height - fontH) / 2.0f;
-
-        if (isLeftAligned) {
-            net.minecraft.client.gui.Gui.drawRect((int)x, (int)y, (int)(x + 2), (int)(y + height), goldTheme);
-            if (alpha > 0.05f) {
-                net.minecraft.client.gui.Gui.drawRect((int)x + 2, (int)y, (int)(x + 2 + currentBgWidth), (int)(y + height), new Color(20, 20, 20, (int)(240 * alpha)).getRGB());
-                org.lwjgl.opengl.GL11.glPushMatrix();
-                doScissorBox(x + 2, y, currentBgWidth, height);
-                org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
-
-                float textX = x + 10;
-                if (getFontRenderer() != null) {
-                    getFontRenderer().drawString(text, (int)textX, (int)textY, textRgba);
-                } else {
-                    mc.fontRendererObj.drawStringWithShadow(text, textX, textY, textRgba);
-                }
-
-                org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
-                org.lwjgl.opengl.GL11.glPopMatrix();
-            }
-        } else {
-            net.minecraft.client.gui.Gui.drawRect((int)(x + width - 2), (int)y, (int)(x + width), (int)(y + height), goldTheme);
-            if (alpha > 0.05f) {
-                float bgStartX = (x + width - 2) - currentBgWidth;
-                net.minecraft.client.gui.Gui.drawRect((int)bgStartX, (int)y, (int)(x + width - 2), (int)(y + height), new Color(20, 20, 20, (int)(240 * alpha)).getRGB());
-                org.lwjgl.opengl.GL11.glPushMatrix();
-                doScissorBox(bgStartX, y, currentBgWidth, height);
-                org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
-
-                float textX = x + width - 10 - txtW;
-                if (getFontRenderer() != null) {
-                    getFontRenderer().drawString(text, (int)textX, (int)textY, textRgba);
-                } else {
-                    mc.fontRendererObj.drawStringWithShadow(text, textX, textY, textRgba);
-                }
-
-                org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
-                org.lwjgl.opengl.GL11.glPopMatrix();
-            }
-        }
-    }
-
-    // ==========================================
-    // Standalone Indicator 2: Downed Teammate Revive Beacon
-    // ==========================================
-
-    public int getReviveBeaconWidth(boolean isEditMode) {
-        String text = "[" + I18n.get("REVIVE") + "] Player2 12.3m ◀ 45° (0:28)";
-        int txtW = getFontRenderer() != null ? getFontRenderer().getStringWidth(text) : mc.fontRendererObj.getStringWidth(text);
-        return txtW + 24;
-    }
-
-    public void drawReviveBeaconIndicator(boolean isEditMode) {
-        arcadium.clientother.util.ZombiesInfoHelper.GameInfo info = arcadium.clientother.util.ZombiesInfoHelper.parse();
-        boolean hasDowned = isEditMode;
-        String downedPlayerName = "Player2";
-        double dist = 12.3;
-        double angle = -45.0;
-        int remainingSec = 28;
-
-        if (!isEditMode && info != null) {
-            for (arcadium.clientother.util.ZombiesInfoHelper.PlayerInfo p : info.players) {
-                if (p.goldText.contains("DEAD") || p.goldText.contains("阵亡") || p.goldText.contains("倒地")) {
-                    hasDowned = true;
-                    downedPlayerName = p.name;
-                    if (mc.theWorld != null) {
-                        net.minecraft.entity.player.EntityPlayer targetP = mc.theWorld.getPlayerEntityByName(p.name);
-                        if (targetP != null && mc.thePlayer != null) {
-                            dist = mc.thePlayer.getDistanceToEntity(targetP);
-                            angle = arcadium.clientother.zombies.detector.AngleUtil.getHorizontalAngle(mc.thePlayer, targetP.posX, targetP.posZ);
-                        }
-                    }
-                    break;
-                }
-            }
-        }
-
-        reviveAnim.update();
-        reviveAnim.setVisible(hasDowned, isEditMode || !hudAnimations.getValue());
-        if (reviveAnim.isCompletelyHidden()) return;
-
-        float alpha = reviveAnim.getValue();
-        ScaledResolution sr = new ScaledResolution(mc);
-        int width = getReviveBeaconWidth(isEditMode);
-        int height = 24;
-
-        if (reviveBeaconX.getValue() == -1) reviveBeaconX.setValue(sr.getScaledWidth() / 2 - width / 2);
-        if (reviveBeaconY.getValue() == -1) reviveBeaconY.setValue(sr.getScaledHeight() / 2 + 65);
-
-        float x = reviveBeaconX.getValue();
-        float y = reviveBeaconY.getValue();
-
-        StringBuilder sb = new StringBuilder();
-        sb.append("[").append(I18n.get("REVIVE")).append("] ");
-        if (reviveShowName.getValue()) sb.append(downedPlayerName).append(" ");
-        if (reviveShowDistance.getValue()) sb.append(String.format("%.1fm ", dist));
-        if (reviveShowDirection.getValue()) {
-            if (angle < -20) sb.append(String.format("◀ %.0f° ", Math.abs(angle)));
-            else if (angle > 20) sb.append(String.format("▶ %.0f° ", Math.abs(angle)));
-            else sb.append("▲ ");
-        }
-        if (reviveShowTimer.getValue()) sb.append(String.format("(0:%02d)", remainingSec));
-
-        String text = arcadium.clientother.util.text.TextSanitizer.clean(sb.toString().trim());
-        int pulse = (int)(Math.sin(System.currentTimeMillis() / 150.0) * 40 + 215);
-        int emergencyRgb = new Color(255, pulse > 255 ? 255 : (pulse < 0 ? 0 : pulse), 50, (int)(255 * alpha)).getRGB();
-        int textRgba = new Color(255, 255, 255, (int)(255 * alpha)).getRGB();
+        int themeColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
+        int themeAlpha = (int)(255 * alpha);
+        int cardTheme = (themeColor & 0x00FFFFFF) | (themeAlpha << 24);
 
         int currentBgHeight = (int)((height - 2) * alpha);
 
-        net.minecraft.client.gui.Gui.drawRect((int)x, (int)y, (int)(x + width), (int)(y + 2), emergencyRgb);
+        // 1. 顶部 ClickGUI 风格主题高亮线条
+        net.minecraft.client.gui.Gui.drawRect((int)x, (int)y, (int)(x + width), (int)(y + 2), cardTheme);
+
         if (currentBgHeight > 0) {
-            net.minecraft.client.gui.Gui.drawRect((int)x, (int)y + 2, (int)(x + width), (int)y + 2 + currentBgHeight, new Color(20, 20, 20, (int)(240 * alpha)).getRGB());
+            // 2. 暗黑半透明底色卡片
+            net.minecraft.client.gui.Gui.drawRect((int)x, (int)y + 2, (int)(x + width), (int)(y + 2 + currentBgHeight), new Color(20, 20, 20, (int)(220 * alpha)).getRGB());
+
             org.lwjgl.opengl.GL11.glPushMatrix();
             doScissorBox(x, y + 2, width, currentBgHeight);
             org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
 
-            int txtW = getFontRenderer() != null ? getFontRenderer().getStringWidth(text) : mc.fontRendererObj.getStringWidth(text);
-            float textX = x + (width - txtW) / 2.0f;
-            int fontH = getFontRenderer() != null ? 9 : 8;
-            float textY = y + (height - fontH) / 2.0f;
+            arcadium.clientvisual.font.UFontRenderer fontSmall = Arcadium.fontManager != null ? Arcadium.fontManager.getFont(14) : null;
 
-            if (getFontRenderer() != null) {
-                getFontRenderer().drawString(text, (int)textX, (int)textY, textRgba);
-            } else {
-                mc.fontRendererObj.drawStringWithShadow(text, textX, textY, textRgba);
+            // 标题: 波次刷新时间 (Spawn Times)
+            String header = I18n.get("Spawn Times");
+            int headerColor = new Color(220, 220, 220, (int)(255 * alpha)).getRGB();
+            if (fontSmall != null) {
+                fontSmall.drawString(header, x + 8, y + 6, headerColor);
+            } else if (mc.fontRendererObj != null) {
+                mc.fontRendererObj.drawStringWithShadow(header, x + 8, y + 6, headerColor);
+            }
+
+            int round = isEditMode ? 5 : data.currentRound;
+            int[] waves = isEditMode ? new int[]{10, 22, 37} : arcadium.clientother.zombies.spawntimes.SpawnTimesTracker.getInstance().getCurrentWaves(data.map, round);
+            float elapsed = isEditMode ? 14.5f : arcadium.clientother.zombies.spawntimes.SpawnTimesTracker.getInstance().getElapsedSeconds();
+            int nextWaveIdx = isEditMode ? 1 : arcadium.clientother.zombies.spawntimes.SpawnTimesTracker.getInstance().getNextWaveIndex(waves);
+
+            float rowY = y + 20;
+            if (waves != null) {
+                for (int i = 0; i < waves.length; i++) {
+                    int sec = waves[i];
+                    int m = sec / 60;
+                    int s = sec % 60;
+                    String timeFormatted = String.format("%02d:%02d", m, s);
+
+                    String prefix;
+                    int rowColor;
+                    if (i == nextWaveIdx) {
+                        int rem = Math.max(0, (int) Math.ceil(sec - elapsed));
+                        prefix = "➤ ";
+                        timeFormatted += String.format(" (%ds)", rem);
+                        rowColor = new Color(255, 255, 255, (int)(255 * alpha)).getRGB();
+                    } else if (i < nextWaveIdx) {
+                        prefix = "✓ ";
+                        rowColor = new Color(110, 110, 110, (int)(200 * alpha)).getRGB();
+                    } else {
+                        prefix = "  ";
+                        rowColor = new Color(170, 170, 170, (int)(220 * alpha)).getRGB();
+                    }
+
+                    String waveLine = prefix + "W" + (i + 1) + "  " + timeFormatted;
+
+                    if (fontSmall != null) {
+                        fontSmall.drawString(waveLine, x + 8, rowY, rowColor);
+                    } else if (mc.fontRendererObj != null) {
+                        mc.fontRendererObj.drawStringWithShadow(waveLine, x + 8, rowY, rowColor);
+                    }
+                    rowY += 14;
+                }
             }
 
             org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
@@ -1523,79 +1275,240 @@ public class HUD extends Module {
     }
 
     // ==========================================
-    // Standalone Indicator 3: Escape & Hazard Warning
+    // DPS Counter Indicator
     // ==========================================
 
-    public int getEscapeHazardWidth(boolean isEditMode) {
-        String text = "[" + I18n.get("ESCAPE") + "] " + I18n.get("Helicopter") + " 0:45 (" + I18n.get("Roof") + ")";
-        int txtW = getFontRenderer() != null ? getFontRenderer().getStringWidth(text) : mc.fontRendererObj.getStringWidth(text);
-        return txtW + 24;
+    public int getDPSWidth() {
+        return 85;
     }
 
-    public void drawEscapeHazardIndicator(boolean isEditMode) {
+    public int getDPSHeight() {
+        return 22;
+    }
+
+    public void drawDPSIndicator(boolean isEditMode) {
         arcadium.clientother.zombies.data.ZombiesHudData data = arcadium.clientother.zombies.engine.ZombiesDetectionEngine.getInstance().getHudData();
-        boolean isEscape = isEditMode || data.mapSpecial.escapeStarted;
-        boolean isHazard = false;
+        boolean active = isEditMode || data.inZombiesGame;
 
-        if (!isEditMode && data.inZombiesGame && mc.thePlayer != null) {
-            if (data.map == arcadium.clientother.zombies.data.ZombiesMap.PRISON) {
-                for (arcadium.clientother.zombies.data.HazardZone hz : data.mapSpecial.hazardZones) {
-                    if (hz.isPlayerInZone(mc.thePlayer.posX, mc.thePlayer.posY, mc.thePlayer.posZ)) {
-                        isHazard = true;
-                        break;
-                    }
-                }
-            }
-        }
+        dpsAnim.update();
+        dpsAnim.setVisible(active, isEditMode || !hudAnimations.getValue());
+        if (dpsAnim.isCompletelyHidden()) return;
 
-        boolean active = isEscape || isHazard;
-        escapeHazardAnim.update();
-        escapeHazardAnim.setVisible(active, isEditMode || !hudAnimations.getValue());
-        if (escapeHazardAnim.isCompletelyHidden()) return;
-
-        float alpha = escapeHazardAnim.getValue();
+        float alpha = dpsAnim.getValue();
         ScaledResolution sr = new ScaledResolution(mc);
-        int width = getEscapeHazardWidth(isEditMode);
-        int height = 24;
 
-        if (escapeHazardX.getValue() == -1) escapeHazardX.setValue(sr.getScaledWidth() / 2 - width / 2);
-        if (escapeHazardY.getValue() == -1) escapeHazardY.setValue(72);
+        int width = getDPSWidth();
+        int height = getDPSHeight();
 
-        float x = escapeHazardX.getValue();
-        float y = escapeHazardY.getValue();
+        if (dpsX.getValue() == -1) dpsX.setValue(sr.getScaledWidth() - width - 6);
+        if (dpsY.getValue() == -1) dpsY.setValue(sr.getScaledHeight() - 58);
+
+        float x = dpsX.getValue();
+        float y = dpsY.getValue();
+
+        int themeColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
+        int themeAlpha = (int)(255 * alpha);
+        int cardTheme = (themeColor & 0x00FFFFFF) | (themeAlpha << 24);
 
         int currentBgHeight = (int)((height - 2) * alpha);
 
-        String text = "";
-        int accentColor = new Color(255, 170, 0, (int)(255 * alpha)).getRGB();
+        // 顶部主题高亮条
+        net.minecraft.client.gui.Gui.drawRect((int)x, (int)y, (int)(x + width), (int)(y + 2), cardTheme);
 
-        if (isHazard) {
-            text = "[" + I18n.get("HAZARD") + "] " + I18n.get("The Deep Water");
-            accentColor = new Color(255, 50, 50, (int)(255 * alpha)).getRGB();
-        } else {
-            int remSec = isEditMode ? 45 : data.mapSpecial.escapeTimerSeconds;
-            text = "[" + I18n.get("ESCAPE") + "] " + I18n.get("Helicopter") + ": 0:" + String.format("%02d", remSec) + " (" + I18n.get("Roof") + ")";
-        }
-
-        text = arcadium.clientother.util.text.TextSanitizer.clean(text);
-        int textRgba = new Color(255, 255, 255, (int)(255 * alpha)).getRGB();
-
-        net.minecraft.client.gui.Gui.drawRect((int)x, (int)y, (int)(x + width), (int)(y + 2), accentColor);
         if (currentBgHeight > 0) {
-            net.minecraft.client.gui.Gui.drawRect((int)x, (int)y + 2, (int)(x + width), (int)y + 2 + currentBgHeight, new Color(20, 20, 20, (int)(240 * alpha)).getRGB());
+            // 暗黑半透明卡片底色
+            net.minecraft.client.gui.Gui.drawRect((int)x, (int)y + 2, (int)(x + width), (int)(y + 2 + currentBgHeight), new Color(20, 20, 20, (int)(220 * alpha)).getRGB());
+
             org.lwjgl.opengl.GL11.glPushMatrix();
             doScissorBox(x, y + 2, width, currentBgHeight);
             org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
 
-            int txtW = getFontRenderer() != null ? getFontRenderer().getStringWidth(text) : mc.fontRendererObj.getStringWidth(text);
-            float textX = x + (width - txtW) / 2.0f;
-            int fontH = getFontRenderer() != null ? 9 : 8;
-            float textY = y + (height - fontH) / 2.0f;
+            arcadium.clientvisual.font.UFontRenderer font = getFontRenderer();
+            float liveDPS = isEditMode ? 245.8f : arcadium.clientother.zombies.features.DPSCounter.getInstance().getLiveDPS();
 
-            if (getFontRenderer() != null) {
-                getFontRenderer().drawString(text, (int)textX, (int)textY, textRgba);
+            String label = (I18n.isChinese() ? "秒伤: " : "DPS: ") + String.format("%.1f", liveDPS);
+            int textColor = new Color(240, 240, 240, (int)(255 * alpha)).getRGB();
+
+            if (font != null) {
+                int tw = font.getStringWidth(label);
+                font.drawString(label, x + (width - tw) / 2.0f, y + 7, textColor);
+            } else if (mc.fontRendererObj != null) {
+                int tw = mc.fontRendererObj.getStringWidth(label);
+                mc.fontRendererObj.drawStringWithShadow(label, x + (width - tw) / 2.0f, y + 7, textColor);
+            }
+
+            org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+            org.lwjgl.opengl.GL11.glPopMatrix();
+        }
+    }
+
+    // ==========================================
+    // Alien Spawn Order Indicator
+    // ==========================================
+
+    public int getAlienSpawnOrderWidth() {
+        return 145;
+    }
+
+    public int getAlienSpawnOrderHeight() {
+        return 34;
+    }
+
+    public void drawAlienSpawnOrderIndicator(boolean isEditMode) {
+        arcadium.clientother.zombies.data.ZombiesHudData data = arcadium.clientother.zombies.engine.ZombiesDetectionEngine.getInstance().getHudData();
+        boolean active = isEditMode || (data.inZombiesGame && data.map == arcadium.clientother.zombies.data.ZombiesMap.ALIEN_ARCADIUM);
+
+        alienSpawnOrderAnim.update();
+        alienSpawnOrderAnim.setVisible(active, isEditMode || !hudAnimations.getValue());
+        if (alienSpawnOrderAnim.isCompletelyHidden()) return;
+
+        float alpha = alienSpawnOrderAnim.getValue();
+        ScaledResolution sr = new ScaledResolution(mc);
+
+        int width = getAlienSpawnOrderWidth();
+        int height = getAlienSpawnOrderHeight();
+
+        if (alienSpawnOrderX.getValue() == -1) alienSpawnOrderX.setValue(6);
+        if (alienSpawnOrderY.getValue() == -1) alienSpawnOrderY.setValue(235);
+
+        float x = alienSpawnOrderX.getValue();
+        float y = alienSpawnOrderY.getValue();
+
+        int themeColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
+        int themeAlpha = (int)(255 * alpha);
+        int cardTheme = (themeColor & 0x00FFFFFF) | (themeAlpha << 24);
+
+        int currentBgHeight = (int)((height - 2) * alpha);
+
+        // 1. 顶部 ClickGUI 风格主题高亮线条
+        net.minecraft.client.gui.Gui.drawRect((int)x, (int)y, (int)(x + width), (int)(y + 2), cardTheme);
+
+        if (currentBgHeight > 0) {
+            // 2. 暗黑半透明卡片底色
+            net.minecraft.client.gui.Gui.drawRect((int)x, (int)y + 2, (int)(x + width), (int)(y + 2 + currentBgHeight), new Color(20, 20, 20, (int)(220 * alpha)).getRGB());
+
+            org.lwjgl.opengl.GL11.glPushMatrix();
+            doScissorBox(x, y + 2, width, currentBgHeight);
+            org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+
+            arcadium.clientvisual.font.UFontRenderer fontSmall = Arcadium.fontManager != null ? Arcadium.fontManager.getFont(14) : null;
+
+            // 标题: 外星刷新队列 (Spawn Order)
+            String header = I18n.isChinese() ? "外星刷新队列" : "Spawn Order";
+            int headerColor = new Color(220, 220, 220, (int)(255 * alpha)).getRGB();
+            if (fontSmall != null) {
+                fontSmall.drawString(header, x + 8, y + 6, headerColor);
+            } else if (mc.fontRendererObj != null) {
+                mc.fontRendererObj.drawStringWithShadow(header, x + 8, y + 6, headerColor);
+            }
+
+            // 队列内容拼装 (统一使用 ClickGUI 主题白/灰文字，无杂乱彩字)
+            String queueText;
+            if (isEditMode) {
+                queueText = I18n.isChinese() ? "傀儡 ➔ 恶魂 ➔ 烈焰 ➔ 巨人" : "Golem ➔ Ghast ➔ Blaze ➔ Giant";
             } else {
-                mc.fontRendererObj.drawStringWithShadow(text, textX, textY, textRgba);
+                java.util.List<arcadium.clientother.zombies.features.AlienSpawnOrderTracker.EliteMobType> list = arcadium.clientother.zombies.features.AlienSpawnOrderTracker.getInstance().getCurrentOrder();
+                if (list.isEmpty()) {
+                    queueText = I18n.isChinese() ? "等待生成..." : "Waiting...";
+                } else {
+                    StringBuilder sb = new StringBuilder();
+                    for (int i = 0; i < list.size(); i++) {
+                        if (i > 0) sb.append(" ➔ ");
+                        sb.append(list.get(i).getDisplayName());
+                    }
+                    queueText = sb.toString();
+                }
+            }
+
+            int contentColor = new Color(245, 245, 245, (int)(255 * alpha)).getRGB();
+            if (fontSmall != null) {
+                fontSmall.drawString(queueText, x + 8, y + 20, contentColor);
+            } else if (mc.fontRendererObj != null) {
+                mc.fontRendererObj.drawStringWithShadow(queueText, x + 8, y + 20, contentColor);
+            }
+
+            org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+            org.lwjgl.opengl.GL11.glPopMatrix();
+        }
+    }
+
+    // ==========================================
+    // Speedrun Timer Indicator
+    // ==========================================
+
+    public int getSpeedrunTimerWidth() {
+        String delta = arcadium.clientother.zombies.speedrun.SpeedrunTimerTracker.getInstance().getCurrentPbDeltaText();
+        return (delta != null && !delta.isEmpty()) ? 145 : 120;
+    }
+
+    public int getSpeedrunTimerHeight() {
+        return 34;
+    }
+
+    public void drawSpeedrunTimerIndicator(boolean isEditMode) {
+        arcadium.clientother.zombies.data.ZombiesHudData data = arcadium.clientother.zombies.engine.ZombiesDetectionEngine.getInstance().getHudData();
+        boolean active = isEditMode || data.inZombiesGame;
+
+        speedrunTimerAnim.update();
+        speedrunTimerAnim.setVisible(active, isEditMode || !hudAnimations.getValue());
+        if (speedrunTimerAnim.isCompletelyHidden()) return;
+
+        float alpha = speedrunTimerAnim.getValue();
+        ScaledResolution sr = new ScaledResolution(mc);
+
+        int width = getSpeedrunTimerWidth();
+        int height = getSpeedrunTimerHeight();
+
+        if (speedrunTimerX.getValue() == -1) speedrunTimerX.setValue(6);
+        if (speedrunTimerY.getValue() == -1) speedrunTimerY.setValue(275);
+
+        float x = speedrunTimerX.getValue();
+        float y = speedrunTimerY.getValue();
+
+        int themeColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
+        int themeAlpha = (int)(255 * alpha);
+        int cardTheme = (themeColor & 0x00FFFFFF) | (themeAlpha << 24);
+
+        int currentBgHeight = (int)((height - 2) * alpha);
+
+        // 1. 顶部 ClickGUI 风格主题高亮线条
+        net.minecraft.client.gui.Gui.drawRect((int)x, (int)y, (int)(x + width), (int)(y + 2), cardTheme);
+
+        if (currentBgHeight > 0) {
+            // 2. 暗黑半透明卡片底色
+            net.minecraft.client.gui.Gui.drawRect((int)x, (int)y + 2, (int)(x + width), (int)(y + 2 + currentBgHeight), new Color(20, 20, 20, (int)(220 * alpha)).getRGB());
+
+            org.lwjgl.opengl.GL11.glPushMatrix();
+            doScissorBox(x, y + 2, width, currentBgHeight);
+            org.lwjgl.opengl.GL11.glEnable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);
+
+            arcadium.clientvisual.font.UFontRenderer fontSmall = Arcadium.fontManager != null ? Arcadium.fontManager.getFont(14) : null;
+            arcadium.clientvisual.font.UFontRenderer fontLarge = Arcadium.fontManager != null ? Arcadium.fontManager.getFont(16) : null;
+
+            // 标题: 速通计时 (Speedrun)
+            String header = I18n.isChinese() ? "速通计时" : "Speedrun Timer";
+            int headerColor = new Color(220, 220, 220, (int)(255 * alpha)).getRGB();
+            if (fontSmall != null) {
+                fontSmall.drawString(header, x + 8, y + 6, headerColor);
+            } else if (mc.fontRendererObj != null) {
+                mc.fontRendererObj.drawStringWithShadow(header, x + 8, y + 6, headerColor);
+            }
+
+            // 时间显示
+            String timeText = isEditMode ? "14:32.8" : arcadium.clientother.zombies.speedrun.SpeedrunTimerTracker.getInstance().getFormattedCurrentTime();
+            String deltaText = isEditMode ? " §a[-14.2s]" : (" " + arcadium.clientother.zombies.speedrun.SpeedrunTimerTracker.getInstance().getCurrentPbDeltaText()).trim();
+            int timeColor = new Color(16, 185, 129, (int)(255 * alpha)).getRGB(); // 翡翠绿
+
+            if (fontLarge != null) {
+                fontLarge.drawString(timeText, x + 8, y + 19, timeColor);
+                if (deltaText != null && !deltaText.isEmpty()) {
+                    float timeWidth = fontLarge.getStringWidth(timeText);
+                    if (fontSmall != null) {
+                        fontSmall.drawString(deltaText, x + 8 + timeWidth + 4, y + 20, new Color(255, 255, 255, (int)(255 * alpha)).getRGB());
+                    }
+                }
+            } else if (mc.fontRendererObj != null) {
+                mc.fontRendererObj.drawStringWithShadow(timeText + " " + deltaText, x + 8, y + 19, timeColor);
             }
 
             org.lwjgl.opengl.GL11.glDisable(org.lwjgl.opengl.GL11.GL_SCISSOR_TEST);

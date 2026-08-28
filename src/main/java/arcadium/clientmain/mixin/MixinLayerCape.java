@@ -35,15 +35,18 @@ public class MixinLayerCape {
         ResourceLocation capeLocation = customCape != null ? customCape : entitylivingbaseIn.getLocationCape();
 
         if (capeLocation != null && !entitylivingbaseIn.isInvisible() && entitylivingbaseIn.isWearing(EnumPlayerModelParts.CAPE)) {
-            if (entitylivingbaseIn instanceof CapeHolder) {
-                ((CapeHolder) entitylivingbaseIn).updateSimulation(entitylivingbaseIn, WaveyCapes.PART_COUNT);
-            }
+            try {
+                if (entitylivingbaseIn instanceof CapeHolder) {
+                    ((CapeHolder) entitylivingbaseIn).updateSimulation(entitylivingbaseIn, WaveyCapes.PART_COUNT);
+                }
 
-            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            this.playerRenderer.bindTexture(capeLocation);
-            GlStateManager.pushMatrix();
-            SmoothCapeRenderer.INSTANCE.renderSmoothCape(this.playerRenderer, entitylivingbaseIn, partialTicks);
-            GlStateManager.popMatrix();
+                GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+                this.playerRenderer.bindTexture(capeLocation);
+                GlStateManager.pushMatrix();
+                SmoothCapeRenderer.INSTANCE.renderSmoothCape(this.playerRenderer, entitylivingbaseIn, partialTicks);
+                GlStateManager.popMatrix();
+            } catch (Throwable ignored) {
+            }
         }
     }
 }

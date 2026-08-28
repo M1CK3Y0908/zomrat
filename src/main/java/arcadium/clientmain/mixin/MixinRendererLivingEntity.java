@@ -35,10 +35,15 @@ public abstract class MixinRendererLivingEntity<T extends EntityLivingBase> exte
 
     @Inject(
             method = {"doRender(Lnet/minecraft/entity/EntityLivingBase;DDDFF)V"},
-            at = {@At("HEAD")}
+            at = {@At("HEAD")},
+            cancellable = true
     )
     private void doRender(T entityLivingBase, double double2, double double3, double double4, float float5, float float6, CallbackInfo callbackInfo) {
-        EventManager.call(new RenderLivingEvent(EventType.PRE, entityLivingBase));
+        RenderLivingEvent event = new RenderLivingEvent(EventType.PRE, entityLivingBase);
+        EventManager.call(event);
+        if (event.isCancelled()) {
+            callbackInfo.cancel();
+        }
     }
 
     @Inject(

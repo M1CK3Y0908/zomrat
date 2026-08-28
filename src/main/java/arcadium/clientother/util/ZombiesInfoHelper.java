@@ -58,7 +58,10 @@ public class ZombiesInfoHelper {
         
         String rawTitle = objective.getDisplayName();
         String title = TextSanitizer.stripColorAndClean(rawTitle).toUpperCase();
-        if (!title.contains("ZOMBIES") && !title.contains("僵尸") && !title.contains("ZOMBIE")) {
+        boolean isZombies = arcadium.clientother.zombies.util.LanguageUtils.isZombiesTitle(title)
+                || title.contains("ZOMBIES") || title.contains("僵尸") || title.contains("殭屍") || title.contains("ZOMBIE")
+                || arcadium.clientother.zombies.util.LanguageUtils.getMap() != arcadium.clientother.zombies.data.ZombiesMap.UNKNOWN;
+        if (!isZombies) {
             return null; // Not playing zombies
         }
 

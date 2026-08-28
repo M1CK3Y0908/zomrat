@@ -23,10 +23,13 @@ public abstract class MixinEntityPlayer extends EntityLivingBase implements IPla
         super(worldIn);
     }
 
-    private final StickSimulation stickSimulation = new StickSimulation();
+    private StickSimulation stickSimulation;
 
     @Override
     public StickSimulation getSimulation() {
+        if (this.stickSimulation == null) {
+            this.stickSimulation = new StickSimulation();
+        }
         return this.stickSimulation;
     }
 

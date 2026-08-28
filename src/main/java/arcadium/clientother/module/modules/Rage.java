@@ -29,6 +29,7 @@ import net.minecraft.entity.monster.EntitySpider;
 import net.minecraft.entity.monster.EntityCaveSpider;
 import net.minecraft.entity.monster.EntityEnderman;
 import net.minecraft.entity.monster.EntitySilverfish;
+import net.minecraft.entity.monster.EntityEndermite;
 import net.minecraft.entity.monster.EntityBlaze;
 import net.minecraft.entity.monster.EntityGhast;
 import net.minecraft.entity.monster.EntityWitch;
@@ -328,9 +329,9 @@ public class Rage extends Module {
               entity instanceof EntitySlime || entity instanceof EntityMagmaCube || entity instanceof EntityGiantZombie || 
               entity instanceof EntityWolf || entity instanceof EntityPigZombie || entity instanceof EntitySpider || 
               entity instanceof EntityCaveSpider || entity instanceof EntityEnderman || entity instanceof EntitySilverfish || 
-              entity instanceof EntityBlaze || entity instanceof EntityWither || entity instanceof EntityGhast || 
-              entity instanceof EntityWitch || entity instanceof EntityCreeper || entity instanceof EntityGuardian ||
-              entity instanceof EntitySquid)) {
+              entity instanceof EntityEndermite || entity instanceof EntityBlaze || entity instanceof EntityWither || 
+              entity instanceof EntityGhast || entity instanceof EntityWitch || entity instanceof EntityCreeper || 
+              entity instanceof EntityGuardian || entity instanceof EntitySquid)) {
             return false;
         }
 
@@ -440,10 +441,14 @@ public class Rage extends Module {
         if (validEntities.isEmpty()) return null;
 
         if (this.saveOne.getValue()) {
-            // Count ordinary zombies
-            long zombieCount = validEntities.stream().filter(e -> e instanceof EntityZombie).count();
-            if (zombieCount == 1 && validEntities.size() == 1) {
-                return null; // Save the last one
+            if (arcadium.clientother.zombies.features.LastMobTracker.getInstance().getLastLivingMob() != null) {
+                validEntities.removeIf(e -> arcadium.clientother.zombies.features.LastMobTracker.getInstance().isLastMob(e));
+                if (validEntities.isEmpty()) return null;
+            } else {
+                long zombieCount = validEntities.stream().filter(e -> e instanceof EntityZombie).count();
+                if (zombieCount == 1 && validEntities.size() == 1) {
+                    return null; // Save the last one
+                }
             }
         }
 
@@ -477,7 +482,7 @@ public class Rage extends Module {
         // High Threat (Baby Zombies, Bosses) get massive priority in ALL modes
         if (entity instanceof EntityZombie && entity.isChild()) {
             score += 300.0; // Baby zombies are fast and hard to hit, kill them ASAP
-        } else if (entity instanceof EntityWolf || entity instanceof EntitySilverfish) {
+        } else if (entity instanceof EntityWolf || entity instanceof EntitySilverfish || entity instanceof EntityEndermite) {
             score += 150.0; // Fast small enemies
         } else if (entity instanceof EntityWither || entity instanceof EntityGiantZombie || entity instanceof EntityIronGolem) {
             score += 500.0; // Bosses/Mini-bosses have maximum priority

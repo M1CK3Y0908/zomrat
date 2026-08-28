@@ -47,16 +47,26 @@ public class ZombiesDetectionEngine {
 
     @EventTarget
     public void onPacket(PacketEvent event) {
-        if (event.getType() == EventType.RECEIVE && event.getPacket() instanceof S02PacketChat) {
-            S02PacketChat packet = (S02PacketChat) event.getPacket();
-            if (packet.getChatComponent() != null) {
-                String raw = packet.getChatComponent().getUnformattedText();
-                String clean = StringUtils.stripControlCodes(raw).trim();
-                if (clean.isEmpty()) return;
+        if (event.getType() == EventType.RECEIVE) {
+            if (event.getPacket() instanceof S02PacketChat) {
+                S02PacketChat packet = (S02PacketChat) event.getPacket();
+                if (packet.getChatComponent() != null) {
+                    String raw = packet.getChatComponent().getUnformattedText();
+                    String clean = StringUtils.stripControlCodes(raw).trim();
+                    if (clean.isEmpty()) return;
 
-                LuckyChestDetector.onChatMessage(clean, hudData);
-                PowerUpAndPerkTracker.onChatMessage(clean, hudData);
-                MechanicAndHazardTracker.onChatMessage(clean, hudData);
+                    LuckyChestDetector.onChatMessage(clean, hudData);
+                    PowerUpAndPerkTracker.onChatMessage(clean, hudData);
+                    MechanicAndHazardTracker.onChatMessage(clean, hudData);
+
+                    // 监测通关胜利聊天信息
+                    if (clean.contains("You Win") || clean.contains("游戏胜利") || clean.contains("通关") || clean.contains("击败了最终") || clean.contains("SURVIVED 30 ROUNDS")) {
+                        arcadium.clientother.zombies.speedrun.SpeedrunTimerTracker.getInstance().triggerVictory();
+                    }
+                }
+            } else if (event.getPacket() instanceof net.minecraft.network.play.server.S29PacketSoundEffect) {
+                net.minecraft.network.play.server.S29PacketSoundEffect soundPacket = (net.minecraft.network.play.server.S29PacketSoundEffect) event.getPacket();
+                arcadium.clientother.zombies.speedrun.SpeedrunTimerTracker.getInstance().onSoundEffect(soundPacket.getSoundName());
             }
         }
     }

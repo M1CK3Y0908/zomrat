@@ -12,6 +12,12 @@ public interface CapeHolder {
     default void updateSimulation(EntityPlayer abstractClientPlayer, int partCount) {
         StickSimulation simulation = getSimulation();
         if (simulation == null) return;
+        if (simulation.points == null) {
+            simulation.points = new java.util.ArrayList<>();
+        }
+        if (simulation.sticks == null) {
+            simulation.sticks = new java.util.ArrayList<>();
+        }
         boolean dirty = false;
         if (simulation.points.size() != partCount) {
             simulation.points.clear();

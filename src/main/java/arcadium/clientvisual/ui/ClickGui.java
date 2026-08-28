@@ -63,6 +63,9 @@ public class ClickGui extends GuiScreen {
         renderModules.add(Arcadium.moduleManager.getModule(TeamESP.class));
         renderModules.add(Arcadium.moduleManager.getModule(DownedESP.class));
         renderModules.add(Arcadium.moduleManager.getModule(ItemESP.class));
+        renderModules.add(Arcadium.moduleManager.getModule(DroppedPowerUpESP.class));
+        renderModules.add(Arcadium.moduleManager.getModule(PowerupMobESP.class));
+        renderModules.add(Arcadium.moduleManager.getModule(LastMobWarning.class));
         renderModules.add(Arcadium.moduleManager.getModule(Chams.class));
         renderModules.add(Arcadium.moduleManager.getModule(FullBright.class));
         renderModules.add(Arcadium.moduleManager.getModule(Tracers.class));
@@ -74,6 +77,7 @@ public class ClickGui extends GuiScreen {
         renderModules.add(Arcadium.moduleManager.getModule(GuiModule.class));
         renderModules.add(Arcadium.moduleManager.getModule(Radar.class));
         renderModules.add(Arcadium.moduleManager.getModule(BabyZombieWarning.class));
+        renderModules.add(Arcadium.moduleManager.getModule(GhostTeammates.class));
         renderModules.add(Arcadium.moduleManager.getModule(NameHider.class));
         renderModules.add(Arcadium.moduleManager.getModule(SkinLayers3D.class));
         renderModules.add(Arcadium.moduleManager.getModule(ItemPhysics.class));
@@ -94,6 +98,7 @@ public class ClickGui extends GuiScreen {
         playerModules.add(Arcadium.moduleManager.getModule(PerspectiveFollowing.class));
         playerModules.add(Arcadium.moduleManager.getModule(FreeLook.class));
         playerModules.add(Arcadium.moduleManager.getModule(FreeCam.class));
+        playerModules.add(Arcadium.moduleManager.getModule(HologramFixer.class));
         playerModules.add(Arcadium.moduleManager.getModule(AiAssistant.class));
         playerModules.add(Arcadium.moduleManager.getModule(ChatBypass.class));
         playerModules.add(Arcadium.moduleManager.getModule(VisualAntiAim.class));

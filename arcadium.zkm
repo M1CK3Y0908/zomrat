@@ -526,7 +526,7 @@ obfuscate
     mixedCaseClassNames=true
     keepGenericsInfo=false
     keepInnerClassInfo=true
-    obfuscateFlow=aggressive
+    obfuscateFlow=none
     encryptStringLiterals=enhanced
     obfuscateReferences=none
     lineNumbers=delete

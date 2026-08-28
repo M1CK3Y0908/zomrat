@@ -7,6 +7,7 @@ import arcadium.clientother.zombies.database.AlienArcadiumDatabase;
 import arcadium.clientother.zombies.database.BadBloodDatabase;
 import arcadium.clientother.zombies.database.DeadEndDatabase;
 import arcadium.clientother.zombies.database.PrisonDatabase;
+import arcadium.clientother.zombies.util.LanguageUtils;
 import net.minecraft.client.Minecraft;
 
 import java.util.regex.Matcher;
@@ -23,9 +24,19 @@ public class MapAndRoundDetector {
             return;
         }
 
+        // 1. 最高优先级：(0, 72, 12) 方块特征判定 (ShowSpawnTime 确定性算法)
+        ZombiesMap blockMap = LanguageUtils.getMap();
+        if (blockMap != ZombiesMap.UNKNOWN) {
+            data.map = blockMap;
+            data.maxRounds = blockMap.getMaxRounds();
+            data.inZombiesGame = true;
+        }
+
         ZombiesInfoHelper.GameInfo info = ZombiesInfoHelper.parse();
         if (info == null) {
-            data.inZombiesGame = false;
+            if (blockMap == ZombiesMap.UNKNOWN) {
+                data.inZombiesGame = false;
+            }
             return;
         }
 
@@ -34,12 +45,15 @@ public class MapAndRoundDetector {
         data.gameTime = info.time;
         data.currentRoom = info.area;
 
-        // 1. 解析 Round 编号 (正则提取数字，完美兼容 "Round 7", "回合: 7", "第 7 波" 等)
+        // 2. 解析 Round 编号 (正则提取数字，完美兼容 "Round 7", "回合: 7", "第 7 波" 等)
         if (!info.round.isEmpty()) {
             Matcher m = NUM_PATTERN.matcher(info.round);
             if (m.find()) {
                 try {
                     data.currentRound = Integer.parseInt(m.group());
+                    arcadium.clientother.zombies.spawntimes.SpawnTimesTracker.getInstance().onRoundUpdate(data.currentRound);
+                    arcadium.clientother.zombies.features.AlienSpawnOrderTracker.getInstance().onRoundUpdate(data.currentRound);
+                    arcadium.clientother.zombies.speedrun.SpeedrunTimerTracker.getInstance().onRoundUpdate(data.currentRound);
                 } catch (Exception ignored) {
                     data.currentRound = 0;
                 }

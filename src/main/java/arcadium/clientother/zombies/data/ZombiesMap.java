@@ -5,7 +5,8 @@ public enum ZombiesMap {
     DEAD_END("Dead End", 30),
     BAD_BLOOD("Bad Blood", 30),
     ALIEN_ARCADIUM("Alien Arcadium", 105),
-    PRISON("Prison", 30);
+    PRISON("Prison", 30),
+    THE_LAB("The Lab", 40);
 
     private final String displayName;
     private final int maxRounds;

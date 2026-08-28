@@ -54,20 +54,16 @@ public class GuiEditHUD extends GuiScreen {
             elements.add(new DraggableElement("Zombies Info", hud.zombiesInfoX, hud.zombiesInfoY, () -> 250, () -> hud.getZombiesInfoHeight(true), () -> hud.drawZombiesInfoIndicator(true), Arrays.asList(hud.ziShowRound, hud.ziShowZombiesLeft, hud.ziShowDifficulty, hud.ziShowArea)));
         }
 
-        if (hud.showThreatIndicator.getValue()) {
-            elements.add(new DraggableElement("Threat Indicator", hud.threatIndicatorX, hud.threatIndicatorY, () -> hud.getThreatIndicatorWidth(true), () -> hud.getThreatIndicatorHeight(), () -> hud.drawThreatIndicator(true), Arrays.asList(hud.tiShowName, hud.tiShowThreatLevel, hud.tiShowDistance, hud.tiShowDirection, hud.tiShowHPText, hud.tiShowHPBar)));
+        if (hud.showSpawnTimes.getValue()) {
+            elements.add(new DraggableElement("Spawn Times", hud.spawnTimesX, hud.spawnTimesY, () -> hud.getSpawnTimesWidth(), () -> hud.getSpawnTimesHeight(true), () -> hud.drawSpawnTimesIndicator(true), new ArrayList<>()));
         }
 
-        if (hud.showReviveBeacon.getValue()) {
-            elements.add(new DraggableElement("Revive Beacon Indicator", hud.reviveBeaconX, hud.reviveBeaconY, () -> hud.getReviveBeaconWidth(true), () -> 24, () -> hud.drawReviveBeaconIndicator(true), Arrays.asList(hud.reviveShowName, hud.reviveShowDistance, hud.reviveShowDirection, hud.reviveShowTimer)));
+        if (hud.showAlienSpawnOrder.getValue()) {
+            elements.add(new DraggableElement("Alien Spawn Order", hud.alienSpawnOrderX, hud.alienSpawnOrderY, () -> hud.getAlienSpawnOrderWidth(), () -> hud.getAlienSpawnOrderHeight(), () -> hud.drawAlienSpawnOrderIndicator(true), new ArrayList<>()));
         }
 
-        if (hud.showEscapeHazard.getValue()) {
-            elements.add(new DraggableElement("Escape & Hazard Indicator", hud.escapeHazardX, hud.escapeHazardY, () -> hud.getEscapeHazardWidth(true), () -> 24, () -> hud.drawEscapeHazardIndicator(true), Arrays.asList(hud.ehShowEscapeTimer, hud.ehShowHazardAlert)));
-        }
-
-        if (hud.showLuckyChest.getValue()) {
-            elements.add(new DraggableElement("Lucky Chest Indicator", hud.luckyChestX, hud.luckyChestY, () -> hud.getLuckyChestWidth(true), () -> 24, () -> hud.drawLuckyChestIndicator(true), Arrays.asList(hud.lcShowRoom, hud.lcShowDistance, hud.lcShowDirection)));
+        if (hud.showSpeedrunTimer.getValue()) {
+            elements.add(new DraggableElement("Speedrun Timer", hud.speedrunTimerX, hud.speedrunTimerY, () -> hud.getSpeedrunTimerWidth(), () -> hud.getSpeedrunTimerHeight(), () -> hud.drawSpeedrunTimerIndicator(true), new ArrayList<>()));
         }
 
         if (hud.showPowerUp.getValue()) {
@@ -80,6 +76,10 @@ public class GuiEditHUD extends GuiScreen {
 
         if (hud.showGold.getValue()) {
             elements.add(new DraggableElement("Gold Indicator", hud.goldX, hud.goldY, () -> hud.getGoldWidth(true), () -> 24, () -> hud.drawGoldIndicator(true), Arrays.asList(hud.goldShowText)));
+        }
+
+        if (hud.showDPS.getValue()) {
+            elements.add(new DraggableElement("DPS Counter", hud.dpsX, hud.dpsY, () -> hud.getDPSWidth(), () -> hud.getDPSHeight(), () -> hud.drawDPSIndicator(true), new ArrayList<>()));
         }
 
         if (hud.showRage.getValue()) {

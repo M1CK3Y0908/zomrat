@@ -24,6 +24,7 @@ import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.passive.EntityBat;
 import net.minecraft.entity.passive.EntitySquid;
 import net.minecraft.entity.passive.EntityVillager;
+import net.minecraft.entity.passive.EntityWolf;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
@@ -103,19 +104,27 @@ public class NameTags extends Module {
                 }
             }
         } else if (entityLivingBase instanceof EntityDragon || entityLivingBase instanceof EntityWither) {
-            return !entityLivingBase.isInvisible() && this.bossees.getValue();
-        } else if (!(entityLivingBase instanceof EntityMob) && !(entityLivingBase instanceof EntitySlime)) {
+            return !entityLivingBase.isInvisible() && (this.bossees.getValue() || this.mobs.getValue());
+        } else if (entityLivingBase instanceof EntityCreeper) {
+            return this.creepers.getValue() || this.mobs.getValue();
+        } else if (entityLivingBase instanceof EntityEnderman) {
+            return this.endermans.getValue() || this.mobs.getValue();
+        } else if (entityLivingBase instanceof EntityBlaze) {
+            return this.blazes.getValue() || this.mobs.getValue();
+        } else if (isMobEntity(entityLivingBase)) {
+            return this.mobs.getValue() || arcadium.clientother.zombies.engine.ZombiesDetectionEngine.getInstance().getHudData().inZombiesGame;
+        } else {
             return (entityLivingBase instanceof EntityAnimal
                     || entityLivingBase instanceof EntityBat
                     || entityLivingBase instanceof EntitySquid
                     || entityLivingBase instanceof EntityVillager) && this.animals.getValue();
-        } else if (entityLivingBase instanceof EntityCreeper) {
-            return this.creepers.getValue();
-        } else if (entityLivingBase instanceof EntityEnderman) {
-            return this.endermans.getValue();
-        } else {
-            return entityLivingBase instanceof EntityBlaze ? this.blazes.getValue() : this.mobs.getValue();
         }
+    }
+
+    private boolean isMobEntity(EntityLivingBase entity) {
+        return entity instanceof EntityMob || entity instanceof EntitySlime || entity instanceof EntityIronGolem ||
+               entity instanceof EntityWolf || entity instanceof EntityGhast || entity instanceof EntityGiantZombie ||
+               entity instanceof EntitySilverfish || entity instanceof EntityEndermite;
     }
 
     @EventTarget
@@ -245,7 +254,18 @@ public class NameTags extends Module {
                     break;
             }
 
-            String color = ChatColors.formatColor(distanceText + teamName + healText);
+            String zombiesBadge = "";
+            if (entity instanceof EntityPlayer && arcadium.clientother.zombies.engine.ZombiesDetectionEngine.getInstance().getHudData().inZombiesGame) {
+                arcadium.clientother.zombies.api.HypixelZombiesApiHelper.ZombiesPlayerStats zStats =
+                        arcadium.clientother.zombies.api.HypixelZombiesApiHelper.getInstance().getCachedStats(entity.getName());
+                if (zStats != null) {
+                    zombiesBadge = " &e[🏆" + zStats.wins + "]";
+                } else {
+                    arcadium.clientother.zombies.api.HypixelZombiesApiHelper.getInstance().fetchPlayerZombiesStatsAsync(entity.getName(), null);
+                }
+            }
+
+            String color = ChatColors.formatColor(distanceText + teamName + zombiesBadge + healText);
             int width = arcadium.Arcadium.fontManager.getFont(18).getStringWidth(color);
 
             // 绘制半透明底色背景
@@ -279,36 +299,37 @@ public class NameTags extends Module {
             );
             GlStateManager.enableDepth();
 
-            // 绘制装备与药水
-            if (entity instanceof EntityPlayer) {
-                int height = arcadium.Arcadium.fontManager.getFont(18).getHeight() + 2;
-                if (this.armor.getValue()) {
-                    ArrayList<ItemStack> renderingItems = new ArrayList<>();
-                    for (int i = 4; i >= 0; i--) {
-                        ItemStack itemStack;
-                        if (i == 0) {
-                            itemStack = ((EntityPlayer) entity).getHeldItem();
-                        } else {
-                            itemStack = ((EntityPlayer) entity).inventory.armorInventory[i - 1];
-                        }
-                        if (itemStack != null) {
-                            renderingItems.add(itemStack);
-                        }
+            // 绘制装备（玩家与穿戴装备的怪物统一渲染）
+            int height = arcadium.Arcadium.fontManager.getFont(18).getHeight() + 2;
+            if (this.armor.getValue()) {
+                ArrayList<ItemStack> renderingItems = new ArrayList<>();
+                for (int i = 4; i >= 0; i--) {
+                    ItemStack itemStack = null;
+                    if (i == 0) {
+                        itemStack = living.getHeldItem();
+                    } else {
+                        itemStack = living.getCurrentArmor(i - 1);
                     }
-                    if (!renderingItems.isEmpty()) {
-                        int offset = renderingItems.size() * -8;
-                        for (int i = 0; i < renderingItems.size(); i++) {
-                            RenderUtil.renderItemInGUI(renderingItems.get(i), offset + i * 16, -height - 16);
-                        }
-                        height += 16;
-                        // 物品渲染后重置 GL 状态
-                        RenderHelper.disableStandardItemLighting();
-                        GlStateManager.disableLighting();
-                        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-                        GlStateManager.enableTexture2D();
-                        GlStateManager.enableBlend();
+                    if (itemStack != null) {
+                        renderingItems.add(itemStack);
                     }
                 }
+                if (!renderingItems.isEmpty()) {
+                    int offset = renderingItems.size() * -8;
+                    for (int i = 0; i < renderingItems.size(); i++) {
+                        RenderUtil.renderItemInGUI(renderingItems.get(i), offset + i * 16, -height - 16);
+                    }
+                    height += 16;
+                    // 物品渲染后重置 GL 状态
+                    RenderHelper.disableStandardItemLighting();
+                    GlStateManager.disableLighting();
+                    GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+                    GlStateManager.enableTexture2D();
+                    GlStateManager.enableBlend();
+                }
+            }
+
+            if (entity instanceof EntityPlayer) {
                 if (this.effects.getValue()) {
                     List<PotionEffect> effects = ((EntityPlayer) entity)
                             .getActivePotionEffects()

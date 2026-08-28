@@ -245,6 +245,33 @@ public class I18n {
         addModule("ItemESP", "ItemESP", "掉落物透视",
                 "Highlights dropped weapons, ammo, and loot on the ground.",
                 "透视高亮地面上的掉落物、武器和道具。");
+        addModule("DroppedPowerUpESP", "DroppedPowerUpESP", "加成透视",
+                "Renders ClickGUI-styled 3D floating tag over dropped Power-Ups with live countdown.",
+                "在地面掉落的加成道具正上方渲染与 ClickGUI 风格一致的 3D 浮空小窗口与倒计时。");
+        addProperty("DroppedPowerUpESP", "Through Walls", "Through Walls", "隔墙透视",
+                "Renders the 3D tag through obstacles and walls.",
+                "允许透视穿透墙壁与障碍物显示加成小窗口。");
+        addModule("PowerupMobESP", "PowerupMobESP", "加成怪透视",
+                "Predicts and highlights the exact zombies that will drop power-ups with ClickGUI-styled 3D floating tag.",
+                "根据加成掉落规律，在即将掉落加成道具的目标僵尸头顶渲染 3D 悬浮卡片标签。");
+        addProperty("PowerupMobESP", "Predict Count", "Predict Count", "预测数量",
+                "Number of newly spawned zombies to mark as potential power-up droppers before pattern lock.",
+                "规律尚未完全锁定前，默认标记刚刷出的前几只怪为加成怪。");
+        addProperty("PowerupMobESP", "Through Walls", "Through Walls", "隔墙透视",
+                "Renders the 3D tag through obstacles and walls.",
+                "允许透视穿透墙壁与障碍物显示加成怪标签。");
+        addModule("LastMobWarning", "LastMobWarning", "留怪保护",
+                "Highlights the last surviving zombie with a 3D tag and prevents RageBot from accidentally killing it.",
+                "在当波存活的最后 1 只僵尸头顶渲染 3D 悬浮标签，并联动 RageBot 自动停火保护防止误杀切波。");
+        addProperty("LastMobWarning", "Through Walls", "Through Walls", "隔墙透视",
+                "Renders the 3D tag through obstacles and walls.",
+                "允许透视穿透墙壁与障碍物显示留怪标签。");
+        addModule("GhostTeammates", "GhostTeammates", "防挡视野",
+                "Hides nearby teammates within close distance to prevent blocking your line of sight.",
+                "当队友贴近身前时将其隐藏/半透明化，防止在狭窄通道与射击时遮挡视线。");
+        addProperty("GhostTeammates", "Distance", "Distance", "触发距离",
+                "Distance threshold to hide teammates.",
+                "隐藏近身队友的距离阈值。");
         addModule("ItemPhysics", "ItemPhysics", "掉落物理模拟",
                 "Gives dropped items realistic physics rotations and ground-lying orientations.",
                 "使地面掉落物具有更加逼真的物理旋转与平躺着地效果。");
@@ -274,6 +301,15 @@ public class I18n {
         addModule("FreeCam", "FreeCam", "灵魂出窍",
                 "Leaves a dummy body behind while flying through walls in 3D noclip mode.",
                 "自由相机（灵魂出窍）：将肉身留在原地，视角脱体并在三维空间中穿墙自由飞行侦察。");
+        addModule("HologramFixer", "HologramFixer", "全息防卡枪",
+                "Fixes gun jamming/misfires caused by invisible armor stand holograms in Hypixel Zombies.",
+                "全息防卡枪：修复准星掠过倒地救援字、门洞购买全息盔甲架时导致的吞子弹与卡枪哑火问题。");
+        addProperty("HologramFixer", "Only in Zombies", "Only in Zombies", "仅在僵尸模式生效",
+                "Only activates hologram bypass inside Hypixel Zombies games.",
+                "仅在 Hypixel 僵尸末日对局中启用全息防卡枪。");
+        addProperty("HologramFixer", "Exclude Sword", "Exclude Sword", "排除近战武器",
+                "Does not intercept when holding swords to allow normal blocking/skills.",
+                "手持铁剑/近战武器时不拦截，保留原版右键格挡与技能行为。");
         addModule("PerspectiveFollowing", "PerspectiveFollowing", "视角随动",
                 "Enhances view bobbing and camera sway while moving for dynamic immersion.",
                 "走动时增强视角摇晃与镜头随动幅度，提供更强烈的动感。");
@@ -326,6 +362,11 @@ public class I18n {
         add("Show Zombies Left", "Show Zombies Left", "显示剩余怪物");
         add("Show Difficulty", "Show Difficulty", "显示难度");
         add("Show Area", "Show Area", "显示区域");
+
+        add("Spawn Times", "Spawn Times", "波次刷新时间");
+        add("Alien Spawn Order", "Alien Spawn Order", "外星刷新队列");
+        add("Speedrun Timer", "Speedrun Timer", "速通计时");
+        add("DPS Counter", "DPS Counter", "秒伤统计");
 
         add("Threat Indicator", "Threat Indicator", "Boss/威胁指示器");
         add("Threat Name", "Threat Name", "威胁名称");

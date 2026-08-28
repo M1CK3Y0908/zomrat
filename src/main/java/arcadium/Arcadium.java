@@ -81,6 +81,9 @@ public class Arcadium {
 
         moduleManager.modules.put(AutoRevive.class, new AutoRevive());
         moduleManager.modules.put(ItemESP.class, new ItemESP());
+        moduleManager.modules.put(DroppedPowerUpESP.class, new DroppedPowerUpESP());
+        moduleManager.modules.put(PowerupMobESP.class, new PowerupMobESP());
+        moduleManager.modules.put(LastMobWarning.class, new LastMobWarning());
         moduleManager.modules.put(NameTags.class, new NameTags());
         moduleManager.modules.put(NoHurtCam.class, new NoHurtCam());
         moduleManager.modules.put(Radar.class, new Radar());
@@ -92,6 +95,8 @@ public class Arcadium {
         moduleManager.modules.put(PerspectiveFollowing.class, new PerspectiveFollowing());
         moduleManager.modules.put(FreeLook.class, new FreeLook());
         moduleManager.modules.put(FreeCam.class, new FreeCam());
+        moduleManager.modules.put(GhostTeammates.class, new GhostTeammates());
+        moduleManager.modules.put(HologramFixer.class, new HologramFixer());
         moduleManager.modules.put(AiAssistant.class, new AiAssistant());
         moduleManager.modules.put(NameHider.class, new NameHider());
         moduleManager.modules.put(ChatBypass.class, new ChatBypass());
