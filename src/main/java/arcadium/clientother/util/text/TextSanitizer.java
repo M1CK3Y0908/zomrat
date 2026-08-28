@@ -8,7 +8,7 @@ public class TextSanitizer {
     // 匹配孤立/残缺的色彩代码（例如末尾残留的单个 §）
     private static final Pattern DANGLING_COLOR_CODE_PATTERN = Pattern.compile("§(?![0-9a-fklmnorA-FKLMNOR])");
     // 匹配所有高位 Emoji 代理对与未适配特殊图形符号
-    private static final Pattern EMOJI_AND_SPECIAL_SYMBOLS = Pattern.compile("[\\uD800-\\uDFFF|\\u2600-\\u27BF|\\uE000-\\uF8FF|\\uFE00-\\uFE0F]");
+    private static final Pattern EMOJI_AND_SPECIAL_SYMBOLS = Pattern.compile("[\\uD800-\\uDFFF\\u2600-\\u27BF\\uE000-\\uF8FF\\uFE00-\\uFE0F]");
 
     /**
      * 清洗文本，移除不可见控制字符、零宽字符、高位 Emoji 与未适配特殊符号，确保在 UFontRenderer 与原版字体中均能正常渲染，绝不产生 □ 方框

@@ -343,7 +343,7 @@ public class I18n {
         // 5. 平视显示器与指示器系统 (HUD & Indicators)
         // =========================================================================
         addModule("HUD", "HUD", "平视显示器(HUD)",
-                "Head-Up Display: Manages Watermark, Zombies Info, Boss Threat, Lucky Chest, Revive, Evac, Buffs, etc.",
+                "Head-Up Display: Manages Zombies Info, Boss Threat, Lucky Chest, Revive, Evac, Buffs, etc.",
                 "平视显示器（Head-Up Display）。提供游戏内的数据覆盖层，如目标信息、金钱、Boss威胁指示、幸运箱定位等。可以在 ClickGui 中右击调整细节，或在【编辑 HUD】中可视化拖拽。");
         addModule("GuiModule", "GuiModule", "图形界面",
                 "Configures ClickGUI appearance and interactive behaviors.",
@@ -351,11 +351,6 @@ public class I18n {
 
         // HUD 指示器全量命名与右键子属性
         add("Watermark", "Watermark", "水印");
-        add("Watermark Logo", "Watermark Logo", "水印图标");
-        add("Watermark FPS", "Watermark FPS", "水印 FPS");
-        add("Watermark Version", "Watermark Version", "水印版本");
-        add("Watermark Username", "Watermark Username", "水印用户名");
-        add("Watermark Role", "Watermark Role", "水印权限组");
 
         add("Zombies Info", "Zombies Info", "僵尸信息看板");
         add("Show Round", "Show Round", "显示波次");

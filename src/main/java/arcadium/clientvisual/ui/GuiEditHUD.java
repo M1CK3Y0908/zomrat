@@ -47,43 +47,43 @@ public class GuiEditHUD extends GuiScreen {
         hud.clampAllToSafetyZone(sr);
 
         if (hud.showWatermark.getValue()) {
-            elements.add(new DraggableElement("Watermark", hud.watermarkX, hud.watermarkY, () -> hud.getWatermarkWidth(), () -> 20, () -> hud.drawWatermark(true), Arrays.asList(hud.wmShowLogo, hud.wmShowFPS, hud.wmShowVersion, hud.wmShowUsername, hud.wmShowRole)));
+            elements.add(new DraggableElement("Watermark", hud.watermarkX, hud.watermarkY, () -> hud.getWatermarkWidth(true), () -> hud.getWatermarkHeight(), () -> hud.drawWatermark(true), new ArrayList<>()));
         }
 
         if (hud.showZombiesInfo.getValue()) {
-            elements.add(new DraggableElement("Zombies Info", hud.zombiesInfoX, hud.zombiesInfoY, () -> 250, () -> hud.getZombiesInfoHeight(true), () -> hud.drawZombiesInfoIndicator(true), Arrays.asList(hud.ziShowRound, hud.ziShowZombiesLeft, hud.ziShowDifficulty, hud.ziShowArea)));
+            elements.add(new DraggableElement("Zombies Info", hud.zombiesInfoX, hud.zombiesInfoY, () -> hud.getZombiesInfoWidth(true), () -> hud.getZombiesInfoHeight(true), () -> hud.drawZombiesInfoIndicator(true), Arrays.asList(hud.ziShowRound, hud.ziShowZombiesLeft, hud.ziShowDifficulty, hud.ziShowArea)));
         }
 
         if (hud.showSpawnTimes.getValue()) {
-            elements.add(new DraggableElement("Spawn Times", hud.spawnTimesX, hud.spawnTimesY, () -> hud.getSpawnTimesWidth(), () -> hud.getSpawnTimesHeight(true), () -> hud.drawSpawnTimesIndicator(true), new ArrayList<>()));
+            elements.add(new DraggableElement("Spawn Times", hud.spawnTimesX, hud.spawnTimesY, () -> hud.getSpawnTimesWidth(true), () -> hud.getSpawnTimesHeight(true), () -> hud.drawSpawnTimesIndicator(true), new ArrayList<>()));
         }
 
         if (hud.showAlienSpawnOrder.getValue()) {
-            elements.add(new DraggableElement("Alien Spawn Order", hud.alienSpawnOrderX, hud.alienSpawnOrderY, () -> hud.getAlienSpawnOrderWidth(), () -> hud.getAlienSpawnOrderHeight(), () -> hud.drawAlienSpawnOrderIndicator(true), new ArrayList<>()));
+            elements.add(new DraggableElement("Alien Spawn Order", hud.alienSpawnOrderX, hud.alienSpawnOrderY, () -> hud.getAlienSpawnOrderWidth(true), () -> hud.getAlienSpawnOrderHeight(true), () -> hud.drawAlienSpawnOrderIndicator(true), new ArrayList<>()));
         }
 
         if (hud.showSpeedrunTimer.getValue()) {
-            elements.add(new DraggableElement("Speedrun Timer", hud.speedrunTimerX, hud.speedrunTimerY, () -> hud.getSpeedrunTimerWidth(), () -> hud.getSpeedrunTimerHeight(), () -> hud.drawSpeedrunTimerIndicator(true), new ArrayList<>()));
+            elements.add(new DraggableElement("Speedrun Timer", hud.speedrunTimerX, hud.speedrunTimerY, () -> hud.getSpeedrunTimerWidth(true), () -> hud.getSpeedrunTimerHeight(true), () -> hud.drawSpeedrunTimerIndicator(true), new ArrayList<>()));
         }
 
         if (hud.showPowerUp.getValue()) {
-            elements.add(new DraggableElement("Power-Up Indicator", hud.powerUpX, hud.powerUpY, () -> hud.getPowerUpWidth(true), () -> 24, () -> hud.drawPowerUpIndicator(true), Arrays.asList(hud.puShowName, hud.puShowTime)));
+            elements.add(new DraggableElement("Power-Up Indicator", hud.powerUpX, hud.powerUpY, () -> hud.getPowerUpWidth(true), () -> hud.getPowerUpHeight(), () -> hud.drawPowerUpIndicator(true), Arrays.asList(hud.puShowName, hud.puShowTime)));
         }
 
         if (hud.showTargetHUD.getValue()) {
-            elements.add(new DraggableElement("TargetHUD", hud.targetHUDX, hud.targetHUDY, () -> 140, () -> hud.getTargetHUDHeight(), () -> hud.drawTargetHUD(true), Arrays.asList(hud.thShowName, hud.thShowHPText, hud.thShowHPBar)));
+            elements.add(new DraggableElement("TargetHUD", hud.targetHUDX, hud.targetHUDY, () -> hud.getTargetHUDWidth(true), () -> hud.getTargetHUDHeight(), () -> hud.drawTargetHUD(true), Arrays.asList(hud.thShowName, hud.thShowHPText, hud.thShowHPBar)));
         }
 
         if (hud.showGold.getValue()) {
-            elements.add(new DraggableElement("Gold Indicator", hud.goldX, hud.goldY, () -> hud.getGoldWidth(true), () -> 24, () -> hud.drawGoldIndicator(true), Arrays.asList(hud.goldShowText)));
+            elements.add(new DraggableElement("Gold Indicator", hud.goldX, hud.goldY, () -> hud.getGoldWidth(true), () -> hud.getGoldHeight(), () -> hud.drawGoldIndicator(true), Arrays.asList(hud.goldShowText)));
         }
 
         if (hud.showDPS.getValue()) {
-            elements.add(new DraggableElement("DPS Counter", hud.dpsX, hud.dpsY, () -> hud.getDPSWidth(), () -> hud.getDPSHeight(), () -> hud.drawDPSIndicator(true), new ArrayList<>()));
+            elements.add(new DraggableElement("DPS Counter", hud.dpsX, hud.dpsY, () -> hud.getDPSWidth(true), () -> hud.getDPSHeight(), () -> hud.drawDPSIndicator(true), new ArrayList<>()));
         }
 
         if (hud.showRage.getValue()) {
-            elements.add(new DraggableElement("Rage Indicator", hud.rageX, hud.rageY, () -> hud.getRageWidth(), () -> 24, () -> hud.drawRageIndicator(true), Arrays.asList(hud.rbShowSwap, hud.rbShowSilentAim)));
+            elements.add(new DraggableElement("Rage Indicator", hud.rageX, hud.rageY, () -> hud.getRageWidth(), () -> hud.getRageHeight(), () -> hud.drawRageIndicator(true), Arrays.asList(hud.rbShowSwap, hud.rbShowSilentAim)));
         }
     }
 
