@@ -19,6 +19,8 @@ public class BoundsComponent implements Component {
     private final ModuleComponent parentModule;
     private int offsetY;
     private int draggingHandle = 0; // 0 = none, 1 = min, 2 = max
+    private double animatedMinFill = -1.0;
+    private double animatedMaxFill = -1.0;
     private boolean isHovered = false;
     private double hoverProgress = 0.0;
     private long lastFrameTime = System.currentTimeMillis();
@@ -56,15 +58,17 @@ public class BoundsComponent implements Component {
         if (deltaTime < 0) deltaTime = 0;
 
         if (isHovered) {
-            hoverProgress += deltaTime / 300.0;
+            hoverProgress += deltaTime / 250.0;
         } else {
-            hoverProgress -= deltaTime / 300.0;
+            hoverProgress -= deltaTime / 250.0;
         }
         hoverProgress = Math.max(0.0, Math.min(1.0, hoverProgress));
 
-        int rBg = (int) (30 + (56 - 30) * hoverProgress);
-        int gBg = (int) (30 + (56 - 30) * hoverProgress);
-        int bBg = (int) (30 + (56 - 30) * hoverProgress);
+        // Quadratic easing on hover
+        double easedHover = 1.0 - (1.0 - hoverProgress) * (1.0 - hoverProgress);
+        int rBg = (int) (30 + (56 - 30) * easedHover);
+        int gBg = (int) (30 + (56 - 30) * easedHover);
+        int bBg = (int) (30 + (56 - 30) * easedHover);
 
         int sliderY = y + (h - fontH) / 2;
         int sliderH = fontH;
@@ -74,16 +78,51 @@ public class BoundsComponent implements Component {
         // 1. Background track
         net.minecraft.client.gui.Gui.drawRect(sliderStartX, sliderY, sliderStartX + maxSliderWidth, sliderY + sliderH, sliderBgColor);
 
-        // 2. Filled track between min and max
+        // 2. Filled track with quadratic easing animation
         float totalRange = property.getMaximum() - property.getMinimum();
+        double targetMinFill = 0.0;
+        double targetMaxFill = 0.0;
         if (totalRange > 0) {
             float minPct = (property.getMin() - property.getMinimum()) / totalRange;
             float maxPct = (property.getMax() - property.getMinimum()) / totalRange;
-            int startFillX = sliderStartX + (int) (maxSliderWidth * minPct);
-            int endFillX = sliderStartX + (int) (maxSliderWidth * maxPct);
-            if (endFillX > startFillX) {
-                net.minecraft.client.gui.Gui.drawRect(startFillX, sliderY, endFillX, sliderY + sliderH, clientColor);
+            targetMinFill = maxSliderWidth * minPct;
+            targetMaxFill = maxSliderWidth * maxPct;
+        }
+
+        // Animate Min Fill with Quadratic Easing
+        if (animatedMinFill < 0) {
+            animatedMinFill = targetMinFill;
+        } else {
+            double diffMin = targetMinFill - animatedMinFill;
+            if (Math.abs(diffMin) > 0.05) {
+                double deltaFactor = Math.max(0.1, Math.min(4.0, deltaTime / 16.6667));
+                double stepMin = 1.0 - Math.pow(1.0 - 0.35, deltaFactor);
+                stepMin = Math.max(0.0, Math.min(1.0, stepMin));
+                animatedMinFill += diffMin * stepMin;
+            } else {
+                animatedMinFill = targetMinFill;
             }
+        }
+
+        // Animate Max Fill with Quadratic Easing
+        if (animatedMaxFill < 0) {
+            animatedMaxFill = targetMaxFill;
+        } else {
+            double diffMax = targetMaxFill - animatedMaxFill;
+            if (Math.abs(diffMax) > 0.05) {
+                double deltaFactor = Math.max(0.1, Math.min(4.0, deltaTime / 16.6667));
+                double stepMax = 1.0 - Math.pow(1.0 - 0.35, deltaFactor);
+                stepMax = Math.max(0.0, Math.min(1.0, stepMax));
+                animatedMaxFill += diffMax * stepMax;
+            } else {
+                animatedMaxFill = targetMaxFill;
+            }
+        }
+
+        int startFillX = sliderStartX + (int) Math.round(animatedMinFill);
+        int endFillX = sliderStartX + (int) Math.round(animatedMaxFill);
+        if (endFillX > startFillX) {
+            net.minecraft.client.gui.Gui.drawRect(startFillX, sliderY, endFillX, sliderY + sliderH, clientColor);
         }
     }
 

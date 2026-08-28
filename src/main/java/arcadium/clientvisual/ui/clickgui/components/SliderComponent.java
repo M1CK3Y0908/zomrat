@@ -19,7 +19,7 @@ public class SliderComponent implements Component {
     private final ModuleComponent parentModule;
     private int offsetY;
     private boolean dragging = false;
-    private double sliderWidth;
+    private double animatedSliderWidth = -1.0;
     private boolean isHovered = false;
     private double hoverProgress = 0.0;
     private long lastFrameTime = System.currentTimeMillis();
@@ -56,27 +56,53 @@ public class SliderComponent implements Component {
         if (deltaTime < 0) deltaTime = 0;
         
         if (isHovered) {
-            hoverProgress += deltaTime / 300.0;
+            hoverProgress += deltaTime / 250.0;
         } else {
-            hoverProgress -= deltaTime / 300.0;
+            hoverProgress -= deltaTime / 250.0;
         }
         hoverProgress = Math.max(0.0, Math.min(1.0, hoverProgress));
         
-        int rBg = (int)(30 + (56 - 30) * hoverProgress);
-        int gBg = (int)(30 + (56 - 30) * hoverProgress);
-        int bBg = (int)(30 + (56 - 30) * hoverProgress);
+        // Quadratic easing on hover
+        double easedHover = 1.0 - (1.0 - hoverProgress) * (1.0 - hoverProgress);
+        int rBg = (int)(30 + (56 - 30) * easedHover);
+        int gBg = (int)(30 + (56 - 30) * easedHover);
+        int bBg = (int)(30 + (56 - 30) * easedHover);
         
         int sliderY = y + (h - fontH) / 2;
         int sliderH = fontH;
         int sliderBgColor = new Color(rBg, gBg, bBg, 255).getRGB();
         int clientColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), (parentModule.offsetY + offsetY) * 5L);
         
+        // Calculate target width based on slider value
+        double range = slider.getMax() - slider.getMin();
+        double targetWidth = range > 0 ? (maxSliderWidth * (slider.getInput() - slider.getMin()) / range) : 0.0;
+        targetWidth = Math.max(0.0, Math.min((double) maxSliderWidth, targetWidth));
+
+        // Quadratic Easing Animation (二次函数平滑缓动追随，兼顾动画感与极致跟手)
+        if (animatedSliderWidth < 0) {
+            animatedSliderWidth = targetWidth;
+        } else {
+            double diff = targetWidth - animatedSliderWidth;
+            if (Math.abs(diff) > 0.05) {
+                double deltaFactor = Math.max(0.1, Math.min(4.0, deltaTime / 16.6667));
+                double step = 1.0 - Math.pow(1.0 - 0.35, deltaFactor);
+                step = Math.max(0.0, Math.min(1.0, step));
+                animatedSliderWidth += diff * step;
+            } else {
+                animatedSliderWidth = targetWidth;
+            }
+        }
+
         // Background track (thickness same as text)
         net.minecraft.client.gui.Gui.drawRect(sliderStartX, sliderY, sliderStartX + maxSliderWidth, sliderY + sliderH, sliderBgColor);
         
-        // Filled track
-        if (sliderWidth > 0) {
-            net.minecraft.client.gui.Gui.drawRect(sliderStartX, sliderY, sliderStartX + (int)sliderWidth, sliderY + sliderH, clientColor);
+        // Filled track with smooth quadratic easing animation
+        if (animatedSliderWidth > 0) {
+            int fillWidth = (int) Math.round(animatedSliderWidth);
+            fillWidth = Math.max(0, Math.min(maxSliderWidth, fillWidth));
+            if (fillWidth > 0) {
+                net.minecraft.client.gui.Gui.drawRect(sliderStartX, sliderY, sliderStartX + fillWidth, sliderY + sliderH, clientColor);
+            }
         }
     }
 
@@ -104,7 +130,6 @@ public class SliderComponent implements Component {
         int sliderStartX = x + width - 10 - maxSliderWidth;
 
         double d = Math.min(maxSliderWidth, Math.max(0, mousePosX - sliderStartX));
-        this.sliderWidth = maxSliderWidth * (slider.getInput() - slider.getMin()) / (slider.getMax() - slider.getMin());
         this.isHovered = mousePosX >= sliderStartX && mousePosX <= x + width - 10 && mousePosY >= y && mousePosY <= y + getHeight();
 
         if (this.dragging) {
