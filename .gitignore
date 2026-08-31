@@ -51,3 +51,9 @@ start.bat
 
 # AI / LLM prompt files
 Hypixel Zombies*.md
+
+# Media / recordings (local only)
+*.mp4
+*.avi
+*.mov
+*.mkv
