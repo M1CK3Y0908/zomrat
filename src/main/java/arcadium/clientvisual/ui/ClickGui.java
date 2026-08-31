@@ -60,16 +60,12 @@ public class ClickGui extends GuiScreen {
 
         List<Module> renderModules = new ArrayList<>();
         renderModules.add(Arcadium.moduleManager.getModule(ESP.class));
-        renderModules.add(Arcadium.moduleManager.getModule(TeamESP.class));
-        renderModules.add(Arcadium.moduleManager.getModule(DownedESP.class));
-        renderModules.add(Arcadium.moduleManager.getModule(ItemESP.class));
-        renderModules.add(Arcadium.moduleManager.getModule(DroppedPowerUpESP.class));
-        renderModules.add(Arcadium.moduleManager.getModule(PowerupMobESP.class));
-        renderModules.add(Arcadium.moduleManager.getModule(LastMobWarning.class));
+                renderModules.add(Arcadium.moduleManager.getModule(DownedESP.class));
+                renderModules.add(Arcadium.moduleManager.getModule(DroppedPowerUpESP.class));
+                renderModules.add(Arcadium.moduleManager.getModule(LastMobWarning.class));
         renderModules.add(Arcadium.moduleManager.getModule(Chams.class));
         renderModules.add(Arcadium.moduleManager.getModule(FullBright.class));
-        renderModules.add(Arcadium.moduleManager.getModule(Tracers.class));
-        renderModules.add(Arcadium.moduleManager.getModule(BulletTrails.class));
+                renderModules.add(Arcadium.moduleManager.getModule(BulletTrails.class));
         renderModules.add(Arcadium.moduleManager.getModule(NameTags.class));
         renderModules.add(Arcadium.moduleManager.getModule(ViewClip.class));
         renderModules.add(Arcadium.moduleManager.getModule(NoHurtCam.class));

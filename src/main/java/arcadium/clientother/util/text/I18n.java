@@ -182,12 +182,25 @@ public class I18n {
         addModule("Chams", "Chams", "模型上色",
                 "Renders entities in glowing textures or solid colors through walls.",
                 "将实体渲染为纯色或者带有透视效果的发光模型，隔墙也能看清动作。");
-        addModule("Tracers", "Tracers", "位置射线",
-                "Draws straight tracer lines from screen center to entities.",
-                "从屏幕准星或底部绘制一条直线连接到实体，快速指出敌人方位。");
+        
         addModule("NameTags", "NameTags", "名牌标签",
                 "Renders enlarged, unobstructed name, health, and distance tags above entities.",
                 "在玩家和实体的头顶渲染更大、更清晰、不受遮挡的名字和血量信息。");
+        addProperty("NameTags", "Scale", "Scale", "缩放比例",
+                "Adjusts the overall rendering scale of NameTags.",
+                "调节名牌标签的整体渲染大小缩放比例。");
+        addProperty("NameTags", "Through Walls", "Through Walls", "隔墙透视",
+                "Renders NameTags through obstacles and walls.",
+                "允许名牌标签穿透方块和墙壁显示。");
+        addProperty("NameTags", "Powerup Mob", "Powerup Mob", "加成怪标识",
+                "Identifies and highlights powerup-dropping zombies with special golden tags.",
+                "根据掉落规律智能识别并高亮标记即将掉落加成道具的目标怪物。");
+        addProperty("NameTags", "Armor", "Armor", "装备显示",
+                "Renders held and equipped armor/items above the NameTag.",
+                "在名牌上方居中显示手持物品与穿戴防具。");
+        addProperty("NameTags", "Effects", "Effects", "药水状态",
+                "Renders active potion effect icons above the NameTag.",
+                "在名牌上方显示当前生效的药水效果图标。");
         addModule("HighLight", "HighLight", "目标轮廓高亮",
                 "Highlights hovered block and entity outlines with translucent fills.",
                 "高亮显示准星当前所指的目标或方块轮廓与填充面，透视隔墙亦可清晰可见。");
@@ -239,27 +252,17 @@ public class I18n {
         addModule("Radar", "Radar", "俯视雷达",
                 "2D top-down minimap radar showing nearby enemy and teammate positions.",
                 "在屏幕上显示一个 2D 雷达，俯瞰周围所有敌人的位置分布。");
-        addModule("TeamESP", "TeamESP", "队伍透视",
-                "ESP optimized for tracking teammates in chaotic battlegrounds.",
-                "专门为队友设计的透视模块，方便在混战中确认团队站位。");
-        addModule("ItemESP", "ItemESP", "掉落物透视",
-                "Highlights dropped weapons, ammo, and loot on the ground.",
-                "透视高亮地面上的掉落物、武器和道具。");
+        
+        
         addModule("DroppedPowerUpESP", "DroppedPowerUpESP", "加成透视",
                 "Renders ClickGUI-styled 3D floating tag over dropped Power-Ups with live countdown.",
                 "在地面掉落的加成道具正上方渲染与 ClickGUI 风格一致的 3D 浮空小窗口与倒计时。");
         addProperty("DroppedPowerUpESP", "Through Walls", "Through Walls", "隔墙透视",
                 "Renders the 3D tag through obstacles and walls.",
                 "允许透视穿透墙壁与障碍物显示加成小窗口。");
-        addModule("PowerupMobESP", "PowerupMobESP", "加成怪透视",
-                "Predicts and highlights the exact zombies that will drop power-ups with ClickGUI-styled 3D floating tag.",
-                "根据加成掉落规律，在即将掉落加成道具的目标僵尸头顶渲染 3D 悬浮卡片标签。");
-        addProperty("PowerupMobESP", "Predict Count", "Predict Count", "预测数量",
-                "Number of newly spawned zombies to mark as potential power-up droppers before pattern lock.",
-                "规律尚未完全锁定前，默认标记刚刷出的前几只怪为加成怪。");
-        addProperty("PowerupMobESP", "Through Walls", "Through Walls", "隔墙透视",
-                "Renders the 3D tag through obstacles and walls.",
-                "允许透视穿透墙壁与障碍物显示加成怪标签。");
+        
+        
+        
         addModule("LastMobWarning", "LastMobWarning", "留怪保护",
                 "Highlights the last surviving zombie with a 3D tag and prevents RageBot from accidentally killing it.",
                 "在当波存活的最后 1 只僵尸头顶渲染 3D 悬浮标签，并联动 RageBot 自动停火保护防止误杀切波。");

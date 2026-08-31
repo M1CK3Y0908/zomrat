@@ -23,7 +23,7 @@ import java.util.Objects;
 public class Arcadium {
     public static String name = "Arcadium";
     public static String clientName = "&7[&cArcadium&7]&r ";
-    public static String version = "0.0.2";
+    public static String version = "0.0.3";
     public static String CL_DEV = "xing_diao|M1CK3Y";
     public static String FD_DEV = "M1CK3Y|Hans";
     public static String BK_DEV = "xing_diao";
@@ -71,8 +71,7 @@ public class Arcadium {
         moduleManager.modules.put(Rage.class, new Rage());
         moduleManager.modules.put(Chams.class, new Chams());
         moduleManager.modules.put(ESP.class, new ESP());
-        moduleManager.modules.put(TeamESP.class, new TeamESP());
-        moduleManager.modules.put(DownedESP.class, new DownedESP());
+                moduleManager.modules.put(DownedESP.class, new DownedESP());
         moduleManager.modules.put(FullBright.class, new FullBright());
         moduleManager.modules.put(GuiModule.class, new GuiModule());
         moduleManager.modules.put(HUD.class, new HUD());
@@ -80,15 +79,12 @@ public class Arcadium {
         // moduleManager.modules.put(XRay.class, new XRay());
 
         moduleManager.modules.put(AutoRevive.class, new AutoRevive());
-        moduleManager.modules.put(ItemESP.class, new ItemESP());
-        moduleManager.modules.put(DroppedPowerUpESP.class, new DroppedPowerUpESP());
-        moduleManager.modules.put(PowerupMobESP.class, new PowerupMobESP());
-        moduleManager.modules.put(LastMobWarning.class, new LastMobWarning());
+                moduleManager.modules.put(DroppedPowerUpESP.class, new DroppedPowerUpESP());
+                moduleManager.modules.put(LastMobWarning.class, new LastMobWarning());
         moduleManager.modules.put(NameTags.class, new NameTags());
         moduleManager.modules.put(NoHurtCam.class, new NoHurtCam());
         moduleManager.modules.put(Radar.class, new Radar());
-        moduleManager.modules.put(Tracers.class, new Tracers());
-        moduleManager.modules.put(ViewClip.class, new ViewClip());
+                moduleManager.modules.put(ViewClip.class, new ViewClip());
         moduleManager.modules.put(BulletTrails.class, new BulletTrails());
         moduleManager.modules.put(ClientTheme.class, new ClientTheme());
         moduleManager.modules.put(FlameTrail.class, new FlameTrail());

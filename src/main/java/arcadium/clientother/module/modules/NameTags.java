@@ -3,15 +3,21 @@ package arcadium.clientother.module.modules;
 import arcadium.Arcadium;
 import arcadium.clientmisc.enums.ChatColors;
 import arcadium.clientmisc.event.EventTarget;
+import arcadium.clientmisc.event.impl.PacketEvent;
 import arcadium.clientmisc.event.impl.Render3DEvent;
+import arcadium.clientmisc.event.impl.TickEvent;
 import arcadium.clientmain.mixin.IAccessorRenderManager;
 import arcadium.clientother.module.Module;
-import arcadium.clientvisual.render.ColorUtil;
+import arcadium.clientother.property.properties.BooleanProperty;
+import arcadium.clientother.property.properties.FloatProperty;
+import arcadium.clientvisual.font.UFontRenderer;
 import arcadium.clientvisual.render.RenderUtil;
 import arcadium.clientother.util.TeamUtil;
-import arcadium.clientother.property.properties.*;
-import arcadium.clientother.property.properties.BooleanProperty;
-import arcadium.clientother.property.properties.ModeProperty;
+import arcadium.clientother.util.text.I18n;
+import arcadium.clientother.zombies.data.ZombiesHudData;
+import arcadium.clientother.zombies.data.ZombiesMap;
+import arcadium.clientother.zombies.engine.ZombiesDetectionEngine;
+import arcadium.clientother.zombies.powerups.PowerupPatternEngine;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderHelper;
@@ -19,6 +25,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.boss.EntityDragon;
 import net.minecraft.entity.boss.EntityWither;
+import net.minecraft.entity.item.EntityArmorStand;
 import net.minecraft.entity.monster.*;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.passive.EntityBat;
@@ -27,19 +34,19 @@ import net.minecraft.entity.passive.EntityVillager;
 import net.minecraft.entity.passive.EntityWolf;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.play.server.S02PacketChat;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
-import net.minecraft.scoreboard.Score;
-import net.minecraft.scoreboard.ScoreObjective;
-import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import org.apache.commons.lang3.StringUtils;
 import org.lwjgl.opengl.GL11;
 
-import java.awt.*;
+import java.awt.Color;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
@@ -48,38 +55,136 @@ public class NameTags extends Module {
     private static final Minecraft mc = Minecraft.getMinecraft();
     private static final DecimalFormat healthFormatter = new DecimalFormat("0.0", new DecimalFormatSymbols(Locale.US));
 
-    public final FloatProperty scale = new FloatProperty("scale", 1.0F, 0.5F, 2.0F);
-    public final BooleanProperty autoScale = new BooleanProperty("auto-scale", true);
-    public final PercentProperty backgroundOpacity = new PercentProperty("background", 25);
-    public final BooleanProperty shadow = new BooleanProperty("shadow", true);
-    public final ModeProperty distanceMode = new ModeProperty("distance", 0, new String[]{"NONE", "DEFAULT", "VAPE"});
-    public final ModeProperty healthMode = new ModeProperty("health", 2, new String[]{"NONE", "HP", "HEARTS", "TAB"});
-    public final BooleanProperty armor = new BooleanProperty("armor", true);
-    public final BooleanProperty effects = new BooleanProperty("effects", true);
-    public final BooleanProperty players = new BooleanProperty("players", true);
-    public final BooleanProperty friends = new BooleanProperty("friends", true);
-    public final BooleanProperty enemies = new BooleanProperty("enemies", true);
-    public final BooleanProperty bossees = new BooleanProperty("bosses", false);
-    public final BooleanProperty mobs = new BooleanProperty("mobs", false);
-    public final BooleanProperty creepers = new BooleanProperty("creepers", false);
-    public final BooleanProperty endermans = new BooleanProperty("endermen", false);
-    public final BooleanProperty blazes = new BooleanProperty("blazes", false);
-    public final BooleanProperty animals = new BooleanProperty("animals", false);
-    public final BooleanProperty self = new BooleanProperty("self", true);
-    public final BooleanProperty bots = new BooleanProperty("bots", false);
+    // 精简后的核心控制选项
+    public final FloatProperty scale = new FloatProperty("Scale", 1.0F, 0.5F, 2.0F);
+    public final BooleanProperty throughWalls = new BooleanProperty("Through Walls", true);
+    public final BooleanProperty powerupMob = new BooleanProperty("Powerup Mob", true);
+    public final BooleanProperty armor = new BooleanProperty("Armor", true);
+    public final BooleanProperty effects = new BooleanProperty("Effects", true);
+
+    // 加成怪检测追踪列表与状态
+    private final List<Integer> trackedMobIds = Collections.synchronizedList(new ArrayList<>());
+    private int currentTrackedRound = 0;
+    private boolean startCollecting = true;
 
     public NameTags() {
         super("NameTags", false);
     }
 
+    @EventTarget
+    public void onTick(TickEvent event) {
+        if (mc.theWorld == null || mc.thePlayer == null) {
+            trackedMobIds.clear();
+            startCollecting = true;
+            return;
+        }
+
+        ZombiesHudData data = ZombiesDetectionEngine.getInstance().getHudData();
+        if (!data.inZombiesGame || !powerupMob.getValue()) {
+            trackedMobIds.clear();
+            return;
+        }
+
+        // 监测切波重置收集状态
+        if (data.currentRound != currentTrackedRound) {
+            currentTrackedRound = data.currentRound;
+            trackedMobIds.clear();
+            startCollecting = true;
+        }
+
+        // 移除已死亡实体
+        trackedMobIds.removeIf(id -> {
+            Entity ent = mc.theWorld.getEntityByID(id);
+            return ent == null || ent.isDead || (ent instanceof EntityLivingBase && ((EntityLivingBase) ent).getHealth() <= 0);
+        });
+    }
+
+    @EventTarget
+    public void onEntityJoinWorld(EntityJoinWorldEvent event) {
+        if (!isEnabled() || !powerupMob.getValue() || mc.theWorld == null || mc.thePlayer == null) return;
+
+        Entity entity = event.entity;
+        if (!(entity instanceof EntityLivingBase) || entity.equals(mc.thePlayer) || entity instanceof EntityPlayer || entity instanceof EntityArmorStand) {
+            return;
+        }
+
+        ZombiesHudData data = ZombiesDetectionEngine.getInstance().getHudData();
+        if (!data.inZombiesGame) return;
+
+        EntityLivingBase mob = (EntityLivingBase) entity;
+
+        // 过滤非有效僵尸末日敌怪实体
+        if (!isValidZombieMob(mob, data.map)) return;
+
+        if (startCollecting) {
+            int incoming = PowerupPatternEngine.getInstance().getIncomingPowerups(data.currentRound);
+            int targetLimit;
+            if (PowerupPatternEngine.getInstance().isPatternEmpty()) {
+                targetLimit = data.currentRound == 1 ? 1 : 2;
+            } else {
+                targetLimit = incoming > 0 ? incoming : 0;
+            }
+
+            if (targetLimit > 0 && trackedMobIds.size() < targetLimit) {
+                if (!trackedMobIds.contains(mob.getEntityId())) {
+                    trackedMobIds.add(mob.getEntityId());
+                }
+            }
+
+            if (trackedMobIds.size() >= targetLimit && targetLimit > 0) {
+                startCollecting = false;
+            }
+        }
+    }
+
+    @EventTarget
+    public void onPacket(PacketEvent event) {
+        if (!isEnabled() || !powerupMob.getValue() || mc.theWorld == null) return;
+
+        // 捕获拾取加成聊天消息，自动校准 Pattern 规律
+        if (event.getPacket() instanceof S02PacketChat) {
+            S02PacketChat chatPacket = (S02PacketChat) event.getPacket();
+            String unformatted = chatPacket.getChatComponent().getUnformattedText();
+            ZombiesHudData data = ZombiesDetectionEngine.getInstance().getHudData();
+
+            if (data.inZombiesGame && data.currentRound > 0) {
+                PowerupPatternEngine.getInstance().onPowerupActivated(unformatted, data.currentRound, data.map);
+            }
+        }
+    }
+
+    private boolean isValidZombieMob(EntityLivingBase entity, ZombiesMap map) {
+        if (entity instanceof EntityZombie ||
+                entity instanceof EntitySlime ||
+                entity instanceof EntityWolf ||
+                entity instanceof EntityWitch ||
+                entity instanceof EntityEndermite ||
+                entity instanceof EntityCreeper ||
+                entity instanceof EntityBlaze ||
+                entity instanceof EntitySkeleton ||
+                entity instanceof EntityGhast ||
+                entity instanceof EntityIronGolem ||
+                entity instanceof EntitySilverfish ||
+                entity instanceof EntityGiantZombie ||
+                entity instanceof EntityCaveSpider ||
+                entity instanceof EntityMagmaCube ||
+                (entity instanceof EntityGuardian && entity.getMaxHealth() > 30)) {
+
+            if (entity instanceof EntityWolf && map == ZombiesMap.ALIEN_ARCADIUM && entity.getDistanceSq(-16.5, 72, -0.5) <= 36) {
+                return false;
+            }
+            return true;
+        }
+        return false;
+    }
+
     public boolean shouldRenderTags(EntityLivingBase entityLivingBase) {
-        if (entityLivingBase == null || entityLivingBase.deathTime > 0) {
+        if (entityLivingBase == null || entityLivingBase.deathTime > 0 || entityLivingBase.isDead || entityLivingBase.getHealth() <= 0) {
             return false;
         } else if (mc.getRenderViewEntity() != null && mc.getRenderViewEntity().getDistanceToEntity(entityLivingBase) > 512.0F) {
             return false;
         } else if (entityLivingBase instanceof EntityPlayer) {
             EntityPlayer player = (EntityPlayer) entityLivingBase;
-            // 排除 FreeCam 的虚拟相机替身
             if (FreeCam.cameraEntity != null && player == FreeCam.cameraEntity) {
                 return false;
             }
@@ -89,47 +194,30 @@ public class NameTags extends Module {
                 boolean inFreeCam = (freeCam != null && freeCam.isEnabled());
                 boolean inFreeLook = (FreeLook.active);
                 boolean inThirdPerson = (mc.gameSettings != null && mc.gameSettings.thirdPersonView != 0);
-
-                if (inFreeCam || inFreeLook || inThirdPerson) {
-                    return this.self.getValue();
-                }
-                return false;
-            } else {
-                if (TeamUtil.isBot(player)) {
-                    return this.bots.getValue();
-                } else if (TeamUtil.isFriend(player)) {
-                    return this.friends.getValue();
-                } else {
-                    return TeamUtil.isTarget(player) ? this.enemies.getValue() : this.players.getValue();
-                }
+                return inFreeCam || inFreeLook || inThirdPerson;
             }
-        } else if (entityLivingBase instanceof EntityDragon || entityLivingBase instanceof EntityWither) {
-            return !entityLivingBase.isInvisible() && (this.bossees.getValue() || this.mobs.getValue());
-        } else if (entityLivingBase instanceof EntityCreeper) {
-            return this.creepers.getValue() || this.mobs.getValue();
-        } else if (entityLivingBase instanceof EntityEnderman) {
-            return this.endermans.getValue() || this.mobs.getValue();
-        } else if (entityLivingBase instanceof EntityBlaze) {
-            return this.blazes.getValue() || this.mobs.getValue();
-        } else if (isMobEntity(entityLivingBase)) {
-            return this.mobs.getValue() || arcadium.clientother.zombies.engine.ZombiesDetectionEngine.getInstance().getHudData().inZombiesGame;
-        } else {
-            return (entityLivingBase instanceof EntityAnimal
-                    || entityLivingBase instanceof EntityBat
-                    || entityLivingBase instanceof EntitySquid
-                    || entityLivingBase instanceof EntityVillager) && this.animals.getValue();
+            return true;
         }
+        return true;
     }
 
     private boolean isMobEntity(EntityLivingBase entity) {
         return entity instanceof EntityMob || entity instanceof EntitySlime || entity instanceof EntityIronGolem ||
                entity instanceof EntityWolf || entity instanceof EntityGhast || entity instanceof EntityGiantZombie ||
-               entity instanceof EntitySilverfish || entity instanceof EntityEndermite;
+               entity instanceof EntitySilverfish || entity instanceof EntityEndermite || entity instanceof EntityMagmaCube;
     }
 
     @EventTarget
     public void onRender(Render3DEvent event) {
         if (!this.isEnabled()) return;
+
+        UFontRenderer font = Arcadium.fontManager != null ? Arcadium.fontManager.getFont(16) : null;
+        if (font == null) return;
+
+        IAccessorRenderManager rm = (IAccessorRenderManager) mc.getRenderManager();
+        if (rm == null) return;
+
+        int themeColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), 0);
 
         List<Entity> entityList = TeamUtil.getLoadedEntitiesSorted();
         for (Entity entity : entityList) {
@@ -158,7 +246,7 @@ public class NameTags extends Module {
                 // 1. 先对 Minecraft 游戏 IGN 名字进行假名替换
                 teamName = NameHider.formatPlayerName(player, teamName);
 
-                // 2. 拼装云端同步身份标识（保持真实云端用户名，不被 NameHider 替换覆盖）
+                // 2. 拼装云端同步身份标识
                 if (syncUsername != null && !syncUsername.isEmpty()) {
                     String role = syncRole != null ? syncRole : "User";
                     String prefix;
@@ -175,46 +263,32 @@ public class NameTags extends Module {
 
             if (StringUtils.isBlank(EnumChatFormatting.getTextWithoutFormattingCodes(teamName))) continue;
 
-            double x = RenderUtil.lerpDouble(entity.posX, entity.lastTickPosX, event.getPartialTicks())
-                    - ((IAccessorRenderManager) mc.getRenderManager()).getRenderPosX();
-            double y = RenderUtil.lerpDouble(entity.posY, entity.lastTickPosY, event.getPartialTicks())
-                    - ((IAccessorRenderManager) mc.getRenderManager()).getRenderPosY()
-                    + (double) entity.getEyeHeight();
-            double z = RenderUtil.lerpDouble(entity.posZ, entity.lastTickPosZ, event.getPartialTicks())
-                    - ((IAccessorRenderManager) mc.getRenderManager()).getRenderPosZ();
             double distance = mc.getRenderViewEntity() != null ? mc.getRenderViewEntity().getDistanceToEntity(entity) : 0.0;
+            if (distance > 128.0) continue;
+
+            double x = RenderUtil.lerpDouble(entity.posX, entity.lastTickPosX, event.getPartialTicks()) - rm.getRenderPosX();
+            double yOffset = entity instanceof EntityPlayer ? (entity.height + (entity.isSneaking() ? 0.35 : 0.45)) : (entity.height + 0.35);
+            double y = RenderUtil.lerpDouble(entity.posY, entity.lastTickPosY, event.getPartialTicks()) - rm.getRenderPosY() + yOffset;
+            double z = RenderUtil.lerpDouble(entity.posZ, entity.lastTickPosZ, event.getPartialTicks()) - rm.getRenderPosZ();
 
             GlStateManager.pushMatrix();
-            GlStateManager.translate(x, y + (entity.isSneaking() ? 0.225 : 0.4), z);
+            GlStateManager.translate(x, y, z);
 
-            // 完美对齐 FreeLook 与 FreeCam 真实相机朝向
+            // 强制对齐相机视角 (Billboard)
             float viewY = (FreeLook.active ? FreeLook.cameraYaw : mc.getRenderManager().playerViewY);
             float viewX = (FreeLook.active ? FreeLook.cameraPitch : mc.getRenderManager().playerViewX);
-            GlStateManager.rotate(viewY * -1.0F, 0.0F, 1.0F, 0.0F);
-            float view = mc.gameSettings.thirdPersonView == 2 ? -1.0F : 1.0F;
-            GlStateManager.rotate(viewX, view, 0.0F, 0.0F);
+            GlStateManager.rotate(-viewY, 0.0F, 1.0F, 0.0F);
+            float view = (mc.gameSettings.thirdPersonView == 2 ? -1.0F : 1.0F);
+            GlStateManager.rotate(viewX * view, 1.0F, 0.0F, 0.0F);
 
-            double scale = Math.pow(Math.min(Math.max(this.autoScale.getValue() ? distance : 0.0, 6.0), 128.0), 0.75) * 0.0075;
-            GlStateManager.scale(-scale * (double) this.scale.getValue(), -scale * (double) this.scale.getValue(), 1.0);
+            // 距离自适应缩放 (与加成怪/留怪提示公式 100% 一致)
+            double scaleFactor = Math.pow(Math.min(Math.max(distance, 4.0), 96.0), 0.75) * 0.0055 * (double) this.scale.getValue();
+            GlStateManager.scale(-scaleFactor, -scaleFactor, 1.0);
 
-            // 彻底隔离并初始化纯净 OpenGL 渲染状态，防止变灰与遮罩污染
-            GlStateManager.disableLighting();
-            GlStateManager.enableBlend();
-            GlStateManager.tryBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
-            GlStateManager.enableTexture2D();
-            GlStateManager.depthMask(false);
-            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            // 格式化距离文本
+            String distanceText = String.format("&7%dm&r ", (int) distance);
 
-            String distanceText = "";
-            switch (this.distanceMode.getValue()) {
-                case 1:
-                    distanceText = String.format("&7%dm&r ", (int) distance);
-                    break;
-                case 2:
-                    distanceText = String.format("&a[&f%d&a]&r ", (int) distance);
-                    break;
-            }
-
+            // 格式化血量
             float health = living.getHealth();
             float absorption = living.getAbsorptionAmount();
             float max = living.getMaxHealth();
@@ -225,35 +299,14 @@ public class NameTags extends Module {
             else if (percent < 0.5f) healColor = "&6";
             else if (percent < 0.75f) healColor = "&e";
 
-            String healText = "";
-            switch (this.healthMode.getValue()) {
-                case 1:
-                    healText = String.format(" %s%d%s", healColor, (int) health, absorption > 0.0F ? String.format(" &6%d&r", (int) absorption) : "&r");
-                    break;
-                case 2:
-                    healText = String.format(
-                            " %s%s%s",
-                            healColor,
-                            healthFormatter.format((double) health / 2.0),
-                            absorption > 0.0F ? String.format(" &6%s&r", healthFormatter.format((double) absorption / 2.0)) : "&r"
-                    );
-                    break;
-                case 3:
-                    if (entity instanceof EntityPlayer) {
-                        Scoreboard scoreboard = mc.theWorld.getScoreboard();
-                        if (scoreboard != null) {
-                            ScoreObjective objective = scoreboard.getObjectiveInDisplaySlot(2);
-                            if (objective != null) {
-                                Score score = scoreboard.getValueFromObjective(entity.getName(), objective);
-                                if (score != null) {
-                                    healText = String.format(" &e%d&r", score.getScorePoints());
-                                }
-                            }
-                        }
-                    }
-                    break;
-            }
+            String healText = String.format(
+                    " %s%s%s",
+                    healColor,
+                    healthFormatter.format((double) health / 2.0),
+                    absorption > 0.0F ? String.format(" &6%s&r", healthFormatter.format((double) absorption / 2.0)) : "&r"
+            );
 
+            // 僵尸末日胜场徽章
             String zombiesBadge = "";
             if (entity instanceof EntityPlayer && arcadium.clientother.zombies.engine.ZombiesDetectionEngine.getInstance().getHudData().inZombiesGame) {
                 arcadium.clientother.zombies.api.HypixelZombiesApiHelper.ZombiesPlayerStats zStats =
@@ -265,42 +318,82 @@ public class NameTags extends Module {
                 }
             }
 
-            String color = ChatColors.formatColor(distanceText + teamName + zombiesBadge + healText);
-            int width = arcadium.Arcadium.fontManager.getFont(18).getStringWidth(color);
+            // 加成怪标识检测
+            boolean isPowerup = powerupMob.getValue() && trackedMobIds.contains(entity.getEntityId());
+            String powerupBadge = isPowerup ? (I18n.isChinese() ? " &6[加成怪]&r" : " &6[POWERUP MOB]&r") : "";
 
-            // 绘制半透明底色背景
-            if (this.backgroundOpacity.getValue() > 0) {
-                Color bgColor = !entity.isSneaking() && !entity.isInvisible()
-                        ? new Color(0.0F, 0.0F, 0.0F, (float) this.backgroundOpacity.getValue() / 100.0F)
-                        : new Color(0.33F, 0.0F, 0.33F, (float) this.backgroundOpacity.getValue() / 100.0F);
-                RenderUtil.enableRenderState();
-                RenderUtil.drawRect(
-                        (float) (-width) / 2.0F - 2.0F,
-                        (float) (-arcadium.Arcadium.fontManager.getFont(18).getHeight()) - 2.0F,
-                        (float) width / 2.0F + 2.0F,
-                        this.shadow.getValue() ? 1.0F : 0.0F,
-                        bgColor.getRGB()
-                );
-                RenderUtil.disableRenderState();
+            String fullFormatted = ChatColors.formatColor(distanceText + teamName + powerupBadge + zombiesBadge + healText);
+            int textW = font.getStringWidth(fullFormatted);
+
+            // =========================================================================
+            // 风格写死：与加成怪/留怪卡片 100% 一致 (ClickGUI 工业风暗黑微光卡片)
+            // =========================================================================
+            int padX = 7;
+            int padY = 4;
+            float cardW = textW + padX * 2;
+            float cardH = font.getHeight() + padY * 2;
+            float halfW = cardW / 2.0f;
+            float halfH = cardH / 2.0f;
+
+            // 顶部条高亮颜色与边框判定
+            int topBarColor = themeColor;
+            int borderColor = new Color(255, 255, 255, 25).getRGB();
+
+            if (isPowerup) {
+                topBarColor = new Color(255, 180, 20).getRGB(); // 加成怪高亮金黄
+                borderColor = topBarColor;
+            } else if (entity instanceof EntityPlayer) {
+                EntityPlayer p = (EntityPlayer) entity;
+                if (TeamUtil.isFriend(p)) {
+                    topBarColor = Arcadium.friendManager.getColor().getRGB();
+                    borderColor = topBarColor;
+                } else if (TeamUtil.isTarget(p)) {
+                    topBarColor = Arcadium.targetManager.getColor().getRGB();
+                    borderColor = topBarColor;
+                }
+            } else if (entity instanceof EntityDragon || entity instanceof EntityWither) {
+                topBarColor = new Color(180, 50, 220).getRGB(); // Boss 紫色
+            } else if (isMobEntity(living)) {
+                topBarColor = new Color(255, 75, 75).getRGB();   // 敌怪红
+            } else if (entity instanceof EntityAnimal || entity instanceof EntityVillager) {
+                topBarColor = new Color(80, 210, 80).getRGB();   // 被动生物绿
             }
 
-            // 绘制文字内容（确保使用纯白基色叠加格式化颜色，绝不变灰）
-            GlStateManager.disableDepth();
+            // 1. GL 状态初始化与深度隔离
+            GlStateManager.disableLighting();
             GlStateManager.enableBlend();
             GlStateManager.tryBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
+
+            if (this.throughWalls.getValue()) {
+                GlStateManager.disableDepth();
+                GlStateManager.depthMask(false);
+            }
+
+            // 2. 绘制纯色暗黑卡片与边框：必须显式禁用 2D 纹理与背面剔除，杜绝闪烁与变透明
+            GlStateManager.disableTexture2D();
+            GlStateManager.disableCull();
+
+            // 2.1 ClickGUI 风格暗黑半透明底色卡片
+            RenderUtil.drawRect(-halfW, -halfH, halfW, halfH, new Color(20, 20, 20, 220).getRGB());
+
+            // 2.2 顶部高亮线条 (严格联动主题/状态)
+            RenderUtil.drawRect(-halfW, -halfH, halfW, -halfH + 2.0f, topBarColor);
+
+            // 2.3 微弱外轮廓边框
+            RenderUtil.drawRect(-halfW, -halfH, -halfW + 1.0f, halfH, borderColor);
+            RenderUtil.drawRect(halfW - 1.0f, -halfH, halfW, halfH, borderColor);
+            RenderUtil.drawRect(-halfW, halfH - 1.0f, halfW, halfH, borderColor);
+
+            // 3. 恢复 2D 纹理用于绘制清晰文字与装备
+            GlStateManager.enableTexture2D();
+            GlStateManager.enableCull();
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 
-            arcadium.Arcadium.fontManager.getFont(18).drawString(
-                    color,
-                    (float) (-width) / 2.0F,
-                    (float) (-arcadium.Arcadium.fontManager.getFont(18).getHeight()),
-                    0xFFFFFFFF,
-                    this.shadow.getValue()
-            );
-            GlStateManager.enableDepth();
+            // 3.1 文字居中渲染 (纯净白色基底 + 格式化颜色代码)
+            font.drawString(fullFormatted, -halfW + padX, -halfH + padY + 1.0f, 0xFFFFFFFF, true);
 
-            // 绘制装备（玩家与穿戴装备的怪物统一渲染）
-            int height = arcadium.Arcadium.fontManager.getFont(18).getHeight() + 2;
+            // 3.2 装备渲染 (居中于卡片上方)
+            int extraHeight = (int) halfH + 2;
             if (this.armor.getValue()) {
                 ArrayList<ItemStack> renderingItems = new ArrayList<>();
                 for (int i = 4; i >= 0; i--) {
@@ -317,10 +410,9 @@ public class NameTags extends Module {
                 if (!renderingItems.isEmpty()) {
                     int offset = renderingItems.size() * -8;
                     for (int i = 0; i < renderingItems.size(); i++) {
-                        RenderUtil.renderItemInGUI(renderingItems.get(i), offset + i * 16, -height - 16);
+                        RenderUtil.renderItemInGUI(renderingItems.get(i), offset + i * 16, -extraHeight - 16);
                     }
-                    height += 16;
-                    // 物品渲染后重置 GL 状态
+                    extraHeight += 16;
                     RenderHelper.disableStandardItemLighting();
                     GlStateManager.disableLighting();
                     GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
@@ -329,49 +421,35 @@ public class NameTags extends Module {
                 }
             }
 
-            if (entity instanceof EntityPlayer) {
-                if (this.effects.getValue()) {
-                    List<PotionEffect> effects = ((EntityPlayer) entity)
-                            .getActivePotionEffects()
-                            .stream()
-                            .filter(potionEffect -> Potion.potionTypes[potionEffect.getPotionID()].hasStatusIcon())
-                            .collect(Collectors.toList());
-                    if (!effects.isEmpty()) {
-                        GlStateManager.pushMatrix();
-                        GlStateManager.scale(0.5F, 0.5F, 1.0F);
-                        int offset = effects.size() * -9;
-                        for (int i = 0; i < effects.size(); i++) {
-                            RenderUtil.renderPotionEffect(effects.get(i), offset + i * 18, -(height * 2) - 18);
-                        }
-                        GlStateManager.popMatrix();
-                        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-                        GlStateManager.enableTexture2D();
-                        GlStateManager.enableBlend();
+            // 3.3 药水效果图标渲染
+            if (entity instanceof EntityPlayer && this.effects.getValue()) {
+                List<PotionEffect> effects = ((EntityPlayer) entity)
+                        .getActivePotionEffects()
+                        .stream()
+                        .filter(potionEffect -> Potion.potionTypes[potionEffect.getPotionID()].hasStatusIcon())
+                        .collect(Collectors.toList());
+                if (!effects.isEmpty()) {
+                    GlStateManager.pushMatrix();
+                    GlStateManager.scale(0.5F, 0.5F, 1.0F);
+                    int offset = effects.size() * -9;
+                    for (int i = 0; i < effects.size(); i++) {
+                        RenderUtil.renderPotionEffect(effects.get(i), offset + i * 18, -(extraHeight * 2) - 18);
                     }
-                }
-                if (TeamUtil.isFriend((EntityPlayer) entity)) {
-                    RenderUtil.enableRenderState();
-                    float x1 = (float) (-width) / 2.0F - 2.0F;
-                    float yTop = (float) (-arcadium.Arcadium.fontManager.getFont(18).getHeight()) - 2.0F;
-                    float x2 = (float) width / 2.0F + 2.0F;
-                    float yBottom = this.shadow.getValue() ? 1.0F : 0.0F;
-                    int friendColor = Arcadium.friendManager.getColor().getRGB();
-                    RenderUtil.drawOutlineRect(x1, yTop, x2, yBottom, 1.5F, 0, friendColor);
-                    RenderUtil.disableRenderState();
-                } else if (TeamUtil.isTarget((EntityPlayer) entity)) {
-                    RenderUtil.enableRenderState();
-                    float x1 = (float) (-width) / 2.0F - 2.0F;
-                    float yTop = (float) (-arcadium.Arcadium.fontManager.getFont(18).getHeight()) - 2.0F;
-                    float x2 = (float) width / 2.0F + 2.0F;
-                    float yBottom = this.shadow.getValue() ? 1.0F : 0.0F;
-                    int targetColor = Arcadium.targetManager.getColor().getRGB();
-                    RenderUtil.drawOutlineRect(x1, yTop, x2, yBottom, 1.5F, 0, targetColor);
-                    RenderUtil.disableRenderState();
+                    GlStateManager.popMatrix();
+                    GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+                    GlStateManager.enableTexture2D();
+                    GlStateManager.enableBlend();
                 }
             }
 
-            GlStateManager.depthMask(true);
-            GlStateManager.enableDepth();
+            // 4. 彻底还原 GL 状态
+            if (this.throughWalls.getValue()) {
+                GlStateManager.depthMask(true);
+                GlStateManager.enableDepth();
+            }
+
+            GlStateManager.disableBlend();
+            GlStateManager.enableLighting();
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.popMatrix();
         }
