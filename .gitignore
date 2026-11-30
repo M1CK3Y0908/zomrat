@@ -34,7 +34,7 @@ build
 # Obfuscation & dev tooling (local only)
 allatori*.xml
 allatori-log.xml
-arcadium.zkm
+zomrat.zkm
 BytecodeVM*.jar
 cfr.jar
 bytecodevm_config.json
