@@ -52,23 +52,8 @@ public abstract class MixinMinecraft {
         boolean loggedIn = arcadium.clientmisc.backend.WebClient.isLoggedIn;
         System.out.println("[Arcadium] WebClient.isLoggedIn = " + loggedIn);
         if (!loggedIn) {
-            System.out.println("[Arcadium] Not logged in, launching native auth GUI...");
-            arcadium.clientmisc.backend.NativeGuard.showNativeLoginAndAuth(arcadium.Arcadium.version);
-            
-            // Sync Native info back to Java for UI rendering
-            arcadium.clientmisc.backend.WebClient.currentUid = arcadium.clientmisc.backend.NativeGuard.getCurrentUid();
-            arcadium.clientmisc.backend.WebClient.currentPoints = arcadium.clientmisc.backend.NativeGuard.getCurrentPoints();
-            arcadium.clientmisc.backend.WebClient.currentUsername = arcadium.clientmisc.backend.NativeGuard.getCurrentUsername();
-            arcadium.clientmisc.backend.WebClient.currentRole = arcadium.clientmisc.backend.NativeGuard.getUserRole();
-            arcadium.clientmisc.backend.WebClient.isLoggedIn = true;
-            arcadium.clientmisc.backend.WebClient.currentToken = arcadium.clientmisc.backend.NativeGuard.getAuthToken();
-            arcadium.clientmisc.backend.WsClient.connectToServer();
-            
-            // Fetch avatar asynchronously
-            arcadium.clientmisc.backend.WebClient.currentAvatarPath = arcadium.clientmisc.backend.NativeGuard.getCurrentAvatarPath();
-            arcadium.clientmisc.backend.WebClient.fetchAvatarAsync(arcadium.clientmisc.backend.WebClient.currentAvatarPath);
-            
-            System.out.println("[Arcadium] Native Auth GUI returned, login complete. UID=" + arcadium.clientmisc.backend.WebClient.currentUid);
+            System.out.println("[Arcadium] Starting local offline session...");
+            arcadium.clientmisc.backend.WebClient.initSession();
         }
     }
 
@@ -88,13 +73,8 @@ public abstract class MixinMinecraft {
             at = {@At("HEAD")}
     )
     private void runTick(CallbackInfo callbackInfo) {
-        if (arcadium.clientmisc.backend.NativeGuard.isLoaded()) {
-            long token = arcadium.clientmisc.backend.NativeGuard.getValidationToken();
-            if (token == 0) {
-                System.out.println("[Arcadium] Token is 0, halting JVM!");
-                // Heartbeat failed! Kill process!
-                Runtime.getRuntime().halt(0);
-            }
+        if (!arcadium.clientmisc.backend.WebClient.isSessionValid()) {
+            arcadium.clientmisc.backend.WebClient.initSession();
         }
         if (this.theWorld != null && this.thePlayer != null) {
             EventManager.call(new TickEvent(EventType.PRE));

@@ -2,9 +2,9 @@ import org.apache.commons.lang3.SystemUtils
 plugins {
     idea
     java
-    id("gg.essential.loom") version "0.10.0.+"
+    id("gg.essential.loom") version "0.10.0.5"
     id("dev.architectury.architectury-pack200") version "0.1.3"
-    id("com.github.johnrengelman.shadow") version "8.1.1"
+    id("com.github.johnrengelman.shadow") version "7.1.2"
 }
 //Constants:
 val baseGroup: String by project
@@ -23,7 +23,6 @@ loom {
     log4jConfigs.from(file("log4j2.xml"))
     launchConfigs {
         "client" {
-            // If you don't want mixins, remove these lines
             property("mixin.debug", "true")
             arg("--tweakClass", "org.spongepowered.asm.launch.MixinTweaker")
         }
@@ -31,7 +30,6 @@ loom {
     runConfigs {
         "client" {
             if (SystemUtils.IS_OS_MAC_OSX) {
-                // This argument causes a crash on macOS
                 vmArgs.remove("-XstartOnFirstThread")
             }
         }
@@ -77,16 +75,20 @@ dependencies {
     // If you don't want to log in with your real minecraft account, remove this line
     runtimeOnly("me.djtheredstoner:DevAuth-forge-legacy:1.2.1")
     
-    // WebSocket Client for IRC and Sync
-    shadowImpl("org.java-websocket:Java-WebSocket:1.5.3")
     
     // Lua Scripting Engine
     shadowImpl("org.luaj:luaj-jse:3.0.1")
     compileOnly("org.apache.bcel:bcel:6.5.0")
+    compileOnly("org.slf4j:slf4j-api:1.7.25")
 }
 // Tasks:
 tasks.withType(JavaCompile::class) {
     options.encoding = "UTF-8"
+}
+System.getenv("ARCADIUM_GAME_JAVA")?.takeIf { it.isNotBlank() }?.let { gameJava ->
+    tasks.named<JavaExec>("runClient") {
+        executable = gameJava
+    }
 }
 tasks.withType(org.gradle.jvm.tasks.Jar::class) {
     archiveBaseName.set(jarName)

@@ -13,8 +13,6 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -312,46 +310,13 @@ public class CosmeticsManager {
 
     private BufferedImage fetchImage(String pathOrUrl, String subfolder, String username, long updatedAt) {
         if (pathOrUrl == null || pathOrUrl.isEmpty()) return null;
-
-        String fullUrl = pathOrUrl;
-        if (pathOrUrl.startsWith("/")) {
-            String base = WebClient.API_BASE;
-            if (base.endsWith("/api")) {
-                base = base.substring(0, base.length() - 4);
-            }
-            fullUrl = base + pathOrUrl;
-        }
-
         File localCacheFile = new File(new File(cacheDir, subfolder), (username != null ? username : "unknown") + "_" + updatedAt + ".png");
-        if (localCacheFile.exists() && localCacheFile.length() > 0) {
-            try (InputStream in = new FileInputStream(localCacheFile)) {
-                return ImageIO.read(in);
-            } catch (Exception ignored) {}
+        if (!localCacheFile.exists() || localCacheFile.length() <= 0) return null;
+        try (InputStream in = new FileInputStream(localCacheFile)) {
+            return ImageIO.read(in);
+        } catch (Exception ignored) {
+            return null;
         }
-
-        try {
-            URL url = new URL(fullUrl);
-            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-            conn.setRequestMethod("GET");
-            conn.setConnectTimeout(6000);
-            conn.setReadTimeout(6000);
-            conn.setRequestProperty("User-Agent", "ArcadiumClient/1.0");
-
-            if (conn.getResponseCode() == 200) {
-                try (InputStream in = conn.getInputStream(); FileOutputStream out = new FileOutputStream(localCacheFile)) {
-                    byte[] buffer = new byte[4096];
-                    int len;
-                    while ((len = in.read(buffer)) != -1) {
-                        out.write(buffer, 0, len);
-                    }
-                }
-                try (InputStream in = new FileInputStream(localCacheFile)) {
-                    return ImageIO.read(in);
-                }
-            }
-        } catch (Exception e) {
-            // e.printStackTrace();
-        }
-        return null;
     }
+
 }

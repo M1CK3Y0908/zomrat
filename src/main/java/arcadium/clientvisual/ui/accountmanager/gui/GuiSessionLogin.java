@@ -1,7 +1,5 @@
 package arcadium.clientvisual.ui.accountmanager.gui;
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import arcadium.clientvisual.ui.accountmanager.auth.SessionManager;
 import arcadium.clientother.module.modules.ClientTheme;
 import net.minecraft.client.gui.GuiButton;
@@ -9,13 +7,10 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.util.Session;
-import org.apache.commons.io.IOUtils;
 import org.lwjgl.input.Keyboard;
 
 import java.awt.*;
 import java.io.IOException;
-import java.net.HttpURLConnection;
-import java.net.URL;
 
 /*
  * This file is derived from https://github.com/ksyzov/AccountManager.
@@ -123,25 +118,12 @@ public class GuiSessionLogin extends GuiScreen {
                         return;
                     }
                 } else {
-                    HttpURLConnection c = (HttpURLConnection) new URL("https://api.minecraftservices.com/minecraft/profile/").openConnection();
-                    c.setRequestProperty("Content-type", "application/json");
-                    c.setRequestProperty("Authorization", "Bearer " + session);
-                    c.setDoOutput(true);
-
-                    JsonObject json = new JsonParser().parse(IOUtils.toString(c.getInputStream())).getAsJsonObject();
-                    username = json.get("name").getAsString();
-                    uuid = json.get("id").getAsString();
-                    token = session;
+                    status = "§cOffline mode requires IGN:UUID:Token format.";
+                    return;
                 }
 
                 SessionManager.set(new Session(username, uuid, token, "mojang"));
                 mc.displayGuiScreen(previousScreen);
-            } catch (IOException ioException) {
-                if (ioException.getMessage() != null && ioException.getMessage().contains("401")) {
-                    status = "§cError: Invalid session/token.";
-                } else {
-                    status = "§cNetwork Error: " + ioException.getMessage();
-                }
             } catch (Exception e) {
                 status = "§cError: Failed to set session.";
             }

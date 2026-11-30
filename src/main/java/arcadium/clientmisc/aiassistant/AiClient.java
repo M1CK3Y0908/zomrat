@@ -6,13 +6,6 @@ import com.google.gson.JsonParser;
 import arcadium.clientother.util.text.ChatUtil;
 import net.minecraft.client.Minecraft;
 
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -23,8 +16,8 @@ public class AiClient {
     private static final Minecraft mc = Minecraft.getMinecraft();
 
     // --- 硬编码配置区域 ---
-    public static String API_KEY = "sk-2c20a5acf0bc454aaf301f7cf65436c5"; // 您的 DeepSeek API Key
-    public static final String API_URL = "https://api.deepseek.com/chat/completions";
+    public static String API_KEY = "";
+    public static final String API_URL = "offline://disabled";
     public static final String MODEL = "deepseek-chat"; // 或 deepseek-reasoner
 
     // --- Hypixel Zombies「雌小鬼妹妹 AI 助手」完整 3160 行无删减 System Prompt 直接硬编码在下方 ---
@@ -53,125 +46,10 @@ PROMPT_PART_3;
     }
 
     public static void ask(String question, boolean attachContext) {
-        if (API_KEY == null || API_KEY.trim().isEmpty() || API_KEY.startsWith("sk-xxxx")) {
-            ChatUtil.sendFormatted("&7[&d妹妹&7] &c请先在 &fAiClient.java &c中填入您的 DeepSeek API Key！");
-            return;
+        String reply = "离线模式已启用，AI 云端助手不可用。妹妹可以继续提供客户端内置的游戏信息和本地功能哦。";
+        if (mc != null) {
+            mc.addScheduledTask(() -> ChatUtil.sendFormatted("&7[&d妹妹&7] &f" + reply));
         }
-
-        ChatUtil.sendFormatted("&7[&d妹妹&7] &e正在思考中，请稍候...");
-
-        // Capture rich real-time game context on the main game thread before submitting async task
-        final String gameContext = attachContext && mc.thePlayer != null ? AiContextHelper.buildGameContext(mc.thePlayer) : "";
-
-        EXECUTOR.submit(() -> {
-            try {
-                JsonObject requestBody = new JsonObject();
-                requestBody.addProperty("model", MODEL);
-
-                JsonArray messages = new JsonArray();
-
-                // 1. System Prompt (写死在 AiClient.java 内的完整无删减雌小鬼妹妹设定)
-                JsonObject systemMsg = new JsonObject();
-                systemMsg.addProperty("role", "system");
-                systemMsg.addProperty("content", SYSTEM_PROMPT);
-                messages.add(systemMsg);
-
-                // 2. History turns
-                synchronized (historyMessages) {
-                    for (JsonObject msg : historyMessages) {
-                        messages.add(msg);
-                    }
-                }
-
-                // 3. Current User Query with dynamic game state
-                String fullUserContent = gameContext.isEmpty() ? question : gameContext + "\n【哥哥的提问/对话】\n" + question;
-                JsonObject userMsg = new JsonObject();
-                userMsg.addProperty("role", "user");
-                userMsg.addProperty("content", fullUserContent);
-                messages.add(userMsg);
-
-                requestBody.add("messages", messages);
-                requestBody.addProperty("temperature", 0.7);
-                requestBody.addProperty("stream", false);
-
-                // HTTP Connection
-                URL url = new URL(API_URL);
-                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                conn.setRequestMethod("POST");
-                conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-                conn.setRequestProperty("Authorization", "Bearer " + API_KEY.trim());
-                conn.setConnectTimeout(15000);
-                conn.setReadTimeout(30000);
-                conn.setDoOutput(true);
-
-                byte[] input = requestBody.toString().getBytes(StandardCharsets.UTF_8);
-                try (OutputStream os = conn.getOutputStream()) {
-                    os.write(input, 0, input.length);
-                }
-
-                int responseCode = conn.getResponseCode();
-                InputStream is = responseCode >= 200 && responseCode < 300 ? conn.getInputStream() : conn.getErrorStream();
-
-                StringBuilder responseStr = new StringBuilder();
-                if (is != null) {
-                    try (BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
-                        String line;
-                        while ((line = br.readLine()) != null) {
-                            responseStr.append(line);
-                        }
-                    }
-                }
-
-                if (responseCode == 200) {
-                    JsonObject resObj = new JsonParser().parse(responseStr.toString()).getAsJsonObject();
-                    JsonArray choices = resObj.getAsJsonArray("choices");
-                    if (choices != null && choices.size() > 0) {
-                        JsonObject firstChoice = choices.get(0).getAsJsonObject();
-                        JsonObject message = firstChoice.getAsJsonObject("message");
-                        String replyContent = message.get("content").getAsString();
-
-                        // Save to history
-                        synchronized (historyMessages) {
-                            JsonObject uObj = new JsonObject();
-                            uObj.addProperty("role", "user");
-                            uObj.addProperty("content", question);
-                            historyMessages.add(uObj);
-
-                            JsonObject aObj = new JsonObject();
-                            aObj.addProperty("role", "assistant");
-                            aObj.addProperty("content", replyContent);
-                            historyMessages.add(aObj);
-
-                            while (historyMessages.size() > MAX_HISTORY * 2) {
-                                historyMessages.remove(0);
-                            }
-                        }
-
-                        // Dispatch to chat output
-                        mc.addScheduledTask(() -> {
-                            ChatUtil.sendFormatted("&7[&d妹妹&7] &dAI 妹妹回复:&r");
-                            String[] lines = replyContent.split("\n");
-                            for (String l : lines) {
-                                if (!l.trim().isEmpty()) {
-                                    ChatUtil.sendFormatted("&f" + l);
-                                }
-                            }
-                        });
-                    } else {
-                        mc.addScheduledTask(() -> ChatUtil.sendFormatted("&7[&d妹妹&7] &c未收到有效回复。"));
-                    }
-                } else if (responseCode == 401) {
-                    mc.addScheduledTask(() -> ChatUtil.sendFormatted("&7[&d妹妹&7] &cAPI Key 验证失败 (401)，请检查 API Key 是否正确！"));
-                } else if (responseCode == 429) {
-                    mc.addScheduledTask(() -> ChatUtil.sendFormatted("&7[&d妹妹&7] &c请求速率超限或账户余额不足 (429)！"));
-                } else {
-                    final String err = responseStr.toString();
-                    mc.addScheduledTask(() -> ChatUtil.sendFormatted(String.format("&7[&d妹妹&7] &c请求出错 (%d): %s", responseCode, err)));
-                }
-
-            } catch (Exception e) {
-                mc.addScheduledTask(() -> ChatUtil.sendFormatted("&7[&d妹妹&7] &c网络请求失败: " + e.getMessage()));
-            }
-        });
     }
+
 }

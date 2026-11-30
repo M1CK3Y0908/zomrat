@@ -22,9 +22,9 @@ public class ConfigManager {
     public static void deleteConfig(String name) {
         boolean success = arcadium.clientmisc.backend.WebClient.deleteConfig(name);
         if (success) {
-            ChatUtil.sendFormatted(String.format("%sDeleted cloud config &c&o%s&r&r", Arcadium.clientName, name));
+            ChatUtil.sendFormatted(String.format("%sDeleted local config &c&o%s&r&r", Arcadium.clientName, name));
         } else {
-            ChatUtil.sendFormatted(String.format("%sFailed to delete cloud config &c&o%s&r&r", Arcadium.clientName, name));
+            ChatUtil.sendFormatted(String.format("%sFailed to delete local config &c&o%s&r&r", Arcadium.clientName, name));
         }
     }
 

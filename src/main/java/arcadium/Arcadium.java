@@ -157,49 +157,7 @@ public class Arcadium {
             System.out.println("[Arcadium] Failed to set window icon or title: " + e.getMessage());
         }
 
-        // Check version
-        new Thread(() -> {
-            try {
-                java.net.URL url = new java.net.URL(arcadium.clientmisc.backend.WebClient.API_BASE + "/public/version");
-                java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
-                conn.setRequestMethod("GET");
-                conn.setConnectTimeout(5000);
-                conn.setReadTimeout(5000);
-                
-                if (conn.getResponseCode() == 200) {
-                    java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(conn.getInputStream(), "utf-8"));
-                    StringBuilder response = new StringBuilder();
-                    String line;
-                    while ((line = br.readLine()) != null) response.append(line.trim());
-                    
-                    com.google.gson.JsonObject res = new com.google.gson.JsonParser().parse(response.toString()).getAsJsonObject();
-                    if (res.has("success") && res.get("success").getAsBoolean()) {
-                        if (res.has("version")) {
-                            String cloudVersion = res.get("version").getAsString();
-                            // If cloud version is empty or matches current version, do nothing
-                            if (!cloudVersion.isEmpty() && !version.equals(cloudVersion)) {
-                                try {
-                                    if (java.awt.SystemTray.isSupported()) {
-                                        java.awt.SystemTray tray = java.awt.SystemTray.getSystemTray();
-                                        java.awt.Image image = new java.awt.image.BufferedImage(1, 1, java.awt.image.BufferedImage.TYPE_INT_ARGB);
-                                        java.awt.TrayIcon trayIcon = new java.awt.TrayIcon(image, "Arcadium");
-                                        trayIcon.setImageAutoSize(true);
-                                        tray.add(trayIcon);
-                                        trayIcon.displayMessage("Arcadium 更新提示", "发现新版本 " + cloudVersion + "！\n请前往官网下载最新版本！", java.awt.TrayIcon.MessageType.WARNING);
-                                    }
-                                } catch (Exception ex) {}
-                                System.out.println("[Arcadium] Version mismatch! Client: " + version + " Cloud: " + cloudVersion + ". Ignoring for development.");
-                            }
-                        }
-                    }
-                } else {
-                    System.out.println("[Arcadium] Version check returned HTTP " + conn.getResponseCode());
-                }
-            } catch (Exception e) {
-                System.out.println("[Arcadium] Failed to check version.");
-                e.printStackTrace();
-            }
-        }).start();
+        // Offline build: remote version checks are disabled.
     }
     
     private java.nio.ByteBuffer readImageToBuffer(java.io.InputStream imageStream) throws java.io.IOException {

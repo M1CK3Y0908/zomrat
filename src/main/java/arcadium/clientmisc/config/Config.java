@@ -25,7 +25,7 @@ public class Config {
             this.name = "default";
         }
         if (newConfig) {
-            ((IAccessorMinecraft) mc).getLogger().info(String.format("Initialized Cloud Config: %s", this.name));
+            ((IAccessorMinecraft) mc).getLogger().info(String.format("Initialized Local Config: %s", this.name));
         }
     }
 
@@ -33,7 +33,7 @@ public class Config {
         try {
             String jsonString = arcadium.clientmisc.backend.WebClient.downloadConfig(this.name);
             if (jsonString == null || jsonString.isEmpty()) {
-                ChatUtil.sendFormatted(String.format("%sConfig not found on cloud (&c&o%s&r). Creating default config...&r", Arcadium.clientName, this.name));
+                ChatUtil.sendFormatted(String.format("%sLocal config not found (&c&o%s&r). Creating default config...&r", Arcadium.clientName, this.name));
                 save();
                 return;
             }
@@ -135,7 +135,7 @@ public class Config {
                 hud.clampAllToSafetyZone(new net.minecraft.client.gui.ScaledResolution(mc));
             }
 
-            ChatUtil.sendFormatted(String.format("%sConfig has been loaded from cloud (&a&o%s&r)&r", Arcadium.clientName, this.name));
+            ChatUtil.sendFormatted(String.format("%sLocal config loaded (&a&o%s&r)&r", Arcadium.clientName, this.name));
         } catch (JsonSyntaxException e) {
             ChatUtil.sendFormatted(String.format("%sConfig has invalid JSON syntax (&c&o%s&r)&r", Arcadium.clientName, this.name));
             ((IAccessorMinecraft) mc).getLogger().error("JSON Syntax Error: " + e.getMessage());
@@ -190,9 +190,9 @@ public class Config {
             boolean success = arcadium.clientmisc.backend.WebClient.uploadConfig(this.name, jsonString);
             
             if (success) {
-                ChatUtil.sendFormatted(String.format("%sConfig has been saved to cloud (&a&o%s&r)&r", Arcadium.clientName, this.name));
+                ChatUtil.sendFormatted(String.format("%sLocal config saved (&a&o%s&r)&r", Arcadium.clientName, this.name));
             } else {
-                ChatUtil.sendFormatted(String.format("%sConfig couldn't be saved to cloud (&c&o%s&r)&r", Arcadium.clientName, this.name));
+                ChatUtil.sendFormatted(String.format("%sLocal config couldn't be saved (&c&o%s&r)&r", Arcadium.clientName, this.name));
             }
         } catch (Exception e) {
             ((IAccessorMinecraft) mc).getLogger().error("Error saving config: " + e.getMessage());

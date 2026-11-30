@@ -41,7 +41,7 @@ import dev.vonrommel.org.transport.Transport;
  * 兼容 Java 8+，无第三方运行时依赖。
  */
 public class Client implements AutoCloseable {
-    public static final String DEFAULT_BASE_URL = "https://api.fisproxy.org";
+    public static final String DEFAULT_BASE_URL = "offline://disabled";
     static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(30);
     private static final int ADMISSION_REFRESH_SKEW_SECONDS = 5;
     private static final Set<String> REFRESHABLE_ADMISSION_CODES = Collections.unmodifiableSet(
