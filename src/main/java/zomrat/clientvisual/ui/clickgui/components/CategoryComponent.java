@@ -2,6 +2,7 @@ package zomrat.clientvisual.ui.clickgui.components;
 
 import zomrat.clientother.module.Module;
 import zomrat.clientvisual.ui.Component;
+import zomrat.clientvisual.render.RenderUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import org.lwjgl.opengl.GL11;
@@ -60,6 +61,10 @@ public class CategoryComponent {
         if (scroll < 0) scroll = 0;
         
         animScroll += (scroll - animScroll) * 0.2;
+
+        if (zomrat.clientother.module.modules.ClientTheme.getInstance().isCompactClickGui()) {
+            RenderUtil.drawRoundedRect(x, y, x + width, y + height, 9, new java.awt.Color(18, 21, 28, 220).getRGB());
+        }
         
         int themeScaleSetting = zomrat.clientother.module.modules.ClientTheme.getInstance().clickGuiScale.getValue();
         float userScale = 1.0f;

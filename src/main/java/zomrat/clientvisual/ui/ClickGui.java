@@ -17,6 +17,7 @@ import zomrat.clientvisual.ui.clickgui.components.RageCategoryComponent;
 
 
 import zomrat.clientvisual.render.Animation;
+import zomrat.clientvisual.render.RenderUtil;
 
 import net.minecraft.client.gui.GuiScreen;
 
@@ -519,15 +520,25 @@ public class ClickGui extends GuiScreen {
 
         // Main Window Background (Square)
 
-        net.minecraft.client.gui.Gui.drawRect(windowX, windowY, windowX + windowWidth, windowY + windowHeight, new Color(16, 16, 16, 255).getRGB());
+        boolean compact = theme.isCompactClickGui();
+        if (compact) {
+            RenderUtil.drawRoundedRect(windowX, windowY, windowX + windowWidth, windowY + windowHeight, 12, new Color(14, 16, 22, 255).getRGB());
+        } else {
+            net.minecraft.client.gui.Gui.drawRect(windowX, windowY, windowX + windowWidth, windowY + windowHeight, new Color(16, 16, 16, 255).getRGB());
+        }
 
         // Top edge highlight (4px, no gaps)
 
-        net.minecraft.client.gui.Gui.drawRect(windowX, windowY, windowX + windowWidth, windowY + 4, themeColor);
+        if (compact) {
+            RenderUtil.drawRoundedRect(windowX + 1, windowY + 1, windowX + windowWidth - 1, windowY + 4, 2, themeColor);
+        } else {
+            net.minecraft.client.gui.Gui.drawRect(windowX, windowY, windowX + windowWidth, windowY + 4, themeColor);
+        }
 
         // Nav bar bottom separator
 
-        net.minecraft.client.gui.Gui.drawRect(windowX, windowY + 4 + navHeight - 1, windowX + windowWidth, windowY + 4 + navHeight, new Color(40, 40, 40).getRGB());
+        net.minecraft.client.gui.Gui.drawRect(compact ? windowX + 16 : windowX, windowY + 4 + navHeight - 1,
+                compact ? windowX + windowWidth - 16 : windowX + windowWidth, windowY + 4 + navHeight, new Color(40, 40, 40).getRGB());
 
 
 
@@ -537,7 +548,7 @@ public class ClickGui extends GuiScreen {
 
 
 
-        font48.drawString("Zomrat", windowX + 15, navY + (navInnerHeight / 2f) - (font48.getHeight() / 2f), themeColor);
+        font48.drawString("Zomrat", windowX + (compact ? 22 : 15), navY + (navInnerHeight / 2f) - (font48.getHeight() / 2f), themeColor);
 
 
 
@@ -695,11 +706,13 @@ public class ClickGui extends GuiScreen {
 
         // Panel Background
 
-        net.minecraft.client.gui.Gui.drawRect(windowX, panelY, windowX + windowWidth, panelY + panelH, new Color(16, 16, 16, 255).getRGB());
-
-        // Left accent line
-
-        net.minecraft.client.gui.Gui.drawRect(windowX, panelY, windowX + 4, panelY + panelH, themeColor);
+        if (compact) {
+            RenderUtil.drawRoundedRect(windowX + 8, panelY, windowX + windowWidth - 8, panelY + panelH, 8, new Color(22, 24, 31, 255).getRGB());
+            RenderUtil.drawRoundedRect(windowX + 12, panelY + 7, windowX + 15, panelY + panelH - 7, 1, themeColor);
+        } else {
+            net.minecraft.client.gui.Gui.drawRect(windowX, panelY, windowX + windowWidth, panelY + panelH, new Color(16, 16, 16, 255).getRGB());
+            net.minecraft.client.gui.Gui.drawRect(windowX, panelY, windowX + 4, panelY + panelH, themeColor);
+        }
 
         
 

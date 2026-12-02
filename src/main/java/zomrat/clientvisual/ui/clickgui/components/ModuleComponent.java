@@ -104,17 +104,34 @@ public class ModuleComponent implements Component {
         
         int clientColor = ClientTheme.getInstance().getColor(System.currentTimeMillis(), offsetY * 5L);
         
-        net.minecraft.client.gui.Gui.drawRect(x, y, x + width, y + height, new Color(30, 30, 30, 255).getRGB());
-        if (mod.isEnabled()) {
-            net.minecraft.client.gui.Gui.drawRect(x, y, x + width, y + height, new Color(clientColor).darker().darker().getRGB());
-            net.minecraft.client.gui.Gui.drawRect(x, y, x + 3, y + height, clientColor);
+        boolean compact = ClientTheme.getInstance().isCompactClickGui();
+        if (compact) {
+            RenderUtil.drawRoundedRect(x, y, x + width, y + height, 7,
+                    mod.isEnabled() ? new Color(31, 38, 52, 255).getRGB() : new Color(24, 27, 35, 255).getRGB());
+            if (mod.isEnabled()) {
+                RenderUtil.drawRoundedRect(x + 4, y + 8, x + 7, y + height - 8, 1, clientColor);
+            }
+            if (hoverAnim.getValue() > 0) {
+                int alpha = Math.min(32, (int) (hoverAnim.getValue() * 32));
+                RenderUtil.drawRoundedRect(x, y, x + width, y + height, 7, new Color(255, 255, 255, alpha).getRGB());
+            }
+        } else {
+            net.minecraft.client.gui.Gui.drawRect(x, y, x + width, y + height, new Color(30, 30, 30, 255).getRGB());
+            if (mod.isEnabled()) {
+                net.minecraft.client.gui.Gui.drawRect(x, y, x + width, y + height, new Color(clientColor).darker().darker().getRGB());
+                net.minecraft.client.gui.Gui.drawRect(x, y, x + 3, y + height, clientColor);
+            }
         }
 
         UFontRenderer font = Zomrat.fontManager.getFont(36);
-        font.drawString(I18n.get(mod.getName()), x + 10, y + 12, mod.isEnabled() ? -1 : new Color(170, 170, 170).getRGB());
+        font.drawString(I18n.get(mod.getName()), x + (compact ? 16 : 10), y + 12, mod.isEnabled() ? -1 : new Color(170, 170, 170).getRGB());
         
         if (panelExpand) {
-            net.minecraft.client.gui.Gui.drawRect(x, y + 50, x + width, y + getHeight(), new Color(25, 25, 25, 255).getRGB());
+            if (compact) {
+                RenderUtil.drawRoundedRect(x, y + 46, x + width, y + getHeight(), 7, new Color(20, 23, 30, 255).getRGB());
+            } else {
+                net.minecraft.client.gui.Gui.drawRect(x, y + 50, x + width, y + getHeight(), new Color(25, 25, 25, 255).getRGB());
+            }
             for (Component c : settings) {
                 if (c.isVisible()) {
                     c.draw(offset);

@@ -30,6 +30,9 @@ public class ClientTheme extends Module {
     public final BooleanProperty showTooltips = new BooleanProperty("Show Tooltips", true);
     public final ModeProperty clickGuiScale = new ModeProperty("ClickGui Scale", 1, new String[]{"50%", "100%", "150%", "200%"});
 
+    /** An original compact dark visual style for the ClickGui. */
+    public final ModeProperty clickGuiStyle = new ModeProperty("ClickGui Style", 0, new String[]{"Classic", "Midnight Compact"});
+
     private static ClientTheme instance;
 
     public ClientTheme() {
@@ -39,6 +42,10 @@ public class ClientTheme extends Module {
 
     public static ClientTheme getInstance() {
         return instance;
+    }
+
+    public boolean isCompactClickGui() {
+        return this.clickGuiStyle.getValue() == 1;
     }
 
     private float getColorCycle(long time, long offset) {
