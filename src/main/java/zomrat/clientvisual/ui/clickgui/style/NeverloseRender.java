@@ -28,6 +28,10 @@ public final class NeverloseRender {
     /** Global alpha multiplier used by the menu open / content transitions. */
     private static float globalAlpha = 1.0F;
 
+    /** GL state captured by {@link #setup()} and put back by {@link #restore()}. */
+    private static boolean cullWasEnabled;
+    private static boolean alphaTestWasEnabled;
+
     private NeverloseRender() {
     }
 
@@ -421,6 +425,8 @@ public final class NeverloseRender {
     // ------------------------------------------------------------------
 
     private static void setup() {
+        cullWasEnabled = GL11.glIsEnabled(GL11.GL_CULL_FACE);
+        alphaTestWasEnabled = GL11.glIsEnabled(GL11.GL_ALPHA_TEST);
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
         GlStateManager.disableTexture2D();
@@ -439,8 +445,16 @@ public final class NeverloseRender {
 
     private static void restore() {
         GlStateManager.enableTexture2D();
-        GlStateManager.enableAlpha();
-        GlStateManager.enableCull();
+        if (alphaTestWasEnabled) {
+            GlStateManager.enableAlpha();
+        } else {
+            GlStateManager.disableAlpha();
+        }
+        if (cullWasEnabled) {
+            GlStateManager.enableCull();
+        } else {
+            GlStateManager.disableCull();
+        }
         GlStateManager.resetColor();
     }
 }
