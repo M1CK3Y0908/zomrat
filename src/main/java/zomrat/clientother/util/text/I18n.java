@@ -128,6 +128,7 @@ public class I18n {
         addProperty("ClientTheme", "Show Tooltips", "Show Tooltips", "显示提示框", "Display helpful tooltips when hovering options.", "鼠标悬停在模块或属性上时显示详细的说明提示框。");
 
         addProperty("ClientTheme", "ClickGui Scale", "ClickGui Scale", "GUI 缩放比例", "Scale sizing for ClickGUI window.", "调整 ClickGUI 界面整体的缩放大小。");
+        addProperty("ClientTheme", "ClickGui Style", "ClickGui Style", "ClickGUI 样式", "Classic square menu or the Neverlose V4 menu.", "经典方形界面或 Neverlose V4 风格界面。");
 
 
 
@@ -158,6 +159,16 @@ public class I18n {
         add("150%", "150%", "中等");
 
         add("200%", "200%", "特大");
+
+        add("Classic", "Classic", "经典");
+
+        add("Neverlose V4", "Neverlose V4", "Neverlose V4");
+
+        add("Presets", "Presets", "预设");
+
+        add("Announcement", "Announcement", "公告");
+
+        add("No configs", "No configs", "暂无配置");
 
 
 
