@@ -135,6 +135,9 @@ public final class NeverloseRender {
                 GL11.glVertex2f(px, py);
             }
         }
+        // GL_TRIANGLE_FAN does not close the perimeter automatically. Repeat
+        // the first perimeter vertex so the final left edge is filled too.
+        GL11.glVertex2f(x1, y1 + shapedRadius);
         GL11.glEnd();
         restore();
     }
