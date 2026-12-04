@@ -12,7 +12,7 @@ public class ClientTheme extends Module {
     );
 
     public final ModeProperty fontMode = new ModeProperty(
-            "Font", 1, new String[]{"Minecraft", "MiSans-Regular", "MiSans-Normal", "MiSans-Medium", "MiSans-Semibold", "MiSans-Demibold", "MiSans-Bold", "MiSans-Heavy", "MiSans-Light", "MiSans-ExtraLight", "MiSans-Thin"}
+            "Font", 0, new String[]{"Minecraft", "MiSans-Regular", "MiSans-Normal", "MiSans-Medium", "MiSans-Semibold", "MiSans-Demibold", "MiSans-Bold", "MiSans-Heavy", "MiSans-Light", "MiSans-ExtraLight", "MiSans-Thin"}
     );
     public final ModeProperty languageMode = new ModeProperty(
             "Language", 1, new String[]{"English", "Chinese"}
