@@ -8,6 +8,7 @@ import zomrat.clientother.property.Property;
 import zomrat.clientother.property.properties.*;
 import zomrat.clientvisual.font.UFontRenderer;
 import zomrat.clientvisual.ui.clickgui.style.NeverloseAnim;
+import zomrat.clientvisual.ui.clickgui.style.NeverloseIcons;
 import zomrat.clientvisual.ui.clickgui.style.NeverloseRender;
 import zomrat.clientvisual.ui.clickgui.style.NeverloseTheme;
 import net.minecraft.client.Minecraft;
@@ -48,6 +49,14 @@ public class RageCategoryComponent extends CategoryComponent {
             new ItemStack(Items.diamond_pickaxe),// Zapper
             new ItemStack(Items.shears),        // Elder
             new ItemStack(Items.flint_and_steel)// DBarrel
+    };
+
+    private static final String[] tabGlyphs = {
+            NeverloseIcons.CROSSHAIRS, NeverloseIcons.MOUSE, NeverloseIcons.GAMEPAD,
+            NeverloseIcons.POWER, NeverloseIcons.BOLT, NeverloseIcons.DOT_CIRCLE,
+            NeverloseIcons.EYE, NeverloseIcons.ANGLE_RIGHT, NeverloseIcons.CIRCLE,
+            NeverloseIcons.PALETTE, NeverloseIcons.COG, NeverloseIcons.TERMINAL,
+            NeverloseIcons.CHECK, NeverloseIcons.CIRCLE
     };
 
     private ModuleComponent settingsComponent;
@@ -235,11 +244,18 @@ public class RageCategoryComponent extends CategoryComponent {
 
             int iconY = btnY + (tabH - 16) / 2;
 
-            GL11.glPushMatrix();
-            RenderHelper.enableGUIStandardItemLighting();
-            Minecraft.getMinecraft().getRenderItem().renderItemAndEffectIntoGUI(icon, x + 10, iconY);
-            RenderHelper.disableStandardItemLighting();
-            GL11.glPopMatrix();
+            if (neverlose) {
+                int iconColor = i == currentTabIndex ? NeverloseTheme.accent()
+                        : NeverloseTheme.mix(NeverloseTheme.MUTED, NeverloseTheme.ITEM_TEXT,
+                        (float) tabHoverProgress[i]);
+                NeverloseRender.iconCentered(tabGlyphs[i], x + 4.0F, btnY, tabH, iconColor, 14);
+            } else {
+                GL11.glPushMatrix();
+                RenderHelper.enableGUIStandardItemLighting();
+                Minecraft.getMinecraft().getRenderItem().renderItemAndEffectIntoGUI(icon, x + 10, iconY);
+                RenderHelper.disableStandardItemLighting();
+                GL11.glPopMatrix();
+            }
 
             if (textAlpha > 5) {
                 int shift = (ClientTheme.getInstance().fontMode.getValue() == 0) ? 0 : 2;

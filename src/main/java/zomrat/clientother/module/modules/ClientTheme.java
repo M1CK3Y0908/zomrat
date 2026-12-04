@@ -30,9 +30,9 @@ public class ClientTheme extends Module {
     public final BooleanProperty showTooltips = new BooleanProperty("Show Tooltips", true);
     public final ModeProperty clickGuiScale = new ModeProperty("ClickGui Scale", 1, new String[]{"50%", "100%", "150%", "200%"});
 
-    /** ClickGui renderer: the original square menu, or the Neverlose V4 menu. */
+    /** ClickGui renderer: the original square menu, or the Zomrat compact menu. */
     public final ModeProperty clickGuiStyle = new ModeProperty("ClickGui Style", 0,
-            new String[]{"Classic", "Neverlose V4"}, null, new String[]{null, "Midnight Compact"});
+            new String[]{"Classic", "Zomrat Compact"}, null, new String[]{null, "Midnight Compact"});
 
     private static ClientTheme instance;
 
@@ -46,14 +46,14 @@ public class ClientTheme extends Module {
     }
 
     /**
-     * @deprecated kept for source compatibility; the compact style is now the Neverlose V4 menu.
+     * @deprecated kept for source compatibility; the compact style is now the Zomrat compact menu.
      */
     @Deprecated
     public boolean isCompactClickGui() {
         return isNeverloseClickGui();
     }
 
-    /** True when the ClickGui renders with the Neverlose V4 style. */
+    /** True when the ClickGui renders with the Zomrat compact style. */
     public boolean isNeverloseClickGui() {
         return this.clickGuiStyle.getValue() == 1;
     }

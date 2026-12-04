@@ -354,7 +354,7 @@ public class ClickGui extends GuiScreen {
 
         UFontRenderer tiny = NeverloseTheme.tinyFont();
         float titleWidth = NeverloseRender.textWidth(title, "Zomrat");
-        NeverloseRender.textCenteredY(tiny, "NEVERLOSE V4", left + 34.0F + titleWidth,
+        NeverloseRender.textCenteredY(tiny, "ZOMRAT UI", left + 34.0F + titleWidth,
                 windowY + 4.0F, windowY + NeverloseTheme.HEADER_H, NeverloseTheme.CAPTION);
 
         // close chip
