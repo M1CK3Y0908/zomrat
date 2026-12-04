@@ -5,6 +5,7 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.WorldRenderer;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
+import net.minecraft.client.gui.ScaledResolution;
 import org.lwjgl.opengl.GL11;
 import zomrat.clientvisual.font.UFontRenderer;
 
@@ -412,11 +413,15 @@ public final class NeverloseRender {
     /** Scissor in GUI logical space; {@code scale} is the ClickGui render scale. */
     public static void scissorStart(float x, float y, float width, float height, float scale) {
         Minecraft mc = Minecraft.getMinecraft();
+        // getCustomScale() contains the inverse GUI scale used by the active
+        // matrix. Scissor coordinates are framebuffer pixels, so restore the
+        // GUI scale factor before converting logical coordinates.
+        float pixelScale = scale * new ScaledResolution(mc).getScaleFactor();
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        GL11.glScissor((int) (x * scale),
-                mc.displayHeight - (int) ((y + height) * scale),
-                Math.max(0, (int) (width * scale)),
-                Math.max(0, (int) (height * scale)));
+        GL11.glScissor((int) (x * pixelScale),
+                mc.displayHeight - (int) ((y + height) * pixelScale),
+                Math.max(0, (int) (width * pixelScale)),
+                Math.max(0, (int) (height * pixelScale)));
     }
 
     public static void scissorEnd() {
