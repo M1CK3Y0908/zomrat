@@ -82,7 +82,13 @@ public class CategoryComponent {
 
         // The Neverlose content plate is painted by the ClickGui itself, so neither style draws
         // a background here any more (the old compact style did).
-        NeverloseRender.scissorStart(x, y, width, height, renderScale());
+        // The Neverlose renderer already clips the whole content sheet in ClickGui.
+        // Applying a second scaled scissor here can move the clip rectangle away from
+        // the sheet on high-DPI displays and make the page appear empty.
+        boolean clipHere = !isNeverlose();
+        if (clipHere) {
+            NeverloseRender.scissorStart(x, y, width, height, renderScale());
+        }
 
         GL11.glPushMatrix();
         GL11.glTranslatef(0.0F, (float) -animScroll, 0.0F);
@@ -93,7 +99,9 @@ public class CategoryComponent {
         }
 
         GL11.glPopMatrix();
-        NeverloseRender.scissorEnd();
+        if (clipHere) {
+            NeverloseRender.scissorEnd();
+        }
 
         if (isNeverlose()) {
             drawScrollbar(maxScroll);
