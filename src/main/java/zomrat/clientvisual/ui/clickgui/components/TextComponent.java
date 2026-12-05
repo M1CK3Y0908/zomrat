@@ -28,9 +28,9 @@ public class TextComponent implements Component {
     }
 
     public void draw(AtomicInteger offset) {
-        int x = module.category.getX() + 10;
-        int y = module.category.getY() + offsetY + 10;
-        int width = module.category.getWidth() - 20;
+        int x = module.getRenderX();
+        int y = module.getChildBaseY() + offsetY;
+        int width = module.getRenderWidth();
 
         if (!NeverloseTheme.active()) {
             UFontRenderer font = Zomrat.fontManager.getFont(36);
@@ -45,7 +45,7 @@ public class TextComponent implements Component {
         float hover = nlHover.get();
 
         UFontRenderer font = NeverloseTheme.smallFont();
-        int chipW = 130;
+        int chipW = 110;
         float chipX = x + width - 12.0F - chipW;
         float chipY = y + (h - 16) / 2.0F;
 
@@ -66,9 +66,9 @@ public class TextComponent implements Component {
     public int getHeight() { return NeverloseTheme.settingRowHeight(); }
 
     public void update(int mousePosX, int mousePosY) {
-        int x = module.category.getX() + 10;
-        int y = module.category.getY() + offsetY + 10;
-        int width = module.category.getWidth() - 20;
+        int x = module.getRenderX();
+        int y = module.getChildBaseY() + offsetY;
+        int width = module.getRenderWidth();
         boolean hovered = mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + getHeight();
         if (hovered && property.getDescription() != null) {
             ClickGui.currentTooltip = property.getDescription();
@@ -77,11 +77,11 @@ public class TextComponent implements Component {
     }
 
     public void mouseDown(int mousePosX, int mousePosY, int button) {
-        int x = module.category.getX() + 10;
-        int y = module.category.getY() + offsetY + 10;
-        int width = module.category.getWidth() - 20;
+        int x = module.getRenderX();
+        int y = module.getChildBaseY() + offsetY;
+        int width = module.getRenderWidth();
 
-        boolean isExpanded = module.panelExpand || module.hideHeader;
+        boolean isExpanded = module.isSettingsExpanded();
 
         if (mousePosX > x && mousePosX < x + width && mousePosY > y && mousePosY < y + getHeight()
                 && button == 0 && isExpanded) {

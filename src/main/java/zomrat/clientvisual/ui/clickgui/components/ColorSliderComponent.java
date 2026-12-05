@@ -31,9 +31,9 @@ public class ColorSliderComponent implements Component {
     }
 
     public void draw(java.util.concurrent.atomic.AtomicInteger offset) {
-        int x = parentModule.category.getX() + 10;
-        int y = parentModule.category.getY() + offsetY + 10;
-        int width = parentModule.category.getWidth() - 20;
+        int x = parentModule.getRenderX();
+        int y = parentModule.getChildBaseY() + offsetY;
+        int width = parentModule.getRenderWidth();
 
         if (!dragging2D && !draggingHue) {
             Color color = new Color(property.getValue());
@@ -190,9 +190,9 @@ public class ColorSliderComponent implements Component {
     }
 
     public void update(int mouseX, int mouseY) {
-        int x = parentModule.category.getX() + 10;
-        int y = parentModule.category.getY() + offsetY + 10;
-        int width = parentModule.category.getWidth() - 20;
+        int x = parentModule.getRenderX();
+        int y = parentModule.getChildBaseY() + offsetY;
+        int width = parentModule.getRenderWidth();
 
         boolean hovered = mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + 26;
         if (hovered) {
@@ -236,12 +236,12 @@ public class ColorSliderComponent implements Component {
     }
 
     public void mouseDown(int mouseX, int mouseY, int button) {
-        boolean isExpanded = parentModule.panelExpand || parentModule.hideHeader;
+        boolean isExpanded = parentModule.isSettingsExpanded();
         if (button != 0 || !isExpanded) return;
 
-        int x = parentModule.category.getX() + 10;
-        int y = parentModule.category.getY() + offsetY + 10;
-        int width = parentModule.category.getWidth() - 20;
+        int x = parentModule.getRenderX();
+        int y = parentModule.getChildBaseY() + offsetY;
+        int width = parentModule.getRenderWidth();
 
         int pickerY = y + (neverlose() ? 28 : 32);
         int pickerHeight = neverlose() ? 148 : 160;

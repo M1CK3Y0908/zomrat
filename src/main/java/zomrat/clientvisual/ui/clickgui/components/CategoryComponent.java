@@ -64,8 +64,34 @@ public class CategoryComponent {
     }
 
     public void update(int mouseX, int mouseY) {
+        if (isNeverlose()
+                && !(this instanceof RageCategoryComponent)
+                && !(this instanceof ThemeCategoryComponent)
+                && !(this instanceof ConfigCategoryComponent)) {
+            int pad = NeverloseTheme.PAD;
+            int colGap = NeverloseTheme.COL_GAP;
+            int colW = Math.max(120, (width - pad * 2 - colGap) / 2);
+            int[] colY = new int[]{pad, pad};
+
+            for (Component c : modulesInCategory) {
+                if (c instanceof ModuleComponent) {
+                    ModuleComponent mc = (ModuleComponent) c;
+                    int col = colY[0] <= colY[1] ? 0 : 1;
+                    mc.setNeverloseBounds(x + pad + col * (colW + colGap), colW);
+                    mc.setComponentStartAt(colY[col]);
+                    mc.update(mouseX, (int) (mouseY + animScroll));
+                    colY[col] += mc.getHeight() + NeverloseTheme.GROUP_GAP;
+                }
+            }
+            totalHeight = Math.max(colY[0], colY[1]) + pad;
+            return;
+        }
+
         int currentY = 0;
         for (Component c : modulesInCategory) {
+            if (c instanceof ModuleComponent) {
+                ((ModuleComponent) c).clearNeverloseBounds();
+            }
             c.setComponentStartAt(currentY);
             c.update(mouseX, (int) (mouseY + animScroll));
             currentY += c.getHeight() + rowGap();

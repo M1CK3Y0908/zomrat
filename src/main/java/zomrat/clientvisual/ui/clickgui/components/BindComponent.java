@@ -33,15 +33,15 @@ public class BindComponent implements Component {
     private int[] chipBounds(int x, int y, int width, int fontHeight) {
         int chipH = neverlose() ? 16 : fontHeight + 4;
         int chipY = neverlose() ? y + (getHeight() - chipH) / 2 : y + 6;
-        int chipW = neverlose() ? 70 : 64;
+        int chipW = neverlose() ? 58 : 64;
         int chipX = x + width - 10 - chipW;
         return new int[]{chipX, chipY, chipW, chipH};
     }
 
     public void draw(AtomicInteger offset) {
-        int x = parentModule.category.getX() + 10;
-        int y = parentModule.category.getY() + offsetY + 10;
-        int width = parentModule.category.getWidth() - 20;
+        int x = parentModule.getRenderX();
+        int y = parentModule.getChildBaseY() + offsetY;
+        int width = parentModule.getRenderWidth();
 
         if (neverlose()) {
             drawNeverlose(x, y, width);
@@ -89,7 +89,7 @@ public class BindComponent implements Component {
                 isBinding ? 0xFFFFFFFF : NeverloseTheme.ITEM_TEXT);
 
         // hold indicator chip
-        int holdW = 44;
+        int holdW = 36;
         int holdX = chipX - 6 - holdW;
         int holdBg = isHold ? NeverloseTheme.withAlpha(accent, 0x4A)
                 : NeverloseTheme.withAlpha(NeverloseTheme.FIELD, 0xCC);
@@ -106,17 +106,17 @@ public class BindComponent implements Component {
     public void update(int mousePosX, int mousePosY) {}
 
     public void mouseDown(int mousePosX, int mousePosY, int button) {
-        int x = parentModule.category.getX() + 10;
-        int y = parentModule.category.getY() + offsetY + 10;
-        int width = parentModule.category.getWidth() - 20;
+        int x = parentModule.getRenderX();
+        int y = parentModule.getChildBaseY() + offsetY;
+        int width = parentModule.getRenderWidth();
 
-        boolean isExpanded = parentModule.panelExpand || parentModule.hideHeader;
+        boolean isExpanded = parentModule.isSettingsExpanded();
         if (!isExpanded) return;
 
         UFontRenderer small = NeverloseTheme.smallFont();
         int[] chip = chipBounds(x, y, width, small.getHeight());
         int chipX = chip[0], chipY = chip[1], chipW = chip[2], chipH = chip[3];
-        int holdW = 44;
+        int holdW = 36;
         int holdX = chipX - 6 - holdW;
 
         boolean hoveredHold = mousePosX >= holdX && mousePosX <= holdX + holdW

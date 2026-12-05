@@ -42,9 +42,9 @@ public class CheckBoxComponent implements Component {
     // ------------------------------------------------------------------
 
     private void drawNeverlose() {
-        int x = module.category.getX() + 10;
-        int y = module.category.getY() + offsetY + 10;
-        int width = module.category.getWidth() - 20;
+        int x = module.getRenderX();
+        int y = module.getChildBaseY() + offsetY;
+        int width = module.getRenderWidth();
         int h = getHeight();
 
         nlHover.update();
@@ -130,9 +130,9 @@ public class CheckBoxComponent implements Component {
     }
 
     public void update(int mousePosX, int mousePosY) {
-        int x = module.category.getX() + 10;
-        int y = module.category.getY() + offsetY + 10;
-        int width = module.category.getWidth() - 20;
+        int x = module.getRenderX();
+        int y = module.getChildBaseY() + offsetY;
+        int width = module.getRenderWidth();
         boolean hovered = mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + getHeight();
         if (hovered) {
             String desc = I18n.getPropertyDescription(module.mod.getName(), property.getName());
@@ -144,9 +144,9 @@ public class CheckBoxComponent implements Component {
     }
 
     public void mouseDown(int mousePosX, int mousePosY, int button) {
-        int x = module.category.getX() + 10;
-        int y = module.category.getY() + offsetY + 10;
-        int width = module.category.getWidth() - 20;
+        int x = module.getRenderX();
+        int y = module.getChildBaseY() + offsetY;
+        int width = module.getRenderWidth();
         if (mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + getHeight() && button == 0) {
             property.setValue(!property.getValue());
         }

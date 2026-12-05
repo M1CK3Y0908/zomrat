@@ -38,7 +38,7 @@ public class ModeComponent implements Component {
     }
 
     private int boxWidth() {
-        return neverlose() ? 118 : 140;
+        return neverlose() ? 108 : 140;
     }
 
     private int boxHeight() {
@@ -58,9 +58,9 @@ public class ModeComponent implements Component {
     // ------------------------------------------------------------------
 
     private void drawNeverlose() {
-        int x = parentModule.category.getX() + 10;
-        int y = parentModule.category.getY() + offsetY + 10;
-        int width = parentModule.category.getWidth() - 20;
+        int x = parentModule.getRenderX();
+        int y = parentModule.getChildBaseY() + offsetY;
+        int width = parentModule.getRenderWidth();
         int h = getHeight();
 
         nlHover.update();
@@ -156,9 +156,9 @@ public class ModeComponent implements Component {
     }
 
     public void update(int mousePosX, int mousePosY) {
-        int x = parentModule.category.getX() + 10;
-        int y = parentModule.category.getY() + offsetY + 10;
-        int width = parentModule.category.getWidth() - 20;
+        int x = parentModule.getRenderX();
+        int y = parentModule.getChildBaseY() + offsetY;
+        int width = parentModule.getRenderWidth();
 
         boolean rowHovered = mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + getHeight();
         if (rowHovered) {
@@ -188,9 +188,9 @@ public class ModeComponent implements Component {
     }
 
     public void mouseDown(int mousePosX, int mousePosY, int button) {
-        int x = parentModule.category.getX() + 10;
-        int y = parentModule.category.getY() + offsetY + 10;
-        int width = parentModule.category.getWidth() - 20;
+        int x = parentModule.getRenderX();
+        int y = parentModule.getChildBaseY() + offsetY;
+        int width = parentModule.getRenderWidth();
         int h = getHeight();
         int boxWidth = boxWidth();
         int boxHeight = boxHeight();

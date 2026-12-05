@@ -34,9 +34,9 @@ public class BoundsComponent implements Component {
 
     @Override
     public void draw(AtomicInteger offset) {
-        int x = parentModule.category.getX() + 10;
-        int y = parentModule.category.getY() + offsetY + 10;
-        int width = parentModule.category.getWidth() - 20;
+        int x = parentModule.getRenderX();
+        int y = parentModule.getChildBaseY() + offsetY;
+        int width = parentModule.getRenderWidth();
         int h = getHeight();
 
         long currentTime = System.currentTimeMillis();
@@ -156,9 +156,9 @@ public class BoundsComponent implements Component {
 
     @Override
     public void update(int mousePosX, int mousePosY) {
-        int x = parentModule.category.getX() + 10;
-        int y = parentModule.category.getY() + offsetY + 10;
-        int width = parentModule.category.getWidth() - 20;
+        int x = parentModule.getRenderX();
+        int y = parentModule.getChildBaseY() + offsetY;
+        int width = parentModule.getRenderWidth();
         boolean hovered = mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + getHeight();
         if (hovered) {
             String desc = I18n.getPropertyDescription(parentModule.mod.getName(), property.getName());
@@ -195,9 +195,9 @@ public class BoundsComponent implements Component {
 
     @Override
     public void mouseDown(int mouseX, int mouseY, int button) {
-        int x = parentModule.category.getX() + 10;
-        int y = parentModule.category.getY() + offsetY + 10;
-        int width = parentModule.category.getWidth() - 20;
+        int x = parentModule.getRenderX();
+        int y = parentModule.getChildBaseY() + offsetY;
+        int width = parentModule.getRenderWidth();
 
         int maxSliderWidth = (width - 20) / 2;
         int sliderStartX = x + width - 10 - maxSliderWidth;
@@ -207,7 +207,7 @@ public class BoundsComponent implements Component {
         boolean hoveredText = mouseX >= x + 10 && mouseX <= sliderStartX - 5
                 && mouseY >= y && mouseY <= y + getHeight();
 
-        boolean isExpanded = parentModule.panelExpand || parentModule.hideHeader;
+        boolean isExpanded = parentModule.isSettingsExpanded();
 
         if (hoveredText && button == 0 && isExpanded) {
             GuiInput.prompt(property.getName().replace("-", " "),

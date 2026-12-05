@@ -57,9 +57,11 @@ public class ClickGui extends GuiScreen {
     private final NeverloseAnim nlContent = new NeverloseAnim(1.0F);
     private final NeverloseAnim nlEditHudHover = new NeverloseAnim(0.0F);
     private final NeverloseAnim nlDebugHover = new NeverloseAnim(0.0F);
+    private final NeverloseAnim nlSaveHover = new NeverloseAnim(0.0F);
     private final NeverloseAnim nlCloseHover = new NeverloseAnim(0.0F);
     private final NeverloseAnim[] nlTabHover;
     private int nlLastCategory = -1;
+    private long nlSaveFeedbackUntil = 0L;
 
     public int getWindowX() { return windowX; }
     public void setWindowX(int windowX) { this.windowX = windowX; }
@@ -328,37 +330,78 @@ public class ClickGui extends GuiScreen {
                 NeverloseTheme.RADIUS_WINDOW + 6, 16.0F, 0x99000000);
         NeverloseRender.smoothRect(windowX, windowY, windowX + windowWidth, windowY + windowHeight,
                 NeverloseTheme.RADIUS_WINDOW, NeverloseTheme.FRAME);
-        NeverloseRender.outline(windowX, windowY, windowX + windowWidth, windowY + windowHeight,
-                NeverloseTheme.RADIUS_WINDOW, NeverloseTheme.SHEET_BORDER);
 
-        drawNeverloseHeader(mx, my);
+        // left sidebar panel + right main area
         drawNeverloseSidebar(mx, my);
+        drawNeverloseHeader(mx, my);
         drawNeverloseContent(mx, my);
         drawNeverloseFooter(mx, my);
+
+        // outer window 1px hairline
+        NeverloseRender.outline(windowX, windowY, windowX + windowWidth, windowY + windowHeight,
+                NeverloseTheme.RADIUS_WINDOW, NeverloseTheme.SHEET_BORDER);
     }
 
-    // ---- header ------------------------------------------------------
+    // ---- right top bar -----------------------------------------------
+
+    private float nlSaveBtnW() {
+        return 66.0F;
+    }
+
+    private float nlSaveBtnH() {
+        return 24.0F;
+    }
+
+    private float nlSaveBtnX() {
+        return windowX + windowWidth - 16.0F - 24.0F - 8.0F - nlSaveBtnW();
+    }
+
+    private float nlSaveBtnY() {
+        return windowY + (NeverloseTheme.HEADER_H - nlSaveBtnH()) / 2.0F;
+    }
 
     private void drawNeverloseHeader(float mx, float my) {
-        float left = windowX + 16.0F;
+        float barX = windowX + NeverloseTheme.SIDEBAR_W;
+        float barW = windowWidth - NeverloseTheme.SIDEBAR_W;
         float centerY = windowY + NeverloseTheme.HEADER_H / 2.0F;
 
-        // logo mark: accent plate with a dark bolt, neverlose's own brand block
-        NeverloseRender.smoothRect(left, centerY - 10.0F, left + 20.0F, centerY + 10.0F,
-                NeverloseTheme.RADIUS_CHIP, NeverloseTheme.accent());
-        NeverloseRender.iconCentered(NeverloseIcons.BOLT, left, centerY - 10.0F, 20.0F, 0xFFFFFFFF, 12);
+        // active tab title on the left of the top bar
+        String catTitle = I18n.get(categoryList.get(selectedCategory).getName());
+        NeverloseRender.smoothRect(barX + 14.0F, centerY - 6.0F, barX + 16.5F, centerY + 6.0F, 1.0F,
+                NeverloseTheme.accent());
+        NeverloseRender.textCenteredY(NeverloseTheme.bodyFont(), catTitle, barX + 24.0F,
+                windowY, windowY + NeverloseTheme.HEADER_H, NeverloseTheme.TEXT);
 
-        UFontRenderer title = NeverloseTheme.titleFont();
-        NeverloseRender.textCenteredY(title, "Zomrat", left + 28.0F, windowY + 4.0F, windowY + NeverloseTheme.HEADER_H,
-                NeverloseTheme.TEXT);
+        // Save button (Neverlose V4 top bar action)
+        float saveX = nlSaveBtnX();
+        float saveY = nlSaveBtnY();
+        float saveW = nlSaveBtnW();
+        float saveH = nlSaveBtnH();
+        boolean hoveredSave = inside(mx, my, saveX, saveY, saveW, saveH);
+        nlSaveHover.set(hoveredSave ? 1.0F : 0.0F, NeverloseTheme.ANIM_HOVER);
+        nlSaveHover.update();
+        float saveHover = nlSaveHover.get();
+        boolean savedRecently = System.currentTimeMillis() < nlSaveFeedbackUntil;
 
-        UFontRenderer tiny = NeverloseTheme.tinyFont();
-        float titleWidth = NeverloseRender.textWidth(title, "Zomrat");
-        NeverloseRender.textCenteredY(tiny, "ZOMRAT UI", left + 34.0F + titleWidth,
-                windowY + 4.0F, windowY + NeverloseTheme.HEADER_H, NeverloseTheme.CAPTION);
+        NeverloseRender.smoothRect(saveX, saveY, saveX + saveW, saveY + saveH,
+                NeverloseTheme.RADIUS_FIELD,
+                NeverloseTheme.mix(NeverloseTheme.ACTION, NeverloseTheme.ACTION_HOVERED, saveHover));
+        NeverloseRender.outline(saveX, saveY, saveX + saveW, saveY + saveH,
+                NeverloseTheme.RADIUS_FIELD,
+                NeverloseTheme.mix(NeverloseTheme.SHEET_BORDER,
+                        NeverloseTheme.withAlpha(NeverloseTheme.accent(), 0x77),
+                        savedRecently ? 1.0F : saveHover));
+        NeverloseRender.iconCentered(savedRecently ? NeverloseIcons.CHECK : NeverloseIcons.SAVE,
+                saveX + 6.0F, saveY, saveH,
+                savedRecently ? NeverloseTheme.accent()
+                        : NeverloseTheme.mix(NeverloseTheme.MUTED, NeverloseTheme.TEXT, saveHover), 11);
+        NeverloseRender.textCenteredY(NeverloseTheme.smallFont(),
+                I18n.get(savedRecently ? "Saved" : "Save"), saveX + 24.0F, saveY, saveY + saveH,
+                savedRecently ? NeverloseTheme.TEXT
+                        : NeverloseTheme.mix(NeverloseTheme.ITEM_TEXT, NeverloseTheme.TEXT, saveHover));
 
         // close chip
-        float closeSize = 22.0F;
+        float closeSize = 24.0F;
         float closeX = windowX + windowWidth - 16.0F - closeSize;
         float closeY = centerY - closeSize / 2.0F;
         boolean hoveredClose = inside(mx, my, closeX, closeY, closeSize, closeSize);
@@ -368,13 +411,15 @@ public class ClickGui extends GuiScreen {
         NeverloseRender.smoothRect(closeX, closeY, closeX + closeSize, closeY + closeSize,
                 NeverloseTheme.RADIUS_FIELD,
                 NeverloseTheme.mix(NeverloseTheme.FIELD, NeverloseTheme.FIELD_HOVERED, closeHover));
+        NeverloseRender.outline(closeX, closeY, closeX + closeSize, closeY + closeSize,
+                NeverloseTheme.RADIUS_FIELD, NeverloseTheme.SHEET_BORDER);
         NeverloseRender.iconCentered(NeverloseIcons.XMARK, closeX, closeY, closeSize,
                 NeverloseTheme.mix(NeverloseTheme.MUTED, NeverloseTheme.TEXT, closeHover), 10);
 
-        // header hairline
-        NeverloseRender.rect(windowX + NeverloseTheme.PAD, windowY + NeverloseTheme.HEADER_H,
-                windowX + windowWidth - NeverloseTheme.PAD, windowY + NeverloseTheme.HEADER_H + 1,
-                NeverloseTheme.withAlpha(NeverloseTheme.SHEET_BORDER, 0x30));
+        // header bottom hairline
+        NeverloseRender.rect(barX, windowY + NeverloseTheme.HEADER_H,
+                barX + barW, windowY + NeverloseTheme.HEADER_H + 1,
+                NeverloseTheme.SHEET_BORDER);
     }
 
     // ---- sidebar -----------------------------------------------------
@@ -384,41 +429,76 @@ public class ClickGui extends GuiScreen {
     }
 
     private float nlRailWidth() {
-        return NeverloseTheme.SIDEBAR_W - 12.0F;
+        return NeverloseTheme.SIDEBAR_W - 16.0F;
     }
 
     private float nlRailTop() {
         return windowY + NeverloseTheme.HEADER_H + 8.0F;
     }
 
-    private float nlTabY(int index) {
-        return nlRailTop() + index * (NeverloseTheme.TAB_H + NeverloseTheme.TAB_GAP);
+    private String nlSectionCaption(int index) {
+        switch (index) {
+            case 0: return "Aimbot";
+            case 1: return "Visuals";
+            case 2: return "Miscellaneous";
+            case 3: return "Settings";
+            default: return null;
+        }
     }
 
-    /** Rows pinned to the bottom of the rail: 0 = Debug, 1 = Edit HUD. */
+    private float nlTabY(int index) {
+        float y = nlRailTop();
+        for (int i = 0; i <= index; i++) {
+            String caption = nlSectionCaption(i);
+            if (caption != null) {
+                if (i > 0) y += 8.0F;
+                y += 16.0F;
+            }
+            if (i == index) return y;
+            y += NeverloseTheme.TAB_H + NeverloseTheme.TAB_GAP;
+        }
+        return y;
+    }
+
+    /** Rows pinned to the bottom of the rail (above user profile): 0 = Debug, 1 = Edit HUD. */
     private float nlActionRowY(int indexFromBottom) {
         float base = windowY + windowHeight - NeverloseTheme.FOOTER_H - 8.0F;
         return base - (NeverloseTheme.TAB_H + NeverloseTheme.TAB_GAP) * (indexFromBottom + 1) + NeverloseTheme.TAB_GAP;
     }
 
     private void drawNeverloseSidebar(float mx, float my) {
+        // full-height sidebar panel
+        NeverloseRender.smoothRect(windowX, windowY, windowX + NeverloseTheme.SIDEBAR_W, windowY + windowHeight,
+                NeverloseTheme.RADIUS_WINDOW, NeverloseTheme.PANEL);
+        // right vertical hairline separating sidebar from content
+        NeverloseRender.rect(windowX + NeverloseTheme.SIDEBAR_W, windowY,
+                windowX + NeverloseTheme.SIDEBAR_W + 1, windowY + windowHeight,
+                NeverloseTheme.SHEET_BORDER);
+
+        // Neverlose V4 brand wordmark at top of sidebar
+        UFontRenderer title = NeverloseTheme.titleFont();
+        String brandLeft = "NEVER";
+        String brandRight = "LOSE";
+        float totalBrandW = NeverloseRender.textWidth(title, brandLeft) + NeverloseRender.textWidth(title, brandRight);
+        float brandX = windowX + (NeverloseTheme.SIDEBAR_W - totalBrandW) * 0.5F;
+        NeverloseRender.textCenteredY(title, brandLeft, brandX, windowY + 2.0F,
+                windowY + NeverloseTheme.HEADER_H, NeverloseTheme.TEXT);
+        NeverloseRender.textCenteredY(title, brandRight, brandX + NeverloseRender.textWidth(title, brandLeft),
+                windowY + 2.0F, windowY + NeverloseTheme.HEADER_H, NeverloseTheme.accent());
+
         float railX = nlRailX();
         float railW = nlRailWidth();
-        float railTop = windowY + NeverloseTheme.HEADER_H + 4.0F;
-        float railBottom = windowY + windowHeight - NeverloseTheme.FOOTER_H - 4.0F;
-
-        // the rail sits on the "panel" slot of the reference theme
-        NeverloseRender.smoothRect(railX, railTop, railX + railW, railBottom,
-                NeverloseTheme.RADIUS_SHEET, NeverloseTheme.PANEL);
-        NeverloseRender.outline(railX, railTop, railX + railW, railBottom,
-                NeverloseTheme.RADIUS_SHEET, NeverloseTheme.withAlpha(NeverloseTheme.SHEET_BORDER, 0x22));
-
         UFontRenderer small = NeverloseTheme.smallFont();
         UFontRenderer tiny = NeverloseTheme.tinyFont();
 
         for (int i = 0; i < categoryList.size(); i++) {
             CategoryComponent category = categoryList.get(i);
             float y = nlTabY(i);
+            String caption = nlSectionCaption(i);
+            if (caption != null) {
+                NeverloseRender.text(tiny, I18n.get(caption), railX + 8.0F, y - 14.0F, NeverloseTheme.CAPTION);
+            }
+
             boolean selected = i == selectedCategory;
             boolean hovered = inside(mx, my, railX, y, railW, NeverloseTheme.TAB_H) && !selected;
 
@@ -427,13 +507,15 @@ public class ClickGui extends GuiScreen {
             float hover = nlTabHover[i].get();
 
             if (selected) {
-                NeverloseRender.smoothRect(railX + 4, y, railX + railW - 4, y + NeverloseTheme.TAB_H,
+                NeverloseRender.smoothRect(railX, y, railX + railW, y + NeverloseTheme.TAB_H,
                         NeverloseTheme.RADIUS_FIELD, NeverloseTheme.CARD);
-                // accent marker on the left edge of the active tab
-                NeverloseRender.smoothRect(railX + 4, y + 8, railX + 7, y + NeverloseTheme.TAB_H - 8,
-                        1.5F, NeverloseTheme.accent());
+                NeverloseRender.outline(railX, y, railX + railW, y + NeverloseTheme.TAB_H,
+                        NeverloseTheme.RADIUS_FIELD, NeverloseTheme.withAlpha(NeverloseTheme.CARD_BORDER, 0x44));
+                // accent bar with soft glow on the left edge of the active tab
+                NeverloseRender.accentBar(railX + 1, y + 5, railX + 3.5F, y + NeverloseTheme.TAB_H - 5,
+                        1.2F, NeverloseTheme.accent());
             } else if (hover > 0.01F) {
-                NeverloseRender.smoothRect(railX + 4, y, railX + railW - 4, y + NeverloseTheme.TAB_H,
+                NeverloseRender.smoothRect(railX, y, railX + railW, y + NeverloseTheme.TAB_H,
                         NeverloseTheme.RADIUS_FIELD, NeverloseTheme.alpha(NeverloseTheme.HOVER, hover));
             }
 
@@ -443,9 +525,9 @@ public class ClickGui extends GuiScreen {
                     : NeverloseTheme.mix(NeverloseTheme.ITEM_TEXT, NeverloseTheme.TEXT, hover);
 
             NeverloseRender.iconCentered(NeverloseIcons.forCategory(category.getName()),
-                    railX + 12, y, NeverloseTheme.TAB_H, iconColor, 16);
+                    railX + 10, y, NeverloseTheme.TAB_H, iconColor, 14);
             NeverloseRender.textCenteredY(small, I18n.get(category.getName()),
-                    railX + 34, y, y + NeverloseTheme.TAB_H, labelColor);
+                    railX + 32, y, y + NeverloseTheme.TAB_H, labelColor);
         }
 
         // Edit HUD
@@ -464,8 +546,8 @@ public class ClickGui extends GuiScreen {
         drawRailAction(railX, railW, debugY, NeverloseIcons.TERMINAL,
                 I18n.get(debugHudMode ? "Debug [ON]" : "Debug"), debugHover);
         if (debugHudMode) {
-            NeverloseRender.smoothRect(railX + railW - 16, debugY + NeverloseTheme.TAB_H / 2.0F - 2,
-                    railX + railW - 12, debugY + NeverloseTheme.TAB_H / 2.0F + 2, 2.0F, NeverloseTheme.accent());
+            NeverloseRender.smoothRect(railX + railW - 14, debugY + NeverloseTheme.TAB_H / 2.0F - 2,
+                    railX + railW - 10, debugY + NeverloseTheme.TAB_H / 2.0F + 2, 2.0F, NeverloseTheme.accent());
         }
 
         drawNeverloseAnnouncement(railX, railW);
@@ -542,19 +624,19 @@ public class ClickGui extends GuiScreen {
     // ---- content -----------------------------------------------------
 
     private float nlContentX() {
-        return windowX + NeverloseTheme.SIDEBAR_W + 8.0F;
+        return windowX + NeverloseTheme.SIDEBAR_W + 1.0F;
     }
 
     private float nlContentY() {
-        return windowY + NeverloseTheme.HEADER_H + 8.0F;
+        return windowY + NeverloseTheme.HEADER_H + 1.0F;
     }
 
     private float nlContentW() {
-        return windowWidth - NeverloseTheme.SIDEBAR_W - 16.0F;
+        return windowWidth - NeverloseTheme.SIDEBAR_W - 1.0F;
     }
 
     private float nlContentH() {
-        return windowHeight - NeverloseTheme.HEADER_H - NeverloseTheme.FOOTER_H - 16.0F;
+        return windowHeight - NeverloseTheme.HEADER_H - 1.0F;
     }
 
     private void drawNeverloseContent(float mx, float my) {
@@ -564,10 +646,9 @@ public class ClickGui extends GuiScreen {
         float ch = nlContentH();
 
         // content sheet
-        NeverloseRender.smoothRect(cx, cy, cx + cw, cy + ch, NeverloseTheme.RADIUS_SHEET, NeverloseTheme.SHEET);
-        NeverloseRender.outline(cx, cy, cx + cw, cy + ch, NeverloseTheme.RADIUS_SHEET, NeverloseTheme.SHEET_BORDER);
+        NeverloseRender.rect(cx, cy, cx + cw, cy + ch, NeverloseTheme.SHEET);
         // accent hairline across the top of the sheet — the reference's "accent bar"
-        NeverloseRender.smoothRect(cx + 1, cy + 1, cx + cw - 1, cy + 2.5F, 1.2F,
+        NeverloseRender.smoothRect(cx + 8, cy, cx + cw - 8, cy + 1.5F, 0.8F,
                 NeverloseTheme.withAlpha(NeverloseTheme.accent(), 0x8A));
 
         if (nlLastCategory != selectedCategory) {
@@ -594,16 +675,16 @@ public class ClickGui extends GuiScreen {
         NeverloseRender.scissorEnd();
     }
 
-    // ---- footer ------------------------------------------------------
+    // ---- sidebar bottom user plate -----------------------------------
 
     private void drawNeverloseFooter(float mx, float my) {
         float top = windowY + windowHeight - NeverloseTheme.FOOTER_H;
-        NeverloseRender.rect(windowX + NeverloseTheme.PAD, top,
-                windowX + windowWidth - NeverloseTheme.PAD, top + 1,
-                NeverloseTheme.withAlpha(NeverloseTheme.SHEET_BORDER, 0x30));
+        NeverloseRender.rect(windowX + 8.0F, top,
+                windowX + NeverloseTheme.SIDEBAR_W - 8.0F, top + 1,
+                NeverloseTheme.SHEET_BORDER);
 
         float avatarSize = 26.0F;
-        float avatarX = windowX + 16.0F;
+        float avatarX = windowX + 10.0F;
         float avatarY = top + (NeverloseTheme.FOOTER_H - avatarSize) / 2.0F;
 
         if (zomrat.clientmisc.backend.WebClient.currentAvatarLocation == null
@@ -631,22 +712,17 @@ public class ClickGui extends GuiScreen {
                 NeverloseTheme.RADIUS_CHIP, NeverloseTheme.SHEET_BORDER);
 
         String username = zomrat.clientmisc.backend.WebClient.currentUsername != null
-                ? zomrat.clientmisc.backend.WebClient.currentUsername : "";
-        UFontRenderer body = NeverloseTheme.bodyFont();
+                ? zomrat.clientmisc.backend.WebClient.currentUsername : "User";
+        UFontRenderer small = NeverloseTheme.smallFont();
         UFontRenderer tiny = NeverloseTheme.tinyFont();
 
-        NeverloseRender.text(body, username, avatarX + avatarSize + 10.0F, top + 10.0F, NeverloseTheme.TEXT);
-        NeverloseRender.text(tiny, I18n.get("UID: ") + zomrat.clientmisc.backend.WebClient.currentUid,
-                avatarX + avatarSize + 10.0F, top + 26.0F, NeverloseTheme.MUTED);
-
-        String role = zomrat.clientmisc.backend.WebClient.currentRole;
-        if (role == null || role.isEmpty()) role = I18n.get("User");
-        else role = I18n.get(role);
-
-        UFontRenderer small = NeverloseTheme.smallFont();
-        NeverloseRender.textRight(small, role, windowX + windowWidth - 16.0F, top + 10.0F, NeverloseTheme.accent());
-        NeverloseRender.textRight(tiny, I18n.get("Pts: ") + zomrat.clientmisc.backend.WebClient.currentPoints,
-                windowX + windowWidth - 16.0F, top + 26.0F, NeverloseTheme.MUTED);
+        float textX = avatarX + avatarSize + 8.0F;
+        float maxTextW = windowX + NeverloseTheme.SIDEBAR_W - 8.0F - textX;
+        NeverloseRender.text(small, NeverloseRender.trim(small, username, maxTextW),
+                textX, top + 9.0F, NeverloseTheme.TEXT);
+        String subText = I18n.get("UID: ") + zomrat.clientmisc.backend.WebClient.currentUid;
+        NeverloseRender.text(tiny, NeverloseRender.trim(tiny, subText, maxTextW),
+                textX, top + 24.0F, NeverloseTheme.accent());
     }
 
     private void drawNeverloseTooltip(String text, float mx, float my) {
@@ -917,13 +993,22 @@ public class ClickGui extends GuiScreen {
         float railX = nlRailX();
         float railW = nlRailWidth();
 
-        // header: drag + close
+        // top bar & sidebar logo: drag + save + close
         if (my >= windowY && my <= windowY + NeverloseTheme.HEADER_H) {
-            float closeSize = 22.0F;
+            float closeSize = 24.0F;
             float closeX = windowX + windowWidth - 16.0F - closeSize;
             float closeY = windowY + NeverloseTheme.HEADER_H / 2.0F - closeSize / 2.0F;
             if (inside(mx, my, closeX, closeY, closeSize, closeSize) && button == 0) {
                 this.mc.displayGuiScreen(null);
+                return;
+            }
+            if (inside(mx, my, nlSaveBtnX(), nlSaveBtnY(), nlSaveBtnW(), nlSaveBtnH()) && button == 0) {
+                try {
+                    zomrat.clientmisc.config.ConfigManager.saveConfig("default");
+                    nlSaveFeedbackUntil = System.currentTimeMillis() + 1200L;
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
                 return;
             }
             if (button == 0 && mx >= windowX && mx <= windowX + windowWidth) {
@@ -934,27 +1019,25 @@ public class ClickGui extends GuiScreen {
             return;
         }
 
-        // rail
-        for (int i = 0; i < categoryList.size(); i++) {
-            float y = nlTabY(i);
-            if (inside(mx, my, railX, y, railW, NeverloseTheme.TAB_H)) {
-                if (button == 0 && selectedCategory != i) {
-                    selectedCategory = i;
+        // left sidebar
+        if (mx >= windowX && mx <= windowX + NeverloseTheme.SIDEBAR_W) {
+            for (int i = 0; i < categoryList.size(); i++) {
+                float y = nlTabY(i);
+                if (inside(mx, my, railX, y, railW, NeverloseTheme.TAB_H)) {
+                    if (button == 0 && selectedCategory != i) {
+                        selectedCategory = i;
+                    }
+                    return;
                 }
+            }
+            if (inside(mx, my, railX, nlActionRowY(1), railW, NeverloseTheme.TAB_H) && button == 0) {
+                this.mc.displayGuiScreen(new GuiEditHUD());
                 return;
             }
-        }
-        if (inside(mx, my, railX, nlActionRowY(1), railW, NeverloseTheme.TAB_H) && button == 0) {
-            this.mc.displayGuiScreen(new GuiEditHUD());
-            return;
-        }
-        if (inside(mx, my, railX, nlActionRowY(0), railW, NeverloseTheme.TAB_H) && button == 0) {
-            debugHudMode = !debugHudMode;
-            return;
-        }
-
-        // footer: nothing interactive
-        if (my >= windowY + windowHeight - NeverloseTheme.FOOTER_H) {
+            if (inside(mx, my, railX, nlActionRowY(0), railW, NeverloseTheme.TAB_H) && button == 0) {
+                debugHudMode = !debugHudMode;
+                return;
+            }
             return;
         }
 

@@ -48,9 +48,9 @@ public class SliderComponent implements Component {
     // ------------------------------------------------------------------
 
     private void drawNeverlose() {
-        int x = parentModule.category.getX() + 10;
-        int y = parentModule.category.getY() + offsetY + 10;
-        int width = parentModule.category.getWidth() - 20;
+        int x = parentModule.getRenderX();
+        int y = parentModule.getChildBaseY() + offsetY;
+        int width = parentModule.getRenderWidth();
         int h = getHeight();
 
         nlHover.update();
@@ -211,9 +211,9 @@ public class SliderComponent implements Component {
     }
 
     public void update(int mousePosX, int mousePosY) {
-        int x = parentModule.category.getX() + 10;
-        int y = parentModule.category.getY() + offsetY + 10;
-        int width = parentModule.category.getWidth() - 20;
+        int x = parentModule.getRenderX();
+        int y = parentModule.getChildBaseY() + offsetY;
+        int width = parentModule.getRenderWidth();
         boolean hovered = mousePosX >= x && mousePosX <= x + width && mousePosY >= y && mousePosY <= y + getHeight();
         if (hovered) {
             String desc = I18n.getPropertyDescription(parentModule.mod.getName(), slider.getName());
@@ -250,9 +250,9 @@ public class SliderComponent implements Component {
     }
 
     public void mouseDown(int mouseX, int mouseY, int button) {
-        int x = parentModule.category.getX() + 10;
-        int y = parentModule.category.getY() + offsetY + 10;
-        int width = parentModule.category.getWidth() - 20;
+        int x = parentModule.getRenderX();
+        int y = parentModule.getChildBaseY() + offsetY;
+        int width = parentModule.getRenderWidth();
 
         int maxSliderWidth = (width - 20) / 2;
         int sliderStartX = x + width - 10 - maxSliderWidth;
@@ -260,7 +260,7 @@ public class SliderComponent implements Component {
         boolean hoveredSlider = mouseX >= sliderStartX && mouseX <= x + width - 10 && mouseY >= y && mouseY <= y + getHeight();
         boolean hoveredText = mouseX >= x + 10 && mouseX <= sliderStartX - 5 && mouseY >= y && mouseY <= y + getHeight();
 
-        boolean isExpanded = parentModule.panelExpand || parentModule.hideHeader;
+        boolean isExpanded = parentModule.isSettingsExpanded();
 
         if (hoveredText && button == 0 && isExpanded) {
             GuiInput.prompt(slider.getName().replace("-", " "), slider.getValueString(), slider::setValueString, ClickGui.getInstance());

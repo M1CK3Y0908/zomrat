@@ -12,7 +12,7 @@ public class ClientTheme extends Module {
     );
 
     public final ModeProperty fontMode = new ModeProperty(
-            "Font", 0, new String[]{"Minecraft", "MiSans-Regular", "MiSans-Normal", "MiSans-Medium", "MiSans-Semibold", "MiSans-Demibold", "MiSans-Bold", "MiSans-Heavy", "MiSans-Light", "MiSans-ExtraLight", "MiSans-Thin"}
+            "Font", 11, new String[]{"Minecraft", "MiSans-Regular", "MiSans-Normal", "MiSans-Medium", "MiSans-Semibold", "MiSans-Demibold", "MiSans-Bold", "MiSans-Heavy", "MiSans-Light", "MiSans-ExtraLight", "MiSans-Thin", "PrismDeck Text", "PrismDeck Strong"}
     );
     public final ModeProperty languageMode = new ModeProperty(
             "Language", 1, new String[]{"English", "Chinese"}
@@ -21,7 +21,7 @@ public class ClientTheme extends Module {
     public final PercentProperty colorSaturation = new PercentProperty("Color Saturation", 50);
     public final PercentProperty colorBrightness = new PercentProperty("Color Brightness", 100);
 
-    public final ColorProperty color = new ColorProperty("Single Color", new Color(60, 162, 253).getRGB(), () -> this.colorMode.getValue() == 0);
+    public final ColorProperty color = new ColorProperty("Single Color", new Color(79, 125, 255).getRGB(), () -> this.colorMode.getValue() == 0);
     public final ColorProperty custom1 = new ColorProperty("Custom Color 1", Color.WHITE.getRGB(), () -> this.colorMode.getValue() == 4 || this.colorMode.getValue() == 5 || this.colorMode.getValue() == 6);
     public final ColorProperty custom2 = new ColorProperty("Custom Color 2", Color.WHITE.getRGB(), () -> this.colorMode.getValue() == 5 || this.colorMode.getValue() == 6);
     public final ColorProperty custom3 = new ColorProperty("Custom Color 3", Color.WHITE.getRGB(), () -> this.colorMode.getValue() == 6);
@@ -30,9 +30,9 @@ public class ClientTheme extends Module {
     public final BooleanProperty showTooltips = new BooleanProperty("Show Tooltips", true);
     public final ModeProperty clickGuiScale = new ModeProperty("ClickGui Scale", 1, new String[]{"50%", "100%", "150%", "200%"});
 
-    /** ClickGui renderer: the original square menu, or the Zomrat compact menu. */
-    public final ModeProperty clickGuiStyle = new ModeProperty("ClickGui Style", 0,
-            new String[]{"Classic", "Zomrat Compact"}, null, new String[]{null, "Midnight Compact"});
+    /** ClickGui renderer: the original square menu, or the Neverlose V4 menu. */
+    public final ModeProperty clickGuiStyle = new ModeProperty("ClickGui Style", 1,
+            new String[]{"Classic", "Neverlose V4"});
 
     private static ClientTheme instance;
 

@@ -33,6 +33,10 @@ public class ModuleComponent implements Component {
     private final NeverloseAnim nlToggle = new NeverloseAnim(0.0F);
     private final NeverloseAnim nlExpand = new NeverloseAnim(0.0F);
     private boolean hovered = false;
+    private boolean nlUseColBounds = false;
+    private int nlColX = 0;
+    private int nlColW = 0;
+    private boolean nlCollapsed = false;
 
     public ModuleComponent(Module mod, CategoryComponent category, int offsetY) {
         this.mod = mod;
@@ -70,9 +74,36 @@ public class ModuleComponent implements Component {
         return theme != null && theme.isNeverloseClickGui();
     }
 
+    public void setNeverloseBounds(int x, int width) {
+        this.nlUseColBounds = true;
+        this.nlColX = x;
+        this.nlColW = width;
+    }
+
+    public void clearNeverloseBounds() {
+        this.nlUseColBounds = false;
+    }
+
+    public int getRenderX() {
+        return nlUseColBounds ? nlColX : (category.getX() + 10);
+    }
+
+    public int getRenderWidth() {
+        return nlUseColBounds ? nlColW : (category.getWidth() - 20);
+    }
+
+    public int getChildBaseY() {
+        return nlUseColBounds ? category.getY() : (category.getY() + 10);
+    }
+
+    public boolean isSettingsExpanded() {
+        if (hideHeader) return true;
+        return isNeverlose() ? !nlCollapsed : panelExpand;
+    }
+
     /** Height of the module's own row (without its settings). */
     public int headerHeight() {
-        return isNeverlose() ? NeverloseTheme.MODULE_H : 50;
+        return isNeverlose() ? NeverloseTheme.GROUP_HEADER_H : 50;
     }
 
     public void setComponentStartAt(int newOffsetY) {
@@ -95,10 +126,13 @@ public class ModuleComponent implements Component {
             return h;
         }
         int header = headerHeight();
-        if (!panelExpand) return header;
+        if (!isSettingsExpanded()) return header;
         int h = header;
         for (Component c : settings) {
             if (c.isVisible()) h += c.getHeight();
+        }
+        if (isNeverlose() && h > header) {
+            h += 4;
         }
         return h;
     }
@@ -116,10 +150,10 @@ public class ModuleComponent implements Component {
     // ==================================================================
 
     private void drawNeverlose(AtomicInteger offset) {
-        int x = category.getX() + 10;
-        int y = category.getY() + offsetY + 10;
-        int width = category.getWidth() - 20;
-        int header = NeverloseTheme.MODULE_H;
+        int x = getRenderX();
+        int y = getChildBaseY() + offsetY;
+        int width = getRenderWidth();
+        int header = NeverloseTheme.GROUP_HEADER_H;
 
         if (hideHeader) {
             for (Component c : settings) {
@@ -131,63 +165,61 @@ public class ModuleComponent implements Component {
             return;
         }
 
+        boolean expanded = !nlCollapsed;
         nlHover.update();
         nlHover.set(hovered ? 1.0F : 0.0F, NeverloseTheme.ANIM_HOVER);
         nlToggle.update();
         nlToggle.set(mod.isEnabled() ? 1.0F : 0.0F, NeverloseTheme.ANIM_TOGGLE);
         nlExpand.update();
-        nlExpand.set(panelExpand ? 1.0F : 0.0F, NeverloseTheme.ANIM_CONTENT);
+        nlExpand.set(expanded ? 1.0F : 0.0F, NeverloseTheme.ANIM_CONTENT);
 
         float hover = nlHover.get();
         float toggle = nlToggle.get();
         int accent = NeverloseTheme.accent(offsetY * 5L);
 
         int bottom = y + getHeight();
+        boolean hasSettings = !settings.isEmpty();
 
-        // expanded body plate — drawn first so the header can sit on top of it
-        if (panelExpand) {
-            int plate = NeverloseTheme.withAlpha(
-                    NeverloseTheme.mix(NeverloseTheme.CARD, NeverloseTheme.FRAME, 0.55F), 0xE6);
-            NeverloseRender.smoothRect(x, y + header - 8, x + width, bottom, NeverloseTheme.RADIUS_CARD, plate);
-            NeverloseRender.outline(x, y + header - 8, x + width, bottom, NeverloseTheme.RADIUS_CARD,
-                    NeverloseTheme.withAlpha(NeverloseTheme.CARD_BORDER, 0x66));
+        // Neverlose V4 group box plate
+        NeverloseRender.smoothRect(x, y, x + width, bottom, NeverloseTheme.RADIUS_SHEET, NeverloseTheme.CARD);
+        if (toggle > 0.01F) {
+            NeverloseRender.smoothRect(x, y, x + width, y + header, NeverloseTheme.RADIUS_SHEET,
+                    NeverloseTheme.alpha(NeverloseTheme.mix(NeverloseTheme.CARD, accent, 0.14F), toggle));
         }
-
-        int cardColor = NeverloseTheme.mix(NeverloseTheme.CARD,
-                NeverloseTheme.mix(NeverloseTheme.CARD, accent, 0.18F), toggle);
-        NeverloseRender.smoothRect(x, y, x + width, y + header, NeverloseTheme.RADIUS_CARD, cardColor);
         if (hover > 0.01F) {
-            NeverloseRender.smoothRect(x, y, x + width, y + header, NeverloseTheme.RADIUS_CARD,
-                    NeverloseTheme.alpha(NeverloseTheme.HOVER, hover * 0.9F));
+            NeverloseRender.smoothRect(x, y, x + width, y + header, NeverloseTheme.RADIUS_SHEET,
+                    NeverloseTheme.alpha(NeverloseTheme.HOVER, hover * 0.8F));
         }
-        NeverloseRender.outline(x, y, x + width, y + header, NeverloseTheme.RADIUS_CARD,
+        NeverloseRender.outline(x, y, x + width, bottom, NeverloseTheme.RADIUS_SHEET,
                 NeverloseTheme.mix(NeverloseTheme.CARD_BORDER,
-                        NeverloseTheme.withAlpha(accent, 0x66), toggle));
+                        NeverloseTheme.withAlpha(accent, 0x55), toggle));
 
         // accent marker while the module is on
         if (toggle > 0.02F) {
-            NeverloseRender.smoothRect(x + 1, y + 9, x + 4, y + header - 9, 1.5F,
+            NeverloseRender.smoothRect(x + 1, y + 7, x + 3.5F, y + header - 7, 1.2F,
                     NeverloseTheme.alpha(accent, toggle));
         }
 
-        UFontRenderer font = NeverloseTheme.bodyFont();
-        boolean hasSettings = !settings.isEmpty();
-        float toggleX = x + width - 12.0F - NeverloseTheme.TOGGLE_W;
+        UFontRenderer font = NeverloseTheme.smallFont();
+        float toggleX = x + width - 10.0F - NeverloseTheme.TOGGLE_W;
         float textRight = hasSettings ? toggleX - 16.0F : toggleX - 6.0F;
-        String label = NeverloseRender.trim(font, I18n.get(mod.getName()), textRight - (x + 12.0F));
+        String label = NeverloseRender.trim(font, I18n.get(mod.getName()), textRight - (x + 10.0F));
         int labelColor = NeverloseTheme.mix(NeverloseTheme.ITEM_TEXT, NeverloseTheme.TEXT,
-                Math.max(toggle * 0.65F, hover));
-        NeverloseRender.textCenteredY(font, label, x + 12.0F, y, y + header, labelColor);
+                Math.max(toggle * 0.75F, hover));
+        NeverloseRender.textCenteredY(font, label, x + 10.0F, y, y + header, labelColor);
 
-        // chevron for expandable modules
+        // chevron for collapsible groups
         if (hasSettings) {
-            String glyph = panelExpand ? NeverloseIcons.ANGLE_DOWN : NeverloseIcons.ANGLE_RIGHT;
+            String glyph = expanded ? NeverloseIcons.ANGLE_DOWN : NeverloseIcons.ANGLE_RIGHT;
             NeverloseRender.iconCentered(glyph, toggleX - 15.0F, y, header,
-                    NeverloseTheme.mix(NeverloseTheme.MUTED, NeverloseTheme.TEXT, hover), 9);
+                    NeverloseTheme.mix(NeverloseTheme.MUTED, NeverloseTheme.TEXT, hover), 8);
         }
 
         drawToggle(toggleX, y + (header - NeverloseTheme.TOGGLE_H) / 2.0F, toggle, accent);
-        if (!panelExpand) return;
+        if (!expanded || !hasSettings) return;
+
+        // 1px hairline separating group header from its controls
+        NeverloseRender.rect(x + 8, y + header, x + width - 8, y + header + 1, NeverloseTheme.CARD_LINE);
 
         for (Component c : settings) {
             if (c.isVisible()) {
@@ -258,9 +290,9 @@ public class ModuleComponent implements Component {
             return;
         }
 
-        int x = category.getX() + 10;
-        int y = category.getY() + offsetY + 10;
-        int width = category.getWidth() - 20;
+        int x = getRenderX();
+        int y = getChildBaseY() + offsetY;
+        int width = getRenderWidth();
 
         hovered = mousePosX >= x && mousePosX <= x + width
                 && mousePosY >= y && mousePosY <= y + headerHeight();
@@ -273,7 +305,7 @@ public class ModuleComponent implements Component {
             }
         }
 
-        if (panelExpand) {
+        if (isSettingsExpanded()) {
             for (Component c : settings) {
                 if (c.isVisible()) c.update(mousePosX, mousePosY);
             }
@@ -288,18 +320,21 @@ public class ModuleComponent implements Component {
             return;
         }
 
-        int x = category.getX() + 10;
-        int y = category.getY() + offsetY + 10;
-        int width = category.getWidth() - 20;
+        int x = getRenderX();
+        int y = getChildBaseY() + offsetY;
+        int width = getRenderWidth();
         boolean hoveredRow = mousePosX >= x && mousePosX <= x + width
                 && mousePosY >= y && mousePosY <= y + headerHeight();
 
         if (hoveredRow) {
             if (button == 0) mod.toggle();
-            else if (button == 1) panelExpand = !panelExpand;
+            else if (button == 1) {
+                if (isNeverlose()) nlCollapsed = !nlCollapsed;
+                else panelExpand = !panelExpand;
+            }
         }
 
-        if (panelExpand) {
+        if (isSettingsExpanded()) {
             for (Component c : settings) {
                 if (c.isVisible()) c.mouseDown(mousePosX, mousePosY, button);
             }
@@ -313,7 +348,7 @@ public class ModuleComponent implements Component {
             }
             return;
         }
-        if (panelExpand) {
+        if (isSettingsExpanded()) {
             for (Component c : settings) {
                 if (c.isVisible()) c.mouseReleased(x, y, button);
             }
@@ -327,7 +362,7 @@ public class ModuleComponent implements Component {
             }
             return;
         }
-        if (panelExpand) {
+        if (isSettingsExpanded()) {
             for (Component c : settings) {
                 if (c.isVisible()) c.keyTyped(chatTyped, keyCode);
             }

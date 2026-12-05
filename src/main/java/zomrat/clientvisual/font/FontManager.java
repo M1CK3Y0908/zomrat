@@ -89,7 +89,7 @@ public class FontManager {
             case 7: weight = "Heavy"; break;
             case 8: weight = "Light"; break;
             case 9: weight = "ExtraLight"; break;
-            case 10: weight = "Thin"; break;
+            case 10: weight = "Thin"; break;            case 11: return new String[]{"/assets/zomrat/fonts/prismdeck/PrismDeckRounded-Text.ttf", "/assets/zomrat/fonts/prismdeck/PrismDeckRounded-Text.ttf"};            case 12: return new String[]{"/assets/zomrat/fonts/prismdeck/PrismDeckRounded-Strong.ttf", "/assets/zomrat/fonts/prismdeck/PrismDeckRounded-Strong.ttf"};
         }
         
         return new String[]{

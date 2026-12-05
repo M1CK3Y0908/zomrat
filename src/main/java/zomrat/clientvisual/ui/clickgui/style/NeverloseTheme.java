@@ -98,23 +98,28 @@ public final class NeverloseTheme {
     public static final int BORDER = 1;
 
     /** Horizontal padding inside the content plate. */
-    public static final int PAD = 10;
-    /** Left navigation rail width. */
-    public static final int SIDEBAR_W = 132;
-    /** Header strip height. */
+    public static final int PAD = 12;
+    /** Left navigation rail width (holds logo, grouped tabs, and user card). */
+    public static final int SIDEBAR_W = 164;
+    /** Right top bar height. */
     public static final int HEADER_H = 46;
-    /** Footer (user plate) height. */
+    /** Sidebar bottom user plate height. */
     public static final int FOOTER_H = 44;
     /** One navigation entry. */
-    public static final int TAB_H = 34;
+    public static final int TAB_H = 30;
     /** Gap between navigation entries. */
-    public static final int TAB_GAP = 3;
+    public static final int TAB_GAP = 2;
+    /** Group box header height. */
+    public static final int GROUP_HEADER_H = 28;
+    /** Horizontal / vertical gap between two-column group boxes. */
+    public static final int COL_GAP = 10;
+    public static final int GROUP_GAP = 10;
     /** Module card header height. */
-    public static final int MODULE_H = 34;
+    public static final int MODULE_H = 28;
     /** Gap between module cards. */
-    public static final int MODULE_GAP = 6;
-    /** One setting row inside an expanded module. */
-    public static final int SETTING_H = 26;
+    public static final int MODULE_GAP = 10;
+    /** One setting row inside a group box. */
+    public static final int SETTING_H = 24;
     /** Toggle switch. */
     public static final int TOGGLE_W = 24;
     public static final int TOGGLE_H = 12;
