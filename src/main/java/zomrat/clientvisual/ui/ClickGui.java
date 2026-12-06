@@ -187,8 +187,10 @@ public class ClickGui extends GuiScreen {
         String tooltipToRender = currentTooltip;
         currentTooltip = null; // Reset for this frame
 
+        // The Neverlose style is a separate screen; swap immediately when the style is
+        // switched from the Classic menu so the old renderer never shows again.
         if (ClientTheme.getInstance().isNeverloseClickGui()) {
-            drawNeverloseScreen(mouseX, mouseY, tooltipToRender, scale);
+            mc.displayGuiScreen(new zomrat.clientvisual.ui.nlmenu.NeverloseMenu());
             return;
         }
 
