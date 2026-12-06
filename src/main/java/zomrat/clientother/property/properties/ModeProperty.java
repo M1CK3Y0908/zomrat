@@ -55,8 +55,12 @@ public class ModeProperty extends Property<Integer> {
         if (this.aliases != null) {
             for (int i = 0; i < this.aliases.length; i++) {
                 String alias = this.aliases[i];
-                if (alias != null && valueStr.equalsIgnoreCase(alias.replace("_", ""))) {
-                    return this.setValue(i);
+                if (alias == null) continue;
+                // One mode can accept several legacy names separated by '|'.
+                for (String candidate : alias.split("\\|")) {
+                    if (valueStr.equalsIgnoreCase(candidate.trim().replace("_", ""))) {
+                        return this.setValue(i);
+                    }
                 }
             }
         }

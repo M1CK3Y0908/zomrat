@@ -19,7 +19,12 @@ public class GuiModule extends Module {
     public void onEnabled() {
         setEnabled(false);
         if (mc.currentScreen == null) {
-            mc.displayGuiScreen(new zomrat.clientvisual.ui.ClickGui());
+            if (zomrat.clientother.module.modules.ClientTheme.getInstance() != null
+                    && zomrat.clientother.module.modules.ClientTheme.getInstance().isNeverloseClickGui()) {
+                mc.displayGuiScreen(new zomrat.clientvisual.ui.nlmenu.NeverloseMenu());
+            } else {
+                mc.displayGuiScreen(new zomrat.clientvisual.ui.ClickGui());
+            }
         }
     }
 }
