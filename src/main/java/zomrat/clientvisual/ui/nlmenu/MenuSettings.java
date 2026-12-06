@@ -23,6 +23,7 @@ final class MenuSettings {
     String profileName = "Local profile";
     int style = 1;
     int page = 0;
+    int rageWeapon = 0;
 
     // Watermark (ported from PrismDeck HudWatermark defaults).
     boolean watermarkEnabled = true;
@@ -48,6 +49,7 @@ final class MenuSettings {
         opacity = decimal(properties, "opacity", opacity);
         motion = bool(properties, "motion", motion);
         style = integer(properties, "density", style);
+        rageWeapon = integer(properties, "rage.weapon", rageWeapon);
         profileName = properties.getProperty("profileName", profileName);
         watermarkEnabled = bool(properties, "watermark.enabled", watermarkEnabled);
         watermarkFields = integer(properties, "watermark.fields", watermarkFields);
@@ -75,6 +77,7 @@ final class MenuSettings {
         properties.setProperty("opacity", Float.toString(opacity));
         properties.setProperty("motion", Boolean.toString(motion));
         properties.setProperty("density", Integer.toString(style));
+        properties.setProperty("rage.weapon", Integer.toString(rageWeapon));
         properties.setProperty("profileName", profileName == null ? "" : profileName);
         properties.setProperty("watermark.enabled", Boolean.toString(watermarkEnabled));
         properties.setProperty("watermark.fields", Integer.toString(watermarkFields));

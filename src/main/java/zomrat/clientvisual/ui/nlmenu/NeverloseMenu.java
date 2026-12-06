@@ -38,6 +38,10 @@ public final class NeverloseMenu extends GuiScreen {
     private static final float PANEL_RADIUS = 10, POPUP_RADIUS = 12;
     private static final String[] MENU_SCALE_LABELS = menuScaleLabels();
     private static final String[] DENSITY = {"Compact", "Default", "Spacious"};
+    private static final String[] WEAPONS = {"Global", "Pistol", "Rifle", "Shotgun", "Flame", "Soaker",
+            "Sniper", "Rocket", "Dart", "Rainbow", "Gold Digger", "Zapper", "Elder", "Double Barrel"};
+    private static final String[] WEAPON_KEYS = {"global", "pistol", "rifle", "shotgun", "flame", "soaker",
+            "sniper", "rocket", "dart", "rainbow", "goldDigger", "zapper", "elder", "dbarrel"};
     private static final float ROW_H = 40;
 
     private enum Page {
@@ -329,12 +333,24 @@ public final class NeverloseMenu extends GuiScreen {
         MenuIcons.chevron(297, 28, 3.5f, false, c(MUTED));
         click(169, 13, 143, 30, () -> { select(Page.CONFIGS); popup = null; });
 
-        over = hover("toolbar:scale", 327, 13, 84, 30);
-        glass(327, 13, 84, 30, ITEM_RADIUS, FIELD, Draw.mix(SHEET_BORDER, Draw.alpha(accentHovered(), .47f), over));
-        Draw.textCenteredY(MenuSettings.MENU_SCALES[menuScaleIndex()] + "%", 340, 13, 30, FONT_SMALL,
-                c(Draw.mix(ITEM_TEXT, TEXT, over)));
-        MenuIcons.chevron(395, 28, 3.5f, false, c(MUTED));
-        click(327, 13, 84, 30, this::scalePopup);
+        if (page == Page.RAGE) {
+            over = hover("toolbar:weapon", 327, 13, 132, 30);
+            glass(327, 13, 132, 30, ITEM_RADIUS, FIELD,
+                    Draw.mix(SHEET_BORDER, Draw.alpha(accentHovered(), .47f), over));
+            MenuIcons.draw(MenuIcons.CROSSHAIRS, 337, 22, 11, c(Draw.mix(MUTED, TEXT, over)));
+            Draw.textCenteredY(fit("枪械 " + WEAPONS[SETTINGS.rageWeapon], FONT_SMALL, 94), 354, 13, 30,
+                    FONT_SMALL, c(Draw.mix(ITEM_TEXT, TEXT, over)));
+            MenuIcons.chevron(449, 28, 3.5f, false, c(MUTED));
+            click(327, 13, 132, 30, this::weaponPopup);
+        } else {
+            over = hover("toolbar:scale", 327, 13, 84, 30);
+            glass(327, 13, 84, 30, ITEM_RADIUS, FIELD,
+                    Draw.mix(SHEET_BORDER, Draw.alpha(accentHovered(), .47f), over));
+            Draw.textCenteredY(MenuSettings.MENU_SCALES[menuScaleIndex()] + "%", 340, 13, 30, FONT_SMALL,
+                    c(Draw.mix(ITEM_TEXT, TEXT, over)));
+            MenuIcons.chevron(395, 28, 3.5f, false, c(MUTED));
+            click(327, 13, 84, 30, this::scalePopup);
+        }
         iconButton(MenuIcons.SEARCH, W - 40, 14, "Find a page", this::navigationPopup);
     }
 
@@ -360,6 +376,19 @@ public final class NeverloseMenu extends GuiScreen {
         });
     }
 
+    private void weaponPopup() {
+        float x = 326, y = 42, w = 150;
+        showPopup(x, y, w, WEAPONS.length * 29 + 12, () -> {
+            for (int i = 0; i < WEAPONS.length; i++) {
+                final int index = i;
+                popupLink(WEAPONS[i], x + 5, y + 6 + i * 29, w - 10, 28, SETTINGS.rageWeapon == i, () -> {
+                    SETTINGS.rageWeapon = index;
+                    SETTINGS.save();
+                    popup = null;
+                });
+            }
+        });
+    }
     private void navigationPopup() {
         float w = 240, x = W - w - 13, y = 47;
         navigationQuery = "";
@@ -460,13 +489,33 @@ public final class NeverloseMenu extends GuiScreen {
                 rageModule.toggle();
                 changed();
             }));
-            for (Property<?> property : visibleProperties(rageModule)) {
+            for (Property<?> property : rageProperties()) {
                 rows.add(p -> propertyRow(p, property));
             }
         }
         flow("RAGE", rows);
     }
 
+    /** Same tab logic as the Classic Rage category: global row set, or one weapon's range/smooth/delay rows. */
+    private List<Property<?>> rageProperties() {
+        List<Property<?>> result = new ArrayList<>();
+        String prefix = WEAPON_KEYS[Math.max(0, Math.min(WEAPON_KEYS.length - 1, SETTINGS.rageWeapon))];
+        for (Property<?> property : visibleProperties(rageModule)) {
+            String name = property.getName();
+            boolean weaponSpecific = name.endsWith("Range") || name.endsWith("Smooth") || name.endsWith("Delay")
+                    || name.endsWith("Hitbox") || name.endsWith("Prediction") || name.endsWith("SwapRange");
+            if (name.equals("FireDelay(ms)") || name.equals("PredictDelay(ms)") || name.equals("SwapDelay(ms)")
+                    || name.equals("Prediction")) {
+                weaponSpecific = false;
+            }
+            if (SETTINGS.rageWeapon == 0) {
+                if (!weaponSpecific || name.startsWith("global")) result.add(property);
+            } else if (weaponSpecific && name.toLowerCase(Locale.ROOT).startsWith(prefix.toLowerCase(Locale.ROOT))) {
+                result.add(property);
+            }
+        }
+        return result;
+    }
     private void modulePage(String title, List<Module> modules) {
         List<RowWidget> rows = new ArrayList<>();
         for (Module module : modules) {
