@@ -6,7 +6,7 @@
 - `zomrat/clientvisual/ui/nlmenu/`：菜单外壳、导航、工具栏、面板、控件、弹层、动画与输入模型；
 - `Draw` / `FontAtlas` / `MenuTheme` / `MenuIcons` / `MenuTextEditor` 为 PrismDeck 原实现（仅改包名与资源路径）；
 - 页面内容改为绑定 Zomrat 的模块与属性（PrismDeck 原页面为演示控件）；
-- 未移植：PrismDeck 的 HUD 组件（Watermark / Hitlog / Hotkeys / Indicators）、3D 玩家预览、背景毛玻璃（BackdropBlur）。
+- 已移植：Watermark（HUD 渲染 + 菜单 HUD 页配置 + 持久化）。\n未移植：Hitlog / Hotkeys / Indicators、3D 玩家预览、背景毛玻璃（BackdropBlur）。
 
 字体与图标（随包分发，原始许可文件已放入 `assets/zomrat/fonts/nl/`）
 - **PrismDeck Rounded**（由 Nunito 派生的 650 / 800 两个静态字重）

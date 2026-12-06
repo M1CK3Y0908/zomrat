@@ -790,7 +790,7 @@ public class HUD extends Module {
 
         
 
-        if (showWatermark.getValue()) {
+        if (showWatermark.getValue() && !zomrat.clientother.module.modules.ClientTheme.getInstance().isNeverloseClickGui()) {
 
             drawWatermark(isDebug);
 

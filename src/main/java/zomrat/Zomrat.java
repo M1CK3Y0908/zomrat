@@ -128,6 +128,7 @@ public class Zomrat {
         EventManager.register(moduleManager);
 
         EventManager.register(new zomrat.clientmisc.aiassistant.AiGameTracker());
+        EventManager.register(new zomrat.clientvisual.ui.nlmenu.WatermarkRenderer());
 
         EventManager.register(zomrat.clientother.zombies.engine.ZombiesDetectionEngine.getInstance());
 

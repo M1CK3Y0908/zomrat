@@ -42,7 +42,7 @@ public final class NeverloseMenu extends GuiScreen {
     private enum Page {
         RAGE("Rage", MenuIcons.CROSSHAIRS), RENDER("Render", MenuIcons.IMAGE),
         PLAYER("Player", MenuIcons.USER), THEME("Theme", MenuIcons.LAYOUT),
-        CONFIGS("Configs", MenuIcons.FOLDER);
+        HUD("HUD", MenuIcons.GAUGE), CONFIGS("Configs", MenuIcons.FOLDER);
 
         final String title;
         final int symbol;
@@ -80,6 +80,12 @@ public final class NeverloseMenu extends GuiScreen {
     }
 
     private static final MenuSettings SETTINGS = new MenuSettings();
+
+    static {
+        SETTINGS.load();
+    }
+
+    static MenuSettings settings() { return SETTINGS; }
     private final List<Hotspot> hits = new ArrayList<>();
     private final Map<String, Float> animations = new HashMap<>();
     private final MenuTextEditor editor = new MenuTextEditor();
@@ -171,6 +177,7 @@ public final class NeverloseMenu extends GuiScreen {
 
     @Override public void onGuiClosed() {
         Keyboard.enableRepeatEvents(false);
+        SETTINGS.saveNow();
         opened = 0;
     }
 
@@ -210,6 +217,7 @@ public final class NeverloseMenu extends GuiScreen {
         } finally {
             GL11.glPopMatrix();
         }
+        if (mc.theWorld != null) WatermarkRenderer.render(true);
         GL11.glPushMatrix();
         try {
             GL11.glTranslatef(pixelOriginX / guiDisplayScale(), pixelOriginY / guiDisplayScale(), 0);
@@ -260,7 +268,8 @@ public final class NeverloseMenu extends GuiScreen {
         nav("Render", Page.RENDER.symbol, 182, page == Page.RENDER, false, () -> select(Page.RENDER));
         nav("Player", Page.PLAYER.symbol, 218, page == Page.PLAYER, false, () -> select(Page.PLAYER));
         nav("Theme", Page.THEME.symbol, 254, page == Page.THEME, false, () -> select(Page.THEME));
-        nav("Configs", Page.CONFIGS.symbol, 290, page == Page.CONFIGS, false, () -> select(Page.CONFIGS));
+        nav("HUD", Page.HUD.symbol, 290, page == Page.HUD, false, () -> select(Page.HUD));
+        nav("Configs", Page.CONFIGS.symbol, 326, page == Page.CONFIGS, false, () -> select(Page.CONFIGS));
 
         float accountY = H - 50;
         Draw.rect(10, accountY - 8, 137, 1, c(SHEET_BORDER));
@@ -397,6 +406,7 @@ public final class NeverloseMenu extends GuiScreen {
             case RENDER: modulePage("RENDER", renderModules); break;
             case PLAYER: modulePage("PLAYER", playerModules); break;
             case THEME: themePage(); break;
+            case HUD: hudPage(); break;
             case CONFIGS: configsPage(); break;
         }
         GL11.glPopMatrix();
@@ -471,6 +481,55 @@ public final class NeverloseMenu extends GuiScreen {
             rows.add(p -> propertyRow(p, property));
         }
         flow("THEME", rows);
+    }
+    private static final String[] POSITIONS = {"Top-Right", "Top-Left", "Bottom-Right", "Bottom-Left",
+            "Top-Center", "Bottom-Center"};
+    private static final float[][] POSITION_XY = {{1, 0}, {0, 0}, {1, 1}, {0, 1}, {.5f, 0}, {.5f, 1}};
+    private static final String[] WATERMARK_FIELDS = {"FPS", "Time", "Profile", "Brand", "Username",
+            "Ping", "Speed", "CPU", "Memory", "Custom"};
+
+    private int positionIndex() {
+        for (int i = 0; i < POSITION_XY.length; i++) {
+            if (Math.abs(POSITION_XY[i][0] - SETTINGS.watermarkX) < .01F
+                    && Math.abs(POSITION_XY[i][1] - SETTINGS.watermarkY) < .01F) return i;
+        }
+        return 0;
+    }
+
+    private void hudPage() {
+        List<RowWidget> rows = new ArrayList<>();
+        rows.add(p -> switchRow(p, "Watermark", SETTINGS.watermarkEnabled, () -> {
+            SETTINGS.watermarkEnabled = !SETTINGS.watermarkEnabled;
+            changed();
+        }));
+        rows.add(p -> select(p.row("Position"), POSITIONS, positionIndex(), n -> {
+            SETTINGS.watermarkX = POSITION_XY[n][0];
+            SETTINGS.watermarkY = POSITION_XY[n][1];
+            changed();
+        }));
+        rows.add(p -> select(p.row("Density"), DENSITY, SETTINGS.style, n -> {
+            SETTINGS.style = n;
+            changed();
+        }));
+        rows.add(p -> slider(p.row("Opacity"), (SETTINGS.watermarkOpacity - .25F) / .75F, 25, 100, "%",
+                n -> SETTINGS.watermarkOpacity = .25F + .75F * n));
+        rows.add(p -> slider(p.row("Scale"), (SETTINGS.watermarkScale - .25F) / 1.75F, 25, 200, "%",
+                n -> SETTINGS.watermarkScale = .25F + 1.75F * n));
+        rows.add(p -> colorRow(p.row("Color"),
+                SETTINGS.watermarkColor == 0 ? accent() : SETTINGS.watermarkColor, 0,
+                n -> SETTINGS.watermarkColor = n, () -> SETTINGS.watermarkColor = 0));
+        rows.add(p -> entryRow(p.row("Custom text"), SETTINGS.watermarkText, "Optional text",
+                s -> SETTINGS.watermarkText = s));
+        for (int i = 0; i < WATERMARK_FIELDS.length; i++) {
+            final int bit = i;
+            rows.add(p -> switcher(p.row(WATERMARK_FIELDS[bit]),
+                    (SETTINGS.watermarkFields & (1 << bit)) != 0,
+                    () -> {
+                        SETTINGS.watermarkFields ^= 1 << bit;
+                        changed();
+                    }));
+        }
+        flow("WATERMARK", rows);
     }
 
     private void configsPage() {
@@ -931,7 +990,10 @@ public final class NeverloseMenu extends GuiScreen {
         else Draw.textCenteredY(fit(text, FONT_SMALL, w - 15), x + 7, y, 23, FONT_SMALL,
                 c(value == null || value.isEmpty() ? MUTED : TEXT));
         register(x, y - 4, w, 31, (px, py) -> {
-            editTarget = update;
+            editTarget = typed -> {
+                update.accept(typed);
+                changed();
+            };
             fieldX = x;
             fieldY = y;
             editor.focus(value, px - x - 7, w - 15);
@@ -1365,7 +1427,7 @@ public final class NeverloseMenu extends GuiScreen {
         return SETTINGS.profileName;
     }
 
-    private void changed() { }
+    private void changed() { SETTINGS.save(); }
 
     private void message(String title, String text) {
         previewTitle = title;
