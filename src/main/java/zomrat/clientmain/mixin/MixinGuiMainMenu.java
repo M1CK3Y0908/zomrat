@@ -11,22 +11,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GuiMainMenu.class)
 public abstract class MixinGuiMainMenu extends GuiScreen {
-    private static String announcementCache = null;
-    private static boolean fetching = false;
+    private static String announcementCache = "Offline mode";
 
     @Inject(method = "initGui", at = @At("HEAD"))
     private void onInitGui(CallbackInfo ci) {
-        // Now handled by FMLLoadingPlugin Pre-launch GUI
-        if (announcementCache == null && !fetching) {
-            fetching = true;
-            new Thread(() -> {
-                try {
-                    announcementCache = zomrat.clientmisc.backend.WebClient.getAnnouncement();
-                } catch (Exception e) {
-                    announcementCache = "Failed to fetch announcement.";
-                }
-            }).start();
-        }
+        // The main menu also stays local in offline mode.
+
     }
     
     @Inject(method = "initGui", at = @At("RETURN"))

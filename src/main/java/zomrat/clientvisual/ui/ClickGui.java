@@ -176,15 +176,9 @@ public class ClickGui extends GuiScreen {
         nlContent.snap(1.0F);
         nlLastCategory = selectedCategory;
 
-        motdCache = "Loading...";
-        new Thread(() -> {
-            try {
-                String ann = zomrat.clientmisc.backend.WebClient.getAnnouncement();
-                motdCache = (ann != null && !ann.isEmpty()) ? ann : "Failed to fetch announcement.";
-            } catch (Exception e) {
-                motdCache = "Failed to fetch announcement.";
-            }
-        }).start();
+        // The client runs fully offline. Keep the announcement slot local and do not
+        // start a background request while opening the menu.
+        motdCache = "Offline mode";
     }
 
     @Override
