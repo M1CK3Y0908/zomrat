@@ -276,7 +276,7 @@ public final class NeverloseMenu extends GuiScreen {
     private void logo(float x, float y, float size) {
         Draw.round(x, y, size, size, 6, c(ACTION));
         float textSize = size * .52f;
-        Draw.bold("Z", x + (size - Draw.boldWidth("Z", textSize)) * .5f, y + size * .21f, textSize, c(TEXT));
+        Draw.bold("ZR", x + (size - Draw.boldWidth("ZR", textSize)) * .5f, y + size * .21f, textSize, c(TEXT));
     }
 
     private void avatar(float x, float y, float size) {
