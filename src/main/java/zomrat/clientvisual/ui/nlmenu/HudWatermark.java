@@ -69,8 +69,8 @@ final class HudWatermark {
     }
 
     void render(float width, float height, float opacity, int accent) {
-        Draw.shadowOutside(0, 0, width, height, 4, 5, Draw.alpha(MenuTheme.ACTION, opacity * .45f));
-        plate(0, 0, width, height, 4, MenuTheme.SHEET, opacity);
+        Draw.shadowOutside(0, 0, width, height, 5, 5, Draw.alpha(MenuTheme.ACTION, opacity * .45f));
+        plate(0, 0, width, height, 5, MenuTheme.SHEET, opacity);
 
         int tone = Draw.alpha(accent, opacity);
         int caption = Draw.alpha(MenuTheme.ITEM_TEXT, opacity);

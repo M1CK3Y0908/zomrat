@@ -38,7 +38,7 @@ final class MenuTheme {
     static final float FONT_SMALL = 13;
     static final float FONT_BODY = 15;
     static final float FONT_TITLE = 17;
-    static final float ITEM_RADIUS = 4;
+    static final float ITEM_RADIUS = 5;
 
     private MenuTheme() { }
 }
