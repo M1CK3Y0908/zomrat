@@ -45,15 +45,7 @@ public class ClientTheme extends Module {
         return instance;
     }
 
-    /**
-     * @deprecated kept for source compatibility; the compact style is now the Zomrat compact menu.
-     */
-    @Deprecated
-    public boolean isCompactClickGui() {
-        return isNeverloseClickGui();
-    }
-
-    /** True when the ClickGui renders with the Zomrat compact style. */
+    /** True when the ClickGui renders with the Neverlose menu. */
     public boolean isNeverloseClickGui() {
         return this.clickGuiStyle.getValue() == 1;
     }
