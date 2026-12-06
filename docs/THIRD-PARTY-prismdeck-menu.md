@@ -8,7 +8,7 @@
 - 页面内容改为绑定 Zomrat 的模块与属性（PrismDeck 原页面为演示控件）；
 - 已移植：Watermark（HUD 渲染 + 菜单 HUD 页配置 + 持久化）。\n未移植：Hitlog / Hotkeys / Indicators、3D 玩家预览、背景毛玻璃（BackdropBlur）。
 
-字体与图标（随包分发，原始许可文件已放入 `assets/zomrat/fonts/nl/`）
+字体与图标（随包分发，原始许可文件已放入 `assets/zomrat/fonts/nl/`）\n\n> 菜单字体优先使用系统自带的 **Microsoft YaHei**（`C:\\Windows\\Fonts\\msyh.ttc` / `msyhbd.ttc`，仅在运行时读取，不随包分发）；找不到时回退到随包的 PrismDeck Rounded。
 - **PrismDeck Rounded**（由 Nunito 派生的 650 / 800 两个静态字重）
   Copyright 2014 The Nunito Project Authors，SIL Open Font License 1.1；
   许可：`assets/zomrat/fonts/nl/OFL-Nunito.txt`

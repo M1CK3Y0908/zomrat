@@ -37,7 +37,7 @@ public final class NeverloseMenu extends GuiScreen {
     private static final float RAIL_WIDTH = 158, CORNER = 12;
     private static final String[] MENU_SCALE_LABELS = menuScaleLabels();
     private static final String[] DENSITY = {"Compact", "Default", "Spacious"};
-    private static final float ROW_H = 37;
+    private static final float ROW_H = 40;
 
     private enum Page {
         RAGE("Rage", MenuIcons.CROSSHAIRS), RENDER("Render", MenuIcons.IMAGE),
@@ -603,9 +603,12 @@ public final class NeverloseMenu extends GuiScreen {
         pageMaxScroll = Math.max(0, bottom - (H - 24));
     }
 
+    private float panelY(int tier) {
+        return 84 + tier * (6 * ROW_H + 34);
+    }
+
     private float panelBottom(int column, int tier, int rows) {
-        float y = (tier == 0 ? 84 : 340) + Math.max(0, tier - 1) * 256;
-        return y + Math.max(1, rows) * ROW_H;
+        return panelY(tier) + Math.max(1, rows) * ROW_H;
     }
 
     // ------------------------------------------------------------------
@@ -614,7 +617,7 @@ public final class NeverloseMenu extends GuiScreen {
 
     private Panel panel(String title, int column, int tier, int rows) {
         float x = column == 0 ? 167 : 484;
-        float y = (tier == 0 ? 84 : 340) + Math.max(0, tier - 1) * 256;
+        float y = panelY(tier);
         float w = column == 0 ? 307 : 303;
         Draw.bold(title, x + 11, y - 16, FONT_TINY, c(CAPTION));
         glass(x, y, w, Math.max(1, rows) * ROW_H - 1, 8, CARD, CARD_BORDER);

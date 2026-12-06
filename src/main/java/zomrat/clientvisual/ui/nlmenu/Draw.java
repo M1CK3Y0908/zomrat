@@ -15,8 +15,15 @@ final class Draw {
     private static final float[] UNIT_Y = new float[POINTS];
     private static final float[] SQUIRCLE_X = new float[POINTS];
     private static final float[] SQUIRCLE_Y = new float[POINTS];
-    private static final FontAtlas REGULAR = new FontAtlas("/assets/zomrat/fonts/nl/PrismDeckRounded-Text.ttf", .88f, .16f);
-    private static final FontAtlas SEMIBOLD = new FontAtlas("/assets/zomrat/fonts/nl/PrismDeckRounded-Strong.ttf", .88f, .08f);
+    /** Microsoft YaHei when available, otherwise the bundled PrismDeck Rounded faces. */
+    private static final String FACE_REGULAR = fontPath("C:/Windows/Fonts/msyh.ttc",
+            "/assets/zomrat/fonts/nl/PrismDeckRounded-Text.ttf");
+    private static final String FACE_SEMIBOLD = fontPath("C:/Windows/Fonts/msyhbd.ttc",
+            "/assets/zomrat/fonts/nl/PrismDeckRounded-Strong.ttf");
+    private static final boolean YAHEI = FACE_REGULAR.startsWith("C:");
+    private static final int ATLAS = YAHEI ? 3072 : 2048;
+    private static final FontAtlas REGULAR = new FontAtlas(FACE_REGULAR, YAHEI ? .84f : .88f, YAHEI ? .04f : .16f, ATLAS);
+    private static final FontAtlas SEMIBOLD = new FontAtlas(FACE_SEMIBOLD, YAHEI ? .84f : .88f, YAHEI ? .02f : .08f, ATLAS);
 
     static {
         for (int i = 0; i < POINTS; i++) {
@@ -31,6 +38,14 @@ final class Draw {
 
     private Draw() {}
 
+    private static String fontPath(String systemFace, String bundledFace) {
+        try {
+            if (new java.io.File(systemFace).isFile()) return systemFace;
+        } catch (RuntimeException ignored) {
+            // restricted environments keep the bundled face
+        }
+        return bundledFace;
+    }
     static void rect(float x, float y, float w, float h, int color) {
         gradient(x, y, w, h, 0, color, color, false);
     }

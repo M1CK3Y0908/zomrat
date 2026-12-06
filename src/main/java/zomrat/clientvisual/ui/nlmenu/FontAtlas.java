@@ -49,7 +49,7 @@ final class FontAtlas {
         this(resourcePath, 0, 0, 1024);
     }
 
-    private FontAtlas(String resourcePath, float baseline, float tracking, int textureSize) {
+    FontAtlas(String resourcePath, float baseline, float tracking, int textureSize) {
         this.resourcePath = resourcePath;
         this.baseline = baseline;
         this.tracking = tracking * EM / 32f;
@@ -153,11 +153,8 @@ final class FontAtlas {
     private void initialize() {
         if (font != null) return;
         fallback = new Font("Dialog", Font.PLAIN, EM);
-        try (InputStream stream = FontAtlas.class.getResourceAsStream(resourcePath)) {
-            font = stream == null ? fallback : Font.createFont(Font.TRUETYPE_FONT, stream).deriveFont((float) EM);
-        } catch (Exception invalidFont) {
-            font = fallback;
-        }
+        font = loadFont(resourcePath);
+        if (font == null) font = fallback;
         stamp = new BufferedImage(CELL, CELL, BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = stamp.createGraphics();
         hints(graphics);
@@ -171,6 +168,22 @@ final class FontAtlas {
         glyph('?');
     }
 
+    /** Loads an atlas face from the classpath, or from an absolute path (supports .ttc collections). */
+    private static Font loadFont(String path) {
+        try (InputStream stream = FontAtlas.class.getResourceAsStream(path)) {
+            if (stream != null) return Font.createFont(Font.TRUETYPE_FONT, stream).deriveFont((float) EM);
+        } catch (Exception ignored) {
+            // fall through to the filesystem
+        }
+        try {
+            java.io.File file = new java.io.File(path);
+            if (!file.isFile()) return null;
+            // Java 8's createFont accepts the first face of a .ttc collection.
+            return Font.createFont(Font.TRUETYPE_FONT, file).deriveFont((float) EM);
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
     private Glyph glyph(int code) {
         Glyph cached = glyphs.get(code);
         if (cached != null) return cached;
