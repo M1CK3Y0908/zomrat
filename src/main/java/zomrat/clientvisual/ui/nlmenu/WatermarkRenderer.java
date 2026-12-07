@@ -43,6 +43,7 @@ public final class WatermarkRenderer {
         float y = INSET + Math.round(travelY * settings.watermarkY);
         int accent = settings.watermarkColor == 0 ? settings.accent : settings.watermarkColor;
 
+        Draw.beginFrame();
         GlStateManager.pushMatrix();
         try {
             // Minecraft's overlay projection already multiplies GUI coordinates by guiScale.
@@ -51,6 +52,7 @@ public final class WatermarkRenderer {
             WATERMARK.render(localWidth, localHeight, settings.watermarkOpacity, accent);
         } finally {
             GlStateManager.popMatrix();
+            Draw.endFrame();
         }
     }
 }

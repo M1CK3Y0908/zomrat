@@ -1,6 +1,7 @@
 package zomrat.clientvisual.ui.nlmenu;
 
 import net.minecraft.client.Minecraft;
+import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL14;
@@ -58,12 +59,11 @@ final class Draw {
         if (w <= 0 || h <= 0 || ((start | end) >>> 24) == 0) return;
         begin(false);
         if (r <= 0) {
-            GL11.glBegin(GL11.GL_QUADS);
-            tint(start); GL11.glVertex2f(x, y);
-            tint(vertical ? start : end); GL11.glVertex2f(x + w, y);
-            tint(end); GL11.glVertex2f(x + w, y + h);
-            tint(vertical ? end : start); GL11.glVertex2f(x, y + h);
-            GL11.glEnd();
+            vertex(x, y, start);
+            vertex(x + w, y, vertical ? start : end);
+            vertex(x + w, y + h, end);
+            vertex(x, y + h, vertical ? end : start);
+            flush(GL11.GL_QUADS);
         } else {
             boolean smooth = isSquircle(w, h, r);
             r = cornerRadius(w, h, r);
@@ -137,23 +137,20 @@ final class Draw {
 
     private static void fillRounded(float x, float y, float w, float h, float r, boolean smooth,
                                     int start, int end, boolean vertical) {
-        GL11.glBegin(GL11.GL_TRIANGLE_FAN);
-        tint(mix(start, end, .5f));
-        GL11.glVertex2f(x + w / 2, y + h / 2);
+        vertex(x + w / 2, y + h / 2, mix(start, end, .5f));
         for (int i = 0; i <= POINTS; i++) {
             point(i % POINTS, x, y, w, h, r, smooth, 0, start, end, vertical, 1);
         }
-        GL11.glEnd();
+        flush(GL11.GL_TRIANGLE_FAN);
     }
 
     private static void ring(float x, float y, float w, float h, float r, boolean smooth, float insetA, float insetB,
                              int start, int end, boolean vertical, float opacityA, float opacityB) {
-        GL11.glBegin(GL11.GL_TRIANGLE_STRIP);
         for (int i = 0; i <= POINTS; i++) {
             point(i % POINTS, x, y, w, h, r, smooth, insetA, start, end, vertical, opacityA);
             point(i % POINTS, x, y, w, h, r, smooth, insetB, start, end, vertical, opacityB);
         }
-        GL11.glEnd();
+        flush(GL11.GL_TRIANGLE_STRIP);
     }
 
     private static void point(int i, float x, float y, float w, float h, float r, boolean smooth, float inset,
@@ -164,8 +161,7 @@ final class Draw {
         float px = (corner < 2 ? w - centerDistance : centerDistance) + (smooth ? SQUIRCLE_X[i] : UNIT_X[i]) * radius;
         float py = (corner == 1 || corner == 2 ? h - centerDistance : centerDistance) + (smooth ? SQUIRCLE_Y[i] : UNIT_Y[i]) * radius;
         int color = start == end ? start : mix(start, end, vertical ? py / h : px / w);
-        tint(opacity == 1 ? color : alpha(color, opacity));
-        GL11.glVertex2f(x + px, y + py);
+        vertex(x + px, y + py, opacity == 1 ? color : alpha(color, opacity));
     }
 
     private static float superellipse(float unit) {
@@ -184,6 +180,34 @@ final class Draw {
         return Math.min(radius / (1 - .6f * CORNER_SMOOTHING), halfSide - 1);
     }
 
+    private static final int BATCH_CAPACITY = 256;
+    private static final java.nio.FloatBuffer BATCH_VERTICES = BufferUtils.createFloatBuffer(BATCH_CAPACITY * 2);
+    private static final java.nio.FloatBuffer BATCH_COLORS = BufferUtils.createFloatBuffer(BATCH_CAPACITY * 4);
+    private static int batchVertices;
+
+    /** One glDrawArrays per rounded shape instead of one JNI call per vertex. */
+    private static void vertex(float x, float y, int color) {
+        BATCH_VERTICES.put(x).put(y);
+        BATCH_COLORS.put((color >> 16 & 255) / 255f).put((color >> 8 & 255) / 255f)
+                .put((color & 255) / 255f).put((color >>> 24) / 255f);
+        batchVertices++;
+    }
+
+    private static void flush(int mode) {
+        if (batchVertices == 0) return;
+        BATCH_VERTICES.flip();
+        BATCH_COLORS.flip();
+        GL11.glEnableClientState(GL11.GL_VERTEX_ARRAY);
+        GL11.glEnableClientState(GL11.GL_COLOR_ARRAY);
+        GL11.glVertexPointer(2, 0, BATCH_VERTICES);
+        GL11.glColorPointer(4, 0, BATCH_COLORS);
+        GL11.glDrawArrays(mode, 0, batchVertices);
+        GL11.glDisableClientState(GL11.GL_COLOR_ARRAY);
+        GL11.glDisableClientState(GL11.GL_VERTEX_ARRAY);
+        BATCH_VERTICES.clear();
+        BATCH_COLORS.clear();
+        batchVertices = 0;
+    }
     static void text(String s, float x, float y, float size, int color) { REGULAR.draw(s, x, y, size, color); }
     static void bold(String s, float x, float y, float size, int color) { SEMIBOLD.draw(s, x, y, size, color); }
     static void textCenteredY(String s, float x, float y, float height, float size, int color) {
@@ -231,9 +255,17 @@ final class Draw {
 
     static void unclip() { GL11.glPopAttrib(); }
 
-    static void begin(boolean textured) {
-        int flags = GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_LIGHTING_BIT;
-        GL11.glPushAttrib(textured ? flags | GL11.GL_TEXTURE_BIT : flags);
+    private static int frameDepth;
+    private static int textureMode = -1;
+
+    /**
+     * Frames the menu/watermark with one state save: every sprite used to push and pop
+     * GL_ALL-ish attribute bits, which dominates the frame time on this GPU path.
+     */
+    static void beginFrame() {
+        if (frameDepth++ > 0) return;
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_COLOR_BUFFER_BIT
+                | GL11.GL_LIGHTING_BIT | GL11.GL_TEXTURE_BIT | GL11.GL_LINE_BIT);
         GL11.glEnable(GL11.GL_BLEND);
         GL14.glBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GL11.glDisable(GL11.GL_DEPTH_TEST);
@@ -241,6 +273,26 @@ final class Draw {
         GL11.glDisable(GL11.GL_LIGHTING);
         GL11.glDisable(GL11.GL_CULL_FACE);
         GL11.glShadeModel(GL11.GL_SMOOTH);
+        GL13.glActiveTexture(GL13.GL_TEXTURE1);
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        GL13.glActiveTexture(GL13.GL_TEXTURE0);
+        GL11.glEnable(GL11.GL_TEXTURE_2D);
+        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, GL11.GL_MODULATE);
+        textureMode = 1;
+        FontAtlas.invalidateBinding();
+    }
+
+    static void endFrame() {
+        if (frameDepth == 0) return;
+        if (--frameDepth == 0) {
+            GL11.glPopAttrib();
+            textureMode = -1;
+        }
+    }
+
+    static void begin(boolean textured) {
+        int mode = textured ? 1 : 0;
+        if (mode == textureMode) return;
         if (textured) {
             // The glyph atlas contains only coverage. Vanilla hurt flashes leave unit 0 in
             // COMBINE mode, which also samples the atlas's zero RGB and turns glyphs black.
@@ -252,9 +304,10 @@ final class Draw {
         } else {
             GL11.glDisable(GL11.GL_TEXTURE_2D);
         }
+        textureMode = mode;
     }
 
-    static void end() { GL11.glPopAttrib(); }
+    static void end() { }
 
     static void tint(int c) {
         GL11.glColor4ub((byte) (c >> 16), (byte) (c >> 8), (byte) c, (byte) (c >>> 24));

@@ -210,7 +210,9 @@ public final class NeverloseMenu extends GuiScreen {
         tip = null;
         pageScroll += (pageScrollTarget - pageScroll) * (SETTINGS.motion ? Math.min(1, delta * 16) : 1);
 
+        try {
         if (mc.theWorld == null) drawDefaultBackground();
+        Draw.beginFrame();
         alpha = reveal * SETTINGS.opacity;
         GL11.glPushMatrix();
         try {
@@ -244,10 +246,20 @@ public final class NeverloseMenu extends GuiScreen {
         } finally {
             GL11.glPopMatrix();
         }
+        } finally {
+            Draw.endFrame();
+        }
     }
 
+    private float displayScaleValue;
+    private long displayScaleFrame = -1;
+
     private float guiDisplayScale() {
-        return new ScaledResolution(mc).getScaleFactor();
+        if (displayScaleFrame != lastFrame) {
+            displayScaleFrame = lastFrame;
+            displayScaleValue = new ScaledResolution(mc).getScaleFactor();
+        }
+        return displayScaleValue;
     }
 
     private void drawShell() {

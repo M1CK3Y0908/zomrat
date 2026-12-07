@@ -201,13 +201,23 @@ final class FontAtlas {
         return glyph;
     }
 
+    private static int boundTexture;
+
+    /** Called once per menu frame: MC may have bound another texture since the last frame. */
+    static void invalidateBinding() {
+        boundTexture = 0;
+    }
+
     private void bind() {
         if (texture != 0) {
+            if (boundTexture == texture) return;
             GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture);
+            boundTexture = texture;
             return;
         }
         texture = GL11.glGenTextures();
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, texture);
+        boundTexture = texture;
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_LINEAR);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
         GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
