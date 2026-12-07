@@ -179,6 +179,7 @@ public final class NeverloseMenu extends GuiScreen {
         editor.blur();
         Keyboard.enableRepeatEvents(true);
         configs = ConfigManager.getConfigs();
+        RagePresets.get().applyOnFirstOpen(weaponKey());
         if (selectedConfig < 0 && !configs.isEmpty()) selectedConfig = 0;
     }
 
@@ -186,6 +187,8 @@ public final class NeverloseMenu extends GuiScreen {
 
     @Override public void onGuiClosed() {
         Keyboard.enableRepeatEvents(false);
+        RagePresets.get().capture(weaponKey());
+        RagePresets.get().saveNow();
         SETTINGS.saveNow();
         opened = 0;
     }
@@ -514,7 +517,9 @@ public final class NeverloseMenu extends GuiScreen {
         }
         float sidebar = SETTINGS.weaponCollapsed ? WEAPON_COLLAPSED : WEAPON_W;
         float x = 167 + sidebar + 14;
-        flowIn(x, W - 24 - x, "RAGE", rows);
+        float width = W - 24 - x;
+        presetPanel(x, width);
+        flowIn(x, width, "RAGE", rows, 84 + 4 * ROW_H + 34);
     }
 
     /** Neverlose weapon sidebar: 34px rows, selected card + accent bar, collapsible to abbreviations. */
@@ -556,14 +561,20 @@ public final class NeverloseMenu extends GuiScreen {
 
     private void selectWeapon(int index) {
         if (SETTINGS.rageWeapon == index) return;
+        RagePresets.get().capture(weaponKey());
         SETTINGS.rageWeapon = index;
         SETTINGS.save();
+        RagePresets.get().applyActive(weaponKey());
         pageScroll = 0;
         pageScrollTarget = 0;
     }
 
+    private String weaponKey() {
+        return WEAPON_KEYS[Math.max(0, Math.min(WEAPON_KEYS.length - 1, SETTINGS.rageWeapon))];
+    }
+
     /** Single-column variant of flow() used next to the weapon sidebar. */
-    private void flowIn(float x, float width, String title, List<RowWidget> rows) {
+    private void flowIn(float x, float width, String title, List<RowWidget> rows, float startY) {
         int perPanel = 6;
         int panels = Math.max(1, (rows.size() + perPanel - 1) / perPanel);
         float bottom = 0;
@@ -571,7 +582,7 @@ public final class NeverloseMenu extends GuiScreen {
             int start = panelIndex * perPanel;
             int count = Math.min(perPanel, rows.size() - start);
             String caption = panelIndex == 0 ? title : title + " " + (panelIndex + 1);
-            float y = panelY(panelIndex);
+            float y = startY + panelIndex * (6 * ROW_H + 34);
             Panel p = panelAt(caption, x, y, width, count);
             for (int i = 0; i < count; i++) {
                 rows.get(start + i).draw(p);
@@ -581,6 +592,83 @@ public final class NeverloseMenu extends GuiScreen {
         pageMaxScroll = Math.max(0, bottom - (H - 24));
     }
 
+    private void presetPanel(float x, float width) {
+        Panel p = panelAt("PRESETS", x, 84, width, 4);
+        String weapon = weaponKey();
+        List<RagePresets.Preset> presets = RagePresets.get().forWeapon(weapon);
+        RagePresets.Preset active = RagePresets.get().activePreset(weapon);
+        String[] names = new String[presets.size() + 1];
+        names[0] = "None";
+        for (int i = 0; i < presets.size(); i++) names[i + 1] = presets.get(i).name;
+        int index = active == null ? 0 : presets.indexOf(active) + 1;
+        select(p.row("Preset"), names, index, n -> {
+            if (n == 0) RagePresets.get().clearActive(weapon);
+            else RagePresets.get().select(weapon, presets.get(n - 1).name);
+        });
+        action(p.row("Create preset"), "Create", this::createPresetPopup);
+        action(p.row("Rename preset"), "Rename", this::renamePresetPopup);
+        action(p.row("Delete preset"), "Delete", this::deletePreset);
+    }
+
+    private void createPresetPopup() {
+        String weapon = weaponKey();
+        float x = 250, y = 200, w = 300, h = 120;
+        final String[] name = {"Preset " + (RagePresets.get().forWeapon(weapon).size() + 1)};
+        showPopup(x, y, w, h, () -> {
+            Draw.bold("New weapon preset", x + 13, y + 10, FONT_BODY, c(TEXT));
+            Draw.text("Weapon: " + WEAPONS[SETTINGS.rageWeapon], x + 13, y + 27, FONT_TINY, c(MUTED));
+            entry(x + 12, y + 44, w - 24, name[0], "Preset name", s -> name[0] = s);
+            action(new Row("Create", x, y + 78, w / 2f + 4), "Create", () -> {
+                if (name[0] == null || name[0].trim().isEmpty()) return;
+                RagePresets.Preset preset = RagePresets.get().create(weapon, name[0].trim());
+                popup = null;
+                message("Preset", "Created \"" + preset.name + "\" for " + WEAPONS[SETTINGS.rageWeapon] + ".");
+            });
+            action(new Row("Cancel", x + w / 2f, y + 78, w / 2f), "Cancel", () -> popup = null);
+        });
+        editTarget = s -> name[0] = s;
+        fieldX = x + 12;
+        fieldY = y + 44;
+        editor.focus(name[0], name[0].length(), w - 24);
+    }
+
+    private void renamePresetPopup() {
+        String weapon = weaponKey();
+        RagePresets.Preset active = RagePresets.get().activePreset(weapon);
+        if (active == null) {
+            message("Preset", "Select a preset first.");
+            return;
+        }
+        float x = 250, y = 200, w = 300, h = 120;
+        final String[] name = {active.name};
+        showPopup(x, y, w, h, () -> {
+            Draw.bold("Rename preset", x + 13, y + 10, FONT_BODY, c(TEXT));
+            Draw.text("Weapon: " + WEAPONS[SETTINGS.rageWeapon], x + 13, y + 27, FONT_TINY, c(MUTED));
+            entry(x + 12, y + 44, w - 24, name[0], "Preset name", s -> name[0] = s);
+            action(new Row("Rename", x, y + 78, w / 2f + 4), "Rename", () -> {
+                if (name[0] == null || name[0].trim().isEmpty()) return;
+                RagePresets.get().rename(active, name[0].trim());
+                popup = null;
+                message("Preset", "Renamed to \"" + active.name + "\".");
+            });
+            action(new Row("Cancel", x + w / 2f, y + 78, w / 2f), "Cancel", () -> popup = null);
+        });
+        editTarget = s -> name[0] = s;
+        fieldX = x + 12;
+        fieldY = y + 44;
+        editor.focus(name[0], name[0].length(), w - 24);
+    }
+
+    private void deletePreset() {
+        String weapon = weaponKey();
+        RagePresets.Preset active = RagePresets.get().activePreset(weapon);
+        if (active == null) {
+            message("Preset", "Select a preset first.");
+            return;
+        }
+        RagePresets.get().delete(active);
+        message("Preset", "Deleted \"" + active.name + "\".");
+    }
     /** Same tab logic as the Classic Rage category: global row set, or one weapon's range/smooth/delay rows. */
     private List<Property<?>> rageProperties() {
         List<Property<?>> result = new ArrayList<>();
@@ -674,6 +762,7 @@ public final class NeverloseMenu extends GuiScreen {
         action(actions.row("Delete selected"), "Delete", this::deleteSelectedConfig);
         action(actions.row("Refresh list"), "Refresh", () -> {
             configs = ConfigManager.getConfigs();
+        RagePresets.get().applyOnFirstOpen(weaponKey());
             if (selectedConfig >= configs.size()) selectedConfig = configs.size() - 1;
             message("Configurations", "The preset list was refreshed.");
         });
@@ -1292,6 +1381,7 @@ public final class NeverloseMenu extends GuiScreen {
                 if (name[0] == null || name[0].trim().isEmpty()) return;
                 ConfigManager.saveConfig(name[0].trim());
                 configs = ConfigManager.getConfigs();
+        RagePresets.get().applyOnFirstOpen(weaponKey());
                 selectedConfig = configs.indexOf(name[0].trim());
                 popup = null;
                 message("Configuration", "Saved \"" + name[0].trim() + "\".");
@@ -1315,6 +1405,7 @@ public final class NeverloseMenu extends GuiScreen {
         String name = configs.get(selectedConfig);
         ConfigManager.deleteConfig(name);
         configs = ConfigManager.getConfigs();
+        RagePresets.get().applyOnFirstOpen(weaponKey());
         selectedConfig = Math.min(selectedConfig, configs.size() - 1);
         message("Configuration", "\"" + name + "\" deleted.");
     }
@@ -1568,7 +1659,10 @@ public final class NeverloseMenu extends GuiScreen {
         return SETTINGS.profileName;
     }
 
-    private void changed() { SETTINGS.save(); }
+    private void changed() {
+        RagePresets.get().capture(weaponKey());
+        SETTINGS.save();
+    }
 
     private void message(String title, String text) {
         previewTitle = title;
