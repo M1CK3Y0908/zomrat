@@ -36,10 +36,14 @@ public final class NeverloseMenu extends GuiScreen {
     private static final float W = 800, H = 600;
     private static final float RAIL_WIDTH = 158, CORNER = 15;
     private static final float PANEL_RADIUS = 10, POPUP_RADIUS = 12;
+    private static final float WEAPON_W = 148, WEAPON_COLLAPSED = 44, WEAPON_ROW_H = 34;
+    private static final String[] WEAPON_SHORT = {"Gl", "Pi", "Ri", "Sh", "Fl", "So", "Sn", "Ro",
+            "Da", "Ra", "GD", "Za", "El", "DB"};
     private static final String[] MENU_SCALE_LABELS = menuScaleLabels();
     private static final String[] DENSITY = {"Compact", "Default", "Spacious"};
-    private static final String[] WEAPONS = {"Global", "Pistol", "Rifle", "Shotgun", "Flame", "Soaker",
-            "Sniper", "Rocket", "Dart", "Rainbow", "Gold Digger", "Zapper", "Elder", "Double Barrel"};
+    private static final String[] WEAPONS = {"Global", "Pistols", "Rifles", "Shotguns", "Flamethrowers",
+            "Soakers", "Snipers", "Rocket Launchers", "Darts", "Rainbow", "Gold Diggers", "Zappers",
+            "Elder", "Double Barrels"};
     private static final String[] WEAPON_KEYS = {"global", "pistol", "rifle", "shotgun", "flame", "soaker",
             "sniper", "rocket", "dart", "rainbow", "goldDigger", "zapper", "elder", "dbarrel"};
     private static final float ROW_H = 40;
@@ -394,8 +398,7 @@ public final class NeverloseMenu extends GuiScreen {
             for (int i = 0; i < WEAPONS.length; i++) {
                 final int index = i;
                 popupLink(WEAPONS[i], x + 5, y + 6 + i * 29, w - 10, 28, SETTINGS.rageWeapon == i, () -> {
-                    SETTINGS.rageWeapon = index;
-                    SETTINGS.save();
+                    selectWeapon(index);
                     popup = null;
                 });
             }
@@ -453,6 +456,10 @@ public final class NeverloseMenu extends GuiScreen {
         }
         GL11.glPopMatrix();
         hitOffsetY = 0;
+        if (page == Page.RAGE) {
+            float sidebar = SETTINGS.weaponCollapsed ? WEAPON_COLLAPSED : WEAPON_W;
+            weaponSidebar(167, 84, sidebar);
+        }
         unclipMenu();
         if (pageMaxScroll > 1) scrollbar();
     }
@@ -505,7 +512,73 @@ public final class NeverloseMenu extends GuiScreen {
                 rows.add(p -> propertyRow(p, property));
             }
         }
-        flow("RAGE", rows);
+        float sidebar = SETTINGS.weaponCollapsed ? WEAPON_COLLAPSED : WEAPON_W;
+        float x = 167 + sidebar + 14;
+        flowIn(x, W - 24 - x, "RAGE", rows);
+    }
+
+    /** Neverlose weapon sidebar: 34px rows, selected card + accent bar, collapsible to abbreviations. */
+    private void weaponSidebar(float x, float y, float w) {
+        boolean collapsed = SETTINGS.weaponCollapsed;
+        Draw.bold(collapsed ? "WP" : "WEAPON PRESETS", x + 11, y - 16, FONT_TINY, c(CAPTION));
+        if (!collapsed && hovered(x + 8, y - 22, w - 34, 20)) tip = "Per-weapon aimbot settings";
+        float toggle = hover("weapons:toggle", x + w - 26, y - 24, 22, 22);
+        MenuIcons.chevron(x + w - 16, y - 11, 3.5f, !collapsed, c(Draw.mix(MUTED, TEXT, toggle)));
+        click(x + w - 26, y - 24, 22, 22, () -> {
+            SETTINGS.weaponCollapsed = !collapsed;
+            SETTINGS.save();
+        });
+        glass(x, y, w, WEAPONS.length * WEAPON_ROW_H + 10, PANEL_RADIUS, CARD, CARD_BORDER);
+        for (int i = 0; i < WEAPONS.length; i++) {
+            final int index = i;
+            float rowY = y + 5 + i * WEAPON_ROW_H;
+            boolean selected = SETTINGS.rageWeapon == i;
+            float over = hover("weapon:" + i, x + 4, rowY, w - 8, 30);
+            if (selected) {
+                Draw.round(x + 4, rowY, w - 8, 30, ITEM_RADIUS, c(FIELD));
+                Draw.round(x + 9, rowY + 6, 2.5f, 18, 1.25f, c(accent()));
+            } else if (over > .01f) {
+                Draw.round(x + 4, rowY, w - 8, 30, ITEM_RADIUS,
+                        c(Draw.alpha(HOVER, .85f * over)));
+            }
+            if (collapsed) {
+                String shortName = WEAPON_SHORT[i];
+                Draw.textCenteredY(shortName,
+                        x + (w - Draw.width(shortName, FONT_SMALL)) * .5f, rowY, 30, FONT_SMALL,
+                        c(selected ? TEXT : ITEM_TEXT));
+            } else {
+                Draw.textCenteredY(fit(WEAPONS[i], FONT_SMALL, w - 34), x + 16, rowY, 30, FONT_SMALL,
+                        c(selected ? TEXT : ITEM_TEXT));
+            }
+            click(x + 4, rowY, w - 8, 30, () -> selectWeapon(index));
+        }
+    }
+
+    private void selectWeapon(int index) {
+        if (SETTINGS.rageWeapon == index) return;
+        SETTINGS.rageWeapon = index;
+        SETTINGS.save();
+        pageScroll = 0;
+        pageScrollTarget = 0;
+    }
+
+    /** Single-column variant of flow() used next to the weapon sidebar. */
+    private void flowIn(float x, float width, String title, List<RowWidget> rows) {
+        int perPanel = 6;
+        int panels = Math.max(1, (rows.size() + perPanel - 1) / perPanel);
+        float bottom = 0;
+        for (int panelIndex = 0; panelIndex < panels; panelIndex++) {
+            int start = panelIndex * perPanel;
+            int count = Math.min(perPanel, rows.size() - start);
+            String caption = panelIndex == 0 ? title : title + " " + (panelIndex + 1);
+            float y = panelY(panelIndex);
+            Panel p = panelAt(caption, x, y, width, count);
+            for (int i = 0; i < count; i++) {
+                rows.get(start + i).draw(p);
+            }
+            bottom = Math.max(bottom, y + Math.max(1, count) * ROW_H);
+        }
+        pageMaxScroll = Math.max(0, bottom - (H - 24));
     }
 
     /** Same tab logic as the Classic Rage category: global row set, or one weapon's range/smooth/delay rows. */
@@ -679,8 +752,11 @@ public final class NeverloseMenu extends GuiScreen {
 
     private Panel panel(String title, int column, int tier, int rows) {
         float x = column == 0 ? 167 : 484;
-        float y = panelY(tier);
         float w = column == 0 ? 307 : 303;
+        return panelAt(title, x, panelY(tier), w, rows);
+    }
+
+    private Panel panelAt(String title, float x, float y, float w, int rows) {
         Draw.bold(title, x + 11, y - 16, FONT_TINY, c(CAPTION));
         glass(x, y, w, Math.max(1, rows) * ROW_H - 1, PANEL_RADIUS, CARD, CARD_BORDER);
         return new Panel(x, y, w);
