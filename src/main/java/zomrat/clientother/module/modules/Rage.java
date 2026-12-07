@@ -58,7 +58,7 @@ public class Rage extends Module {
     public final BooleanProperty wallCheck = new BooleanProperty("WallCheck", true);
     public final BooleanProperty movementFix = new BooleanProperty("MovementFix", true);
     public final BooleanProperty quadraticRandom = new BooleanProperty("QuadraticRandom", true);
-    public final FloatProperty fov = new FloatProperty("FOV", 360.0f, 1.0f, 360.0f);
+    public final FloatProperty fov = new FloatProperty("FOV", 180.0f, 1.0f, 180.0f);
     
     // Priority and Jitter
     public final zomrat.clientother.property.properties.ModeProperty priorityMode = new zomrat.clientother.property.properties.ModeProperty("Priority", 0, new String[]{"Health", "Distance", "Crosshair"});
@@ -336,7 +336,7 @@ public class Rage extends Module {
         }
 
         // FOV Check
-        if (RotationUtil.angleToEntity(entity) > this.fov.getValue()) {
+        if (RotationUtil.angleToEntity(entity) > Math.min(180.0f, Math.max(1.0f, this.fov.getValue()))) {
             return false;
         }
 

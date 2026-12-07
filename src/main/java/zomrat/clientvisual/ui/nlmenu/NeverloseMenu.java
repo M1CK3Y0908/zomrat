@@ -1091,7 +1091,7 @@ public final class NeverloseMenu extends GuiScreen {
             float min = floatProperty.getMinimum();
             float max = floatProperty.getMaximum();
             float value = floatProperty.getValue();
-            float amount = max > min ? (value - min) / (max - min) : 0;
+            float amount = max > min ? Math.max(0, Math.min(1, (value - min) / (max - min))) : 0;
             float range = Math.max(0.0001f, max - min);
             int decimals = range < 5 ? 2 : range < 50 ? 1 : 0;
             sliderF(p.row(name), amount, min, max, "", decimals,
@@ -1101,14 +1101,14 @@ public final class NeverloseMenu extends GuiScreen {
             int min = intProperty.getMinimum();
             int max = intProperty.getMaximum();
             int value = intProperty.getValue();
-            float amount = max > min ? (value - min) / (float) (max - min) : 0;
+            float amount = max > min ? Math.max(0, Math.min(1, (value - min) / (float) (max - min))) : 0;
             slider(p.row(name), amount, min, max, "", n -> intProperty.setValue(Math.round(min + n * (max - min))));
         } else if (property instanceof PercentProperty) {
             PercentProperty percentProperty = (PercentProperty) property;
             int min = percentProperty.getMinimum();
             int max = percentProperty.getMaximum();
             int value = percentProperty.getValue();
-            float amount = max > min ? (value - min) / (float) (max - min) : 0;
+            float amount = max > min ? Math.max(0, Math.min(1, (value - min) / (float) (max - min))) : 0;
             slider(p.row(name), amount, min, max, "%", n -> percentProperty.setValue(Math.round(min + n * (max - min))));
         } else if (property instanceof ModeProperty) {
             ModeProperty modeProperty = (ModeProperty) property;
