@@ -1,7 +1,8 @@
 package zomrat.clientother.module.modules;
 
 import zomrat.Zomrat;
-import zomrat.clientmisc.event.EventTarget;
+import zomrat.clientmisc.event.EventTarget;
+import zomrat.clientvisual.ui.nlmenu.RagePresets;
 import zomrat.clientmisc.event.types.EventType;
 import zomrat.clientmisc.event.impl.MoveInputEvent;
 import zomrat.clientmisc.event.impl.UpdateEvent;
@@ -173,7 +174,8 @@ public class Rage extends Module {
         super("Rage", false);
     }
 
-    public void onDisabled() {
+    public void onDisabled() {
+        RagePresets.get().invalidate();
         this.target = null;
         this.lastTarget = null;
         this.lastSentYaw = Float.NaN;
@@ -189,11 +191,24 @@ public class Rage extends Module {
         return this.target;
     }
 
+    /** Weapon key of the held item, used by the preset system. */
+    public String getHeldWeaponKey() {
+        if (mc.thePlayer == null || mc.thePlayer.getHeldItem() == null) return "global";
+        return RagePresets.weaponKeyFor(mc.thePlayer.getHeldItem().getItem());
+    }
+
+    /** False when this weapon has no preset: the Global preset values are used instead. */
+    private boolean hasPresetForItem(net.minecraft.item.Item item) {
+        String key = RagePresets.weaponKeyFor(item);
+        return !"global".equals(key) && RagePresets.get().hasPresetFor(key);
+    }
         private float getActiveRange() {
         if (mc.thePlayer == null) return defaultRange.getValue();
         net.minecraft.item.ItemStack stack = mc.thePlayer.getHeldItem();
         if (stack == null) return defaultRange.getValue();
         net.minecraft.item.Item item = stack.getItem();
+        if (!hasPresetForItem(item)) return defaultRange.getValue();
+
         if (item == net.minecraft.init.Items.wooden_hoe) return pistolRange.getValue();
         if (item == net.minecraft.init.Items.stone_hoe) return rifleRange.getValue();
         if (item == net.minecraft.init.Items.iron_hoe) return shotgunRange.getValue();
@@ -215,6 +230,8 @@ public class Rage extends Module {
         net.minecraft.item.ItemStack stack = mc.thePlayer.getHeldItem();
         if (stack == null) return defaultSmooth.getValue();
         net.minecraft.item.Item item = stack.getItem();
+        if (!hasPresetForItem(item)) return defaultSmooth.getValue();
+
         if (item == net.minecraft.init.Items.wooden_hoe) return pistolSmooth.getValue();
         if (item == net.minecraft.init.Items.stone_hoe) return rifleSmooth.getValue();
         if (item == net.minecraft.init.Items.iron_hoe) return shotgunSmooth.getValue();
@@ -235,6 +252,8 @@ public class Rage extends Module {
         net.minecraft.item.ItemStack stack = mc.thePlayer.getHeldItem();
         if (stack == null) return defaultDelay.getValue();
         net.minecraft.item.Item item = stack.getItem();
+        if (!hasPresetForItem(item)) return defaultDelay.getValue();
+
         if (item == net.minecraft.init.Items.wooden_hoe) return pistolDelay.getValue();
         if (item == net.minecraft.init.Items.stone_hoe) return rifleDelay.getValue();
         if (item == net.minecraft.init.Items.iron_hoe) return shotgunDelay.getValue();
@@ -262,6 +281,8 @@ public class Rage extends Module {
         net.minecraft.item.ItemStack stack = mc.thePlayer.getHeldItem();
         if (stack == null) return defaultAimPos.getModeString();
         net.minecraft.item.Item item = stack.getItem();
+        if (!hasPresetForItem(item)) return defaultAimPos.getModeString();
+
         if (item == net.minecraft.init.Items.wooden_hoe) return pistolAimPos.getModeString();
         if (item == net.minecraft.init.Items.stone_hoe) return rifleAimPos.getModeString();
         if (item == net.minecraft.init.Items.iron_hoe) return shotgunAimPos.getModeString();
@@ -283,6 +304,8 @@ public class Rage extends Module {
         net.minecraft.item.ItemStack stack = mc.thePlayer.getHeldItem();
         if (stack == null) return defaultPredict.getValue();
         net.minecraft.item.Item item = stack.getItem();
+        if (!hasPresetForItem(item)) return defaultPredict.getValue();
+
         if (item == net.minecraft.init.Items.wooden_hoe) return pistolPredict.getValue();
         if (item == net.minecraft.init.Items.stone_hoe) return riflePredict.getValue();
         if (item == net.minecraft.init.Items.iron_hoe) return shotgunPredict.getValue();
@@ -859,6 +882,8 @@ public class Rage extends Module {
         net.minecraft.item.ItemStack stack = mc.thePlayer.inventory.getStackInSlot(slot);
         if (stack == null) return defaultRange.getValue();
         net.minecraft.item.Item item = stack.getItem();
+        if (!hasPresetForItem(item)) return defaultRange.getValue();
+
         if (item == net.minecraft.init.Items.wooden_hoe) return pistolRange.getValue();
         if (item == net.minecraft.init.Items.stone_hoe) return rifleRange.getValue();
         if (item == net.minecraft.init.Items.iron_hoe) return shotgunRange.getValue();

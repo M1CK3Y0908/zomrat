@@ -2,10 +2,13 @@ package zomrat.clientvisual.ui.nlmenu;
 
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
@@ -36,9 +39,6 @@ public final class NeverloseMenu extends GuiScreen {
     private static final float W = 800, H = 600;
     private static final float RAIL_WIDTH = 158, CORNER = 15;
     private static final float PANEL_RADIUS = 10, POPUP_RADIUS = 12;
-    private static final float WEAPON_W = 148, WEAPON_COLLAPSED = 44, WEAPON_ROW_H = 34;
-    private static final String[] WEAPON_SHORT = {"Gl", "Pi", "Ri", "Sh", "Fl", "So", "Sn", "Ro",
-            "Da", "Ra", "GD", "Za", "El", "DB"};
     private static final String[] MENU_SCALE_LABELS = menuScaleLabels();
     private static final String[] DENSITY = {"Compact", "Default", "Spacious"};
     private static final String[] WEAPONS = {"Global", "Pistols", "Rifles", "Shotguns", "Flamethrowers",
@@ -179,7 +179,8 @@ public final class NeverloseMenu extends GuiScreen {
         editor.blur();
         Keyboard.enableRepeatEvents(true);
         configs = ConfigManager.getConfigs();
-        RagePresets.get().applyOnFirstOpen(weaponKey());
+        RagePresets.get().suspend(true);
+        RagePresets.get().applySelected();
         if (selectedConfig < 0 && !configs.isEmpty()) selectedConfig = 0;
     }
 
@@ -187,7 +188,8 @@ public final class NeverloseMenu extends GuiScreen {
 
     @Override public void onGuiClosed() {
         Keyboard.enableRepeatEvents(false);
-        RagePresets.get().capture(weaponKey());
+        RagePresets.get().captureSelected();
+        RagePresets.get().suspend(false);
         RagePresets.get().saveNow();
         SETTINGS.saveNow();
         opened = 0;
@@ -353,14 +355,15 @@ public final class NeverloseMenu extends GuiScreen {
         click(169, 13, 143, 30, () -> { select(Page.CONFIGS); popup = null; });
 
         if (page == Page.RAGE) {
-            over = hover("toolbar:weapon", 327, 13, 132, 30);
+            String presetName = RagePresets.get().selectedName();
+            over = hover("toolbar:preset", 327, 13, 132, 30);
             glass(327, 13, 132, 30, ITEM_RADIUS, FIELD,
                     Draw.mix(SHEET_BORDER, Draw.alpha(accentHovered(), .47f), over));
-            MenuIcons.draw(MenuIcons.CROSSHAIRS, 337, 22, 11, c(Draw.mix(MUTED, TEXT, over)));
-            Draw.textCenteredY(fit("枪械 " + WEAPONS[SETTINGS.rageWeapon], FONT_SMALL, 94), 354, 13, 30,
+            MenuIcons.draw(MenuIcons.LIST_BOX, 337, 22, 11, c(Draw.mix(MUTED, TEXT, over)));
+            Draw.textCenteredY(fit(presetName, FONT_SMALL, 94), 354, 13, 30,
                     FONT_SMALL, c(Draw.mix(ITEM_TEXT, TEXT, over)));
             MenuIcons.chevron(449, 28, 3.5f, false, c(MUTED));
-            click(327, 13, 132, 30, this::weaponPopup);
+            click(327, 13, 132, 30, this::presetPopup);
         } else {
             over = hover("toolbar:scale", 327, 13, 84, 30);
             glass(327, 13, 84, 30, ITEM_RADIUS, FIELD,
@@ -391,19 +394,6 @@ public final class NeverloseMenu extends GuiScreen {
                             setMenuScaleIndex(index);
                             popup = null;
                         });
-            }
-        });
-    }
-
-    private void weaponPopup() {
-        float x = 326, y = 42, w = 150;
-        showPopup(x, y, w, WEAPONS.length * 29 + 12, () -> {
-            for (int i = 0; i < WEAPONS.length; i++) {
-                final int index = i;
-                popupLink(WEAPONS[i], x + 5, y + 6 + i * 29, w - 10, 28, SETTINGS.rageWeapon == i, () -> {
-                    selectWeapon(index);
-                    popup = null;
-                });
             }
         });
     }
@@ -459,10 +449,6 @@ public final class NeverloseMenu extends GuiScreen {
         }
         GL11.glPopMatrix();
         hitOffsetY = 0;
-        if (page == Page.RAGE) {
-            float sidebar = SETTINGS.weaponCollapsed ? WEAPON_COLLAPSED : WEAPON_W;
-            weaponSidebar(167, 84, sidebar);
-        }
         unclipMenu();
         if (pageMaxScroll > 1) scrollbar();
     }
@@ -503,191 +489,128 @@ public final class NeverloseMenu extends GuiScreen {
         }
         return list;
     }
+    /** Neverlose weapon sidebar: 34px rows, selected card + accent bar, collapsible to abbreviations. */
+    /** Single-column variant of flow() used next to the weapon sidebar. */
+    /** Same tab logic as the Classic Rage category: global row set, or one weapon's range/smooth/delay rows. */
+    private static final Set<String> MAIN_NAMES = new HashSet<>(Arrays.asList(
+            "SilentAim", "FOV", "Swap", "SaveOne", "AutoFire", "FireDelay(ms)"));
 
     private void ragePage() {
-        List<RowWidget> rows = new ArrayList<>();
-        if (rageModule != null) {
-            rows.add(p -> switchRow(p, "Enabled", rageModule.isEnabled(), () -> {
-                rageModule.toggle();
-                changed();
-            }));
-            for (Property<?> property : rageProperties()) {
-                rows.add(p -> propertyRow(p, property));
-            }
-        }
-        float sidebar = SETTINGS.weaponCollapsed ? WEAPON_COLLAPSED : WEAPON_W;
-        float x = 167 + sidebar + 14;
-        float width = W - 24 - x;
-        presetPanel(x, width);
-        flowIn(x, width, "RAGE", rows, 84 + 4 * ROW_H + 34);
-    }
-
-    /** Neverlose weapon sidebar: 34px rows, selected card + accent bar, collapsible to abbreviations. */
-    private void weaponSidebar(float x, float y, float w) {
-        boolean collapsed = SETTINGS.weaponCollapsed;
-        Draw.bold(collapsed ? "WP" : "WEAPON PRESETS", x + 11, y - 16, FONT_TINY, c(CAPTION));
-        if (!collapsed && hovered(x + 8, y - 22, w - 34, 20)) tip = "Per-weapon aimbot settings";
-        float toggle = hover("weapons:toggle", x + w - 26, y - 24, 22, 22);
-        MenuIcons.chevron(x + w - 16, y - 11, 3.5f, !collapsed, c(Draw.mix(MUTED, TEXT, toggle)));
-        click(x + w - 26, y - 24, 22, 22, () -> {
-            SETTINGS.weaponCollapsed = !collapsed;
-            SETTINGS.save();
-        });
-        glass(x, y, w, WEAPONS.length * WEAPON_ROW_H + 10, PANEL_RADIUS, CARD, CARD_BORDER);
-        for (int i = 0; i < WEAPONS.length; i++) {
-            final int index = i;
-            float rowY = y + 5 + i * WEAPON_ROW_H;
-            boolean selected = SETTINGS.rageWeapon == i;
-            float over = hover("weapon:" + i, x + 4, rowY, w - 8, 30);
-            if (selected) {
-                Draw.round(x + 4, rowY, w - 8, 30, ITEM_RADIUS, c(FIELD));
-                Draw.round(x + 9, rowY + 6, 2.5f, 18, 1.25f, c(accent()));
-            } else if (over > .01f) {
-                Draw.round(x + 4, rowY, w - 8, 30, ITEM_RADIUS,
-                        c(Draw.alpha(HOVER, .85f * over)));
-            }
-            if (collapsed) {
-                String shortName = WEAPON_SHORT[i];
-                Draw.textCenteredY(shortName,
-                        x + (w - Draw.width(shortName, FONT_SMALL)) * .5f, rowY, 30, FONT_SMALL,
-                        c(selected ? TEXT : ITEM_TEXT));
-            } else {
-                Draw.textCenteredY(fit(WEAPONS[i], FONT_SMALL, w - 34), x + 16, rowY, 30, FONT_SMALL,
-                        c(selected ? TEXT : ITEM_TEXT));
-            }
-            click(x + 4, rowY, w - 8, 30, () -> selectWeapon(index));
-        }
-    }
-
-    private void selectWeapon(int index) {
-        if (SETTINGS.rageWeapon == index) return;
-        RagePresets.get().capture(weaponKey());
-        SETTINGS.rageWeapon = index;
-        SETTINGS.save();
-        RagePresets.get().applyActive(weaponKey());
-        pageScroll = 0;
-        pageScrollTarget = 0;
-    }
-
-    private String weaponKey() {
-        return WEAPON_KEYS[Math.max(0, Math.min(WEAPON_KEYS.length - 1, SETTINGS.rageWeapon))];
-    }
-
-    /** Single-column variant of flow() used next to the weapon sidebar. */
-    private void flowIn(float x, float width, String title, List<RowWidget> rows, float startY) {
+        if (rageModule == null) return;
+        rageMainPanel();
+        RagePresets.Preset preset = RagePresets.get().selected();
+        String weapon = preset == null ? "global" : preset.weapon;
+        List<Property<?>> properties = presetProperties(weapon);
         int perPanel = 6;
-        int panels = Math.max(1, (rows.size() + perPanel - 1) / perPanel);
+        int panels = Math.max(1, (properties.size() + perPanel - 1) / perPanel);
+        String label = RagePresets.weaponLabel(weapon).toUpperCase(Locale.ROOT);
         float bottom = 0;
-        for (int panelIndex = 0; panelIndex < panels; panelIndex++) {
-            int start = panelIndex * perPanel;
-            int count = Math.min(perPanel, rows.size() - start);
-            String caption = panelIndex == 0 ? title : title + " " + (panelIndex + 1);
-            float y = startY + panelIndex * (6 * ROW_H + 34);
-            Panel p = panelAt(caption, x, y, width, count);
-            for (int i = 0; i < count; i++) {
-                rows.get(start + i).draw(p);
+        for (int i = 0; i < panels; i++) {
+            int start = i * perPanel;
+            int count = Math.min(perPanel, properties.size() - start);
+            String caption = i == 0 ? "PRESET · " + label : "PRESET " + (i + 1) + " · " + label;
+            Panel p = panel(caption, 1, i, count);
+            for (int j = 0; j < count; j++) {
+                propertyRow(p, properties.get(start + j));
             }
-            bottom = Math.max(bottom, y + Math.max(1, count) * ROW_H);
+            bottom = Math.max(bottom, panelY(i) + Math.max(1, count) * ROW_H);
         }
         pageMaxScroll = Math.max(0, bottom - (H - 24));
     }
 
-    private void presetPanel(float x, float width) {
-        Panel p = panelAt("PRESETS", x, 84, width, 4);
-        String weapon = weaponKey();
-        List<RagePresets.Preset> presets = RagePresets.get().forWeapon(weapon);
-        RagePresets.Preset active = RagePresets.get().activePreset(weapon);
-        String[] names = new String[presets.size() + 1];
-        names[0] = "None";
-        for (int i = 0; i < presets.size(); i++) names[i + 1] = presets.get(i).name;
-        int index = active == null ? 0 : presets.indexOf(active) + 1;
-        select(p.row("Preset"), names, index, n -> {
-            if (n == 0) RagePresets.get().clearActive(weapon);
-            else RagePresets.get().select(weapon, presets.get(n - 1).name);
+    /** MAIN settings are shared by every preset and live on the module itself. */
+    private void rageMainPanel() {
+        Rage rage = (Rage) rageModule;
+        Panel p = panel("MAIN", 0, 0, 7);
+        switchRow(p, "Enabled", rage.isEnabled(), () -> {
+            rage.toggle();
+            changed();
         });
-        action(p.row("Create preset"), "Create", this::createPresetPopup);
-        action(p.row("Rename preset"), "Rename", this::renamePresetPopup);
-        action(p.row("Delete preset"), "Delete", this::deletePreset);
+        propertyRow(p, rage.fov);
+        propertyRow(p, rage.silentAim);
+        propertyRow(p, rage.swap);
+        propertyRow(p, rage.saveOne);
+        propertyRow(p, rage.autoFire);
+        propertyRow(p, rage.fireDelay);
     }
 
-    private void createPresetPopup() {
-        String weapon = weaponKey();
-        float x = 250, y = 200, w = 300, h = 120;
-        final String[] name = {"Preset " + (RagePresets.get().forWeapon(weapon).size() + 1)};
-        showPopup(x, y, w, h, () -> {
-            Draw.bold("New weapon preset", x + 13, y + 10, FONT_BODY, c(TEXT));
-            Draw.text("Weapon: " + WEAPONS[SETTINGS.rageWeapon], x + 13, y + 27, FONT_TINY, c(MUTED));
-            entry(x + 12, y + 44, w - 24, name[0], "Preset name", s -> name[0] = s);
-            action(new Row("Create", x, y + 78, w / 2f + 4), "Create", () -> {
-                if (name[0] == null || name[0].trim().isEmpty()) return;
-                RagePresets.Preset preset = RagePresets.get().create(weapon, name[0].trim());
-                popup = null;
-                message("Preset", "Created \"" + preset.name + "\" for " + WEAPONS[SETTINGS.rageWeapon] + ".");
-            });
-            action(new Row("Cancel", x + w / 2f, y + 78, w / 2f), "Cancel", () -> popup = null);
-        });
-        editTarget = s -> name[0] = s;
-        fieldX = x + 12;
-        fieldY = y + 44;
-        editor.focus(name[0], name[0].length(), w - 24);
-    }
-
-    private void renamePresetPopup() {
-        String weapon = weaponKey();
-        RagePresets.Preset active = RagePresets.get().activePreset(weapon);
-        if (active == null) {
-            message("Preset", "Select a preset first.");
-            return;
-        }
-        float x = 250, y = 200, w = 300, h = 120;
-        final String[] name = {active.name};
-        showPopup(x, y, w, h, () -> {
-            Draw.bold("Rename preset", x + 13, y + 10, FONT_BODY, c(TEXT));
-            Draw.text("Weapon: " + WEAPONS[SETTINGS.rageWeapon], x + 13, y + 27, FONT_TINY, c(MUTED));
-            entry(x + 12, y + 44, w - 24, name[0], "Preset name", s -> name[0] = s);
-            action(new Row("Rename", x, y + 78, w / 2f + 4), "Rename", () -> {
-                if (name[0] == null || name[0].trim().isEmpty()) return;
-                RagePresets.get().rename(active, name[0].trim());
-                popup = null;
-                message("Preset", "Renamed to \"" + active.name + "\".");
-            });
-            action(new Row("Cancel", x + w / 2f, y + 78, w / 2f), "Cancel", () -> popup = null);
-        });
-        editTarget = s -> name[0] = s;
-        fieldX = x + 12;
-        fieldY = y + 44;
-        editor.focus(name[0], name[0].length(), w - 24);
-    }
-
-    private void deletePreset() {
-        String weapon = weaponKey();
-        RagePresets.Preset active = RagePresets.get().activePreset(weapon);
-        if (active == null) {
-            message("Preset", "Select a preset first.");
-            return;
-        }
-        RagePresets.get().delete(active);
-        message("Preset", "Deleted \"" + active.name + "\".");
-    }
-    /** Same tab logic as the Classic Rage category: global row set, or one weapon's range/smooth/delay rows. */
-    private List<Property<?>> rageProperties() {
+    /** Everything except MAIN, limited to the preset weapon (or the global rows). */
+    private List<Property<?>> presetProperties(String weapon) {
         List<Property<?>> result = new ArrayList<>();
-        String prefix = WEAPON_KEYS[Math.max(0, Math.min(WEAPON_KEYS.length - 1, SETTINGS.rageWeapon))];
         for (Property<?> property : visibleProperties(rageModule)) {
             String name = property.getName();
-            boolean weaponSpecific = name.endsWith("Range") || name.endsWith("Smooth") || name.endsWith("Delay")
-                    || name.endsWith("Hitbox") || name.endsWith("Prediction") || name.endsWith("SwapRange");
-            if (name.equals("FireDelay(ms)") || name.equals("PredictDelay(ms)") || name.equals("SwapDelay(ms)")
-                    || name.equals("Prediction")) {
-                weaponSpecific = false;
+            if (MAIN_NAMES.contains(name)) continue;
+            String lower = name.toLowerCase(Locale.ROOT);
+            if (lower.startsWith("global")) {
+                if ("global".equals(weapon)) result.add(property);
+                continue;
             }
-            if (SETTINGS.rageWeapon == 0) {
-                if (!weaponSpecific || name.startsWith("global")) result.add(property);
-            } else if (weaponSpecific && name.toLowerCase(Locale.ROOT).startsWith(prefix.toLowerCase(Locale.ROOT))) {
+            String prefix = null;
+            for (String key : WEAPON_KEYS) {
+                if ("global".equals(key)) continue;
+                if (lower.startsWith(key.toLowerCase(Locale.ROOT))) {
+                    prefix = key;
+                    break;
+                }
+            }
+            if (prefix == null) {
+                result.add(property);
+            } else if (lower.startsWith(weapon.toLowerCase(Locale.ROOT))) {
                 result.add(property);
             }
         }
         return result;
+    }
+
+    private void presetPopup() {
+        List<RagePresets.Preset> presets = RagePresets.get().all();
+        RagePresets.Preset selected = RagePresets.get().selected();
+        float w = 200, x = 326, y = 42;
+        float h = Math.min(H - 60, 12 + (presets.size() + 1) * 29);
+        showPopup(x, y, w, h, () -> {
+            for (int i = 0; i < presets.size(); i++) {
+                RagePresets.Preset preset = presets.get(i);
+                float rowY = y + 6 + i * 29;
+                String label = "global".equals(preset.weapon) ? preset.name
+                        : preset.name + "  ·  " + RagePresets.weaponLabel(preset.weapon);
+                popupLink(label, x + 5, rowY, w - 10, 28, preset == selected, () -> {
+                    RagePresets.get().selectPreset(preset);
+                    popup = null;
+                });
+                if (!"global".equals(preset.weapon)) {
+                    MenuIcons.draw(MenuIcons.CLOSE, x + w - 23, rowY + 9, 10, c(MUTED));
+                    click(x + w - 27, rowY + 4, 24, 20, () -> {
+                        RagePresets.get().delete(preset);
+                        popup = null;
+                    });
+                }
+            }
+            popupLink("+ Add preset", x + 5, y + 6 + presets.size() * 29, w - 10, 28, false,
+                    this::weaponPickerPopup);
+        });
+    }
+
+    private void weaponPickerPopup() {
+        List<String> missing = new ArrayList<>();
+        for (String key : WEAPON_KEYS) {
+            if ("global".equals(key)) continue;
+            if (!RagePresets.get().hasPresetFor(key)) missing.add(key);
+        }
+        if (missing.isEmpty()) {
+            message("Preset", "Every weapon already has a preset.");
+            return;
+        }
+        float w = 200, x = 326, y = 42;
+        float h = Math.min(H - 60, 12 + missing.size() * 29);
+        showPopup(x, y, w, h, () -> {
+            for (int i = 0; i < missing.size(); i++) {
+                String key = missing.get(i);
+                popupLink(RagePresets.weaponLabel(key), x + 5, y + 6 + i * 29, w - 10, 28, false, () -> {
+                    RagePresets.get().create(key);
+                    popup = null;
+                });
+            }
+        });
     }
     private void modulePage(String title, List<Module> modules) {
         List<RowWidget> rows = new ArrayList<>();
@@ -762,7 +685,8 @@ public final class NeverloseMenu extends GuiScreen {
         action(actions.row("Delete selected"), "Delete", this::deleteSelectedConfig);
         action(actions.row("Refresh list"), "Refresh", () -> {
             configs = ConfigManager.getConfigs();
-        RagePresets.get().applyOnFirstOpen(weaponKey());
+        RagePresets.get().suspend(true);
+        RagePresets.get().applySelected();
             if (selectedConfig >= configs.size()) selectedConfig = configs.size() - 1;
             message("Configurations", "The preset list was refreshed.");
         });
@@ -1381,7 +1305,8 @@ public final class NeverloseMenu extends GuiScreen {
                 if (name[0] == null || name[0].trim().isEmpty()) return;
                 ConfigManager.saveConfig(name[0].trim());
                 configs = ConfigManager.getConfigs();
-        RagePresets.get().applyOnFirstOpen(weaponKey());
+        RagePresets.get().suspend(true);
+        RagePresets.get().applySelected();
                 selectedConfig = configs.indexOf(name[0].trim());
                 popup = null;
                 message("Configuration", "Saved \"" + name[0].trim() + "\".");
@@ -1405,7 +1330,8 @@ public final class NeverloseMenu extends GuiScreen {
         String name = configs.get(selectedConfig);
         ConfigManager.deleteConfig(name);
         configs = ConfigManager.getConfigs();
-        RagePresets.get().applyOnFirstOpen(weaponKey());
+        RagePresets.get().suspend(true);
+        RagePresets.get().applySelected();
         selectedConfig = Math.min(selectedConfig, configs.size() - 1);
         message("Configuration", "\"" + name + "\" deleted.");
     }
@@ -1660,7 +1586,7 @@ public final class NeverloseMenu extends GuiScreen {
     }
 
     private void changed() {
-        RagePresets.get().capture(weaponKey());
+        RagePresets.get().captureSelected();
         SETTINGS.save();
     }
 

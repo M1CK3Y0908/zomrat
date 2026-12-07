@@ -24,7 +24,6 @@ final class MenuSettings {
     int style = 1;
     int page = 0;
     int rageWeapon = 0;
-    boolean weaponCollapsed = false;
 
     // Watermark (ported from PrismDeck HudWatermark defaults).
     boolean watermarkEnabled = true;
@@ -51,7 +50,6 @@ final class MenuSettings {
         motion = bool(properties, "motion", motion);
         style = integer(properties, "density", style);
         rageWeapon = integer(properties, "rage.weapon", rageWeapon);
-        weaponCollapsed = bool(properties, "rage.weaponCollapsed", weaponCollapsed);
         profileName = properties.getProperty("profileName", profileName);
         watermarkEnabled = bool(properties, "watermark.enabled", watermarkEnabled);
         watermarkFields = integer(properties, "watermark.fields", watermarkFields);
@@ -80,7 +78,6 @@ final class MenuSettings {
         properties.setProperty("motion", Boolean.toString(motion));
         properties.setProperty("density", Integer.toString(style));
         properties.setProperty("rage.weapon", Integer.toString(rageWeapon));
-        properties.setProperty("rage.weaponCollapsed", Boolean.toString(weaponCollapsed));
         properties.setProperty("profileName", profileName == null ? "" : profileName);
         properties.setProperty("watermark.enabled", Boolean.toString(watermarkEnabled));
         properties.setProperty("watermark.fields", Integer.toString(watermarkFields));

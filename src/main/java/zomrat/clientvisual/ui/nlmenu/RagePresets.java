@@ -17,11 +17,15 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
 import zomrat.Zomrat;
 import zomrat.clientother.module.modules.Rage;
 import zomrat.clientother.property.Property;
@@ -35,26 +39,33 @@ import zomrat.clientother.property.properties.PercentProperty;
 import zomrat.clientother.property.properties.TextProperty;
 
 /**
- * Named Rage weapon presets, mirroring Neverlose's "weapon presets" concept: one
- * active preset per weapon group, each holding a full snapshot of the Rage settings.
+ * Neverlose-style weapon presets. The MAIN settings stay on the module and are shared by
+ * every preset; everything else is snapshotted per preset and applied to the module for the
+ * weapon that is currently held (falling back to the Global preset).
  */
-final class RagePresets {
-    static final class Preset {
-        String name;
-        String weapon;
-        JsonObject values = new JsonObject();
+public final class RagePresets {
+    public static final class Preset {
+        public String name;
+        public String weapon;
+        public JsonObject values = new JsonObject();
     }
 
     private static final File FILE = new File("config/Zomrat/rage_presets.json");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final RagePresets INSTANCE = new RagePresets();
-    private static boolean appliedOnce;
+    private static final Set<String> MAIN = new HashSet<>(Arrays.asList(
+            "SilentAim", "FOV", "Swap", "SaveOne", "AutoFire", "FireDelay(ms)"));
+
+    public static final String[] WEAPON_KEYS = {"global", "pistol", "rifle", "shotgun", "flame", "soaker",
+            "sniper", "rocket", "dart", "rainbow", "goldDigger", "zapper", "elder", "dbarrel"};
 
     final List<Preset> presets = new ArrayList<>();
-    final Map<String, String> active = new LinkedHashMap<>();
+    private String selectedName;
+    private String appliedWeapon;
+    private boolean suspended;
     private long lastSave;
 
-    static RagePresets get() {
+    public static RagePresets get() {
         return INSTANCE;
     }
 
@@ -62,120 +73,162 @@ final class RagePresets {
         load();
     }
 
-    List<Preset> forWeapon(String weapon) {
-        List<Preset> result = new ArrayList<>();
-        for (Preset preset : presets) {
-            if (weapon.equals(preset.weapon)) result.add(preset);
-        }
-        return result;
+    public List<Preset> all() {
+        ensureGlobal();
+        return presets;
     }
 
-    Preset activePreset(String weapon) {
-        String name = active.get(weapon);
-        if (name == null) return null;
+    public Preset selected() {
+        ensureGlobal();
+        if (selectedName != null) {
+            for (Preset preset : presets) {
+                if (preset.name.equals(selectedName)) return preset;
+            }
+        }
+        Preset global = globalPreset();
+        selectedName = global == null ? null : global.name;
+        return global;
+    }
+
+    public String selectedName() {
+        Preset preset = selected();
+        return preset == null ? "Global" : preset.name;
+    }
+
+    public boolean hasPresetFor(String weapon) {
+        if (weapon == null || "global".equals(weapon)) return false;
         for (Preset preset : presets) {
-            if (weapon.equals(preset.weapon) && name.equals(preset.name)) return preset;
+            if (weapon.equals(preset.weapon)) return true;
+        }
+        return false;
+    }
+
+    public Preset presetFor(String weapon) {
+        for (Preset preset : presets) {
+            if (Objects.equals(weapon, preset.weapon)) return preset;
+        }
+        return globalPreset();
+    }
+
+    public Preset create(String weapon) {
+        ensureGlobal();
+        if (hasPresetFor(weapon)) return presetFor(weapon);
+        Preset preset = new Preset();
+        preset.weapon = weapon;
+        preset.name = unique(weapon, weaponLabel(weapon));
+        preset.values = snapshot();
+        presets.add(preset);
+        selectPreset(preset);
+        return preset;
+    }
+
+    public void delete(Preset preset) {
+        if (preset == null || "global".equals(preset.weapon)) return;
+        boolean wasSelected = Objects.equals(selectedName, preset.name);
+        presets.remove(preset);
+        if (wasSelected) {
+            Preset global = globalPreset();
+            selectedName = global == null ? null : global.name;
+            if (global != null) apply(global);
+        }
+        if (Objects.equals(appliedWeapon, preset.weapon)) appliedWeapon = null;
+        saveNow();
+    }
+
+    public void selectPreset(Preset preset) {
+        Preset current = selected();
+        if (current != null && current != preset) capture(current);
+        selectedName = preset.name;
+        apply(preset);
+        appliedWeapon = null;
+        saveNow();
+    }
+
+    /** Forces the next tick to re-apply the preset of the held weapon. */
+    public void invalidate() {
+        appliedWeapon = null;
+    }
+
+    public void suspend(boolean value) {
+        suspended = value;
+        if (value) appliedWeapon = null;
+    }
+
+    public void applySelected() {
+        Preset preset = selected();
+        if (preset != null) apply(preset);
+    }
+
+    public void captureSelected() {
+        Preset preset = selected();
+        if (preset != null) capture(preset);
+    }
+
+    /** Called from the Rage tick: keeps the module on the preset of the weapon currently held. */
+    public void applyForHeldWeapon(String weapon) {
+        if (suspended) return;
+        ensureGlobal();
+        String key = weapon == null ? "global" : weapon;
+        if (Objects.equals(key, appliedWeapon)) return;
+        appliedWeapon = key;
+        Preset preset = presetFor(key);
+        if (preset != null) apply(preset);
+    }
+
+    private void ensureGlobal() {
+        if (globalPreset() != null) return;
+        Rage rage = rage();
+        if (rage == null) return;
+        Preset preset = new Preset();
+        preset.weapon = "global";
+        preset.name = "Global";
+        preset.values = snapshot();
+        presets.add(preset);
+        if (selectedName == null) selectedName = preset.name;
+        saveNow();
+    }
+
+    private Preset globalPreset() {
+        for (Preset preset : presets) {
+            if ("global".equals(preset.weapon)) return preset;
         }
         return null;
     }
 
-    Preset create(String weapon, String name) {
-        Preset preset = new Preset();
-        preset.weapon = weapon;
-        preset.name = unique(weapon, name, null);
-        preset.values = snapshotValues();
-        presets.add(preset);
-        active.put(weapon, preset.name);
-        saveNow();
-        return preset;
-    }
-
-    void rename(Preset preset, String name) {
-        if (preset == null || name == null) return;
-        String trimmed = name.trim();
-        if (trimmed.isEmpty()) return;
-        String old = preset.name;
-        preset.name = unique(preset.weapon, trimmed, preset);
-        if (Objects.equals(active.get(preset.weapon), old)) {
-            active.put(preset.weapon, preset.name);
-        }
-        saveNow();
-    }
-
-    void delete(Preset preset) {
-        if (preset == null) return;
-        presets.remove(preset);
-        if (Objects.equals(active.get(preset.weapon), preset.name)) {
-            active.remove(preset.weapon);
-        }
-        saveNow();
-    }
-
-    void select(String weapon, String name) {
-        Preset preset = null;
-        for (Preset candidate : presets) {
-            if (weapon.equals(candidate.weapon) && candidate.name.equals(name)) {
-                preset = candidate;
-                break;
-            }
-        }
-        if (preset == null) return;
-        active.put(weapon, preset.name);
-        apply(preset);
-        saveNow();
-    }
-
-    void clearActive(String weapon) {
-        active.remove(weapon);
-        saveNow();
-    }
-
-    void applyActive(String weapon) {
-        Preset preset = activePreset(weapon);
-        if (preset != null) apply(preset);
-    }
-
-    /** Applies once when the menu is first opened so a saved preset survives a restart. */
-    void applyOnFirstOpen(String weapon) {
-        if (appliedOnce) return;
-        appliedOnce = true;
-        applyActive(weapon);
-    }
-
-    /** Stores the live Rage values back into the active preset after an edit. */
-    void capture(String weapon) {
-        Preset preset = activePreset(weapon);
-        if (preset == null) return;
-        preset.values = snapshotValues();
+    private void capture(Preset preset) {
+        preset.values = snapshot();
         save();
     }
 
     private void apply(Preset preset) {
         List<Property<?>> properties = rageProperties();
         if (properties == null) return;
-        Map<String, Property<?>> byName = new LinkedHashMap<>();
         for (Property<?> property : properties) {
-            byName.put(property.getName(), property);
-        }
-        for (Map.Entry<String, JsonElement> entry : preset.values.entrySet()) {
-            Property<?> property = byName.get(entry.getKey());
-            if (property != null) write(property, entry.getValue());
+            if (MAIN.contains(property.getName())) continue;
+            JsonElement value = preset.values.get(property.getName());
+            if (value != null) write(property, value);
         }
     }
 
-    private JsonObject snapshotValues() {
+    private JsonObject snapshot() {
         JsonObject values = new JsonObject();
         List<Property<?>> properties = rageProperties();
         if (properties == null) return values;
         for (Property<?> property : properties) {
+            if (MAIN.contains(property.getName())) continue;
             JsonElement encoded = encode(property);
             if (encoded != null) values.add(property.getName(), encoded);
         }
         return values;
     }
 
+    private static Rage rage() {
+        Object module = Zomrat.moduleManager == null ? null : Zomrat.moduleManager.getModule(Rage.class);
+        return module instanceof Rage ? (Rage) module : null;
+    }
+
     private static List<Property<?>> rageProperties() {
-        return Zomrat.propertyManager.properties.get(Rage.class);
+        return Zomrat.propertyManager == null ? null : Zomrat.propertyManager.properties.get(Rage.class);
     }
 
     private static JsonElement encode(Property<?> property) {
@@ -213,22 +266,54 @@ final class RagePresets {
         }
     }
 
-    private String unique(String weapon, String name, Preset ignoring) {
-        String base = name == null || name.trim().isEmpty() ? "Preset" : name.trim();
-        String candidate = base;
+    private String unique(String weapon, String name) {
+        String candidate = name;
         int suffix = 2;
-        while (taken(weapon, candidate, ignoring)) {
-            candidate = base + " " + suffix++;
-        }
+        while (taken(weapon, candidate)) candidate = name + " " + suffix++;
         return candidate;
     }
 
-    private boolean taken(String weapon, String name, Preset ignoring) {
+    private boolean taken(String weapon, String name) {
         for (Preset preset : presets) {
-            if (preset == ignoring) continue;
             if (weapon.equals(preset.weapon) && preset.name.equalsIgnoreCase(name)) return true;
         }
         return false;
+    }
+
+    public static String weaponKeyFor(Item item) {
+        if (item == Items.wooden_hoe) return "pistol";
+        if (item == Items.stone_hoe) return "rifle";
+        if (item == Items.iron_hoe) return "shotgun";
+        if (item == Items.golden_hoe) return "flame";
+        if (item == Items.diamond_hoe) return "soaker";
+        if (item == Items.wooden_shovel) return "sniper";
+        if (item == Items.stone_shovel) return "rocket";
+        if (item == Items.iron_shovel) return "dart";
+        if (item == Items.golden_shovel) return "rainbow";
+        if (item == Items.golden_pickaxe) return "goldDigger";
+        if (item == Items.diamond_pickaxe) return "zapper";
+        if (item == Items.shears) return "elder";
+        if (item == Items.flint_and_steel) return "dbarrel";
+        return "global";
+    }
+
+    public static String weaponLabel(String weapon) {
+        switch (weapon) {
+            case "pistol": return "Pistols";
+            case "rifle": return "Rifles";
+            case "shotgun": return "Shotguns";
+            case "flame": return "Flamethrowers";
+            case "soaker": return "Soakers";
+            case "sniper": return "Snipers";
+            case "rocket": return "Rocket Launchers";
+            case "dart": return "Darts";
+            case "rainbow": return "Rainbow";
+            case "goldDigger": return "Gold Diggers";
+            case "zapper": return "Zappers";
+            case "elder": return "Elder";
+            case "dbarrel": return "Double Barrels";
+            default: return "Global";
+        }
     }
 
     private void save() {
@@ -237,7 +322,7 @@ final class RagePresets {
         saveNow();
     }
 
-    void saveNow() {
+    public void saveNow() {
         lastSave = System.currentTimeMillis();
         JsonObject root = new JsonObject();
         JsonArray array = new JsonArray();
@@ -249,11 +334,7 @@ final class RagePresets {
             array.add(object);
         }
         root.add("presets", array);
-        JsonObject activeObject = new JsonObject();
-        for (Map.Entry<String, String> entry : active.entrySet()) {
-            activeObject.addProperty(entry.getKey(), entry.getValue());
-        }
-        root.add("active", activeObject);
+        if (selectedName != null) root.addProperty("selected", selectedName);
         File parent = FILE.getParentFile();
         if (parent != null && !parent.isDirectory() && !parent.mkdirs()) return;
         try (Writer writer = new OutputStreamWriter(new FileOutputStream(FILE), StandardCharsets.UTF_8)) {
@@ -278,14 +359,10 @@ final class RagePresets {
                         ? object.getAsJsonObject("values") : new JsonObject();
                 presets.add(preset);
             }
-            if (root.has("active") && root.get("active").isJsonObject()) {
-                for (Map.Entry<String, JsonElement> entry : root.getAsJsonObject("active").entrySet()) {
-                    active.put(entry.getKey(), entry.getValue().getAsString());
-                }
-            }
+            selectedName = root.has("selected") ? root.get("selected").getAsString() : null;
         } catch (Exception ignored) {
             presets.clear();
-            active.clear();
+            selectedName = null;
         }
     }
 }
