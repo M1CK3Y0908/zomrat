@@ -495,21 +495,6 @@ public final class NeverloseMenu extends GuiScreen {
     /** Same tab logic as the Classic Rage category: global row set, or one weapon's range/smooth/delay rows. */
     private static final Set<String> MAIN_NAMES = new HashSet<>(Arrays.asList(
             "SilentAim", "FOV", "Swap", "SaveOne", "AutoFire", "FireDelay(ms)"));
-    /** MAIN settings are shared by every preset and live on the module itself. */
-    private void rageMainPanel() {
-        Rage rage = (Rage) rageModule;
-        Panel p = panel("MAIN", 0, 0, 7);
-        switchRow(p, "Enabled", rage.isEnabled(), () -> {
-            rage.toggle();
-            changed();
-        });
-        propertyRow(p, rage.fov);
-        propertyRow(p, rage.silentAim);
-        propertyRow(p, rage.swap);
-        propertyRow(p, rage.saveOne);
-        propertyRow(p, rage.autoFire);
-        propertyRow(p, rage.fireDelay);
-    }
 
     /** Everything except MAIN, limited to the preset weapon (or the global rows). */
     private void presetPopup() {
@@ -572,56 +557,6 @@ public final class NeverloseMenu extends GuiScreen {
             }
         });
     }
-
-    private void ragePage() {
-        if (rageModule == null) return;
-        Rage rage = (Rage) rageModule;
-        Panel main = panelAt("MAIN", 167, 84, 307, 7);
-        switchRow(main, "Enabled", rage.isEnabled(), () -> {
-            rage.toggle();
-            changed();
-        });
-        propertyRow(main, rage.silentAim, "Silent Aim");
-        propertyRow(main, rage.autoFire, "Automatic Fire");
-        propertyRow(main, rage.fov, "Field of View");
-        switchRowSettings(main, "Auto Swap", rage.swap.getValue(), () -> {
-            rage.swap.setValue(!rage.swap.getValue());
-            changed();
-        }, this::swapSettingsPopup);
-        propertyRow(main, rage.swapSpeed, "Swap Delay");
-        propertyRow(main, rage.movementFix, "Movement Fix");
-
-        Panel other = panelAt("OTHER", 484, 84, 303, 5);
-        propertyRow(other, rage.wallCheck, "Wall Check");
-        propertyRow(other, rage.quadraticRandom, "Quadratic Random");
-        propertyRow(other, rage.aimJitter, "Aim Jitter");
-        propertyRow(other, rage.humanized, "Humanized");
-        propertyRow(other, rage.predictDelay, "Predict Delay");
-
-        String weapon = currentWeaponKey();
-        Panel selection = panelAt("SELECTION", 167, 398, 307, 5);
-        propertyRow(selection, rageProperty(weapon + "Hitbox"), "Hitboxes");
-        propertyRow(selection, rageProperty(weapon + "Range"), "Range");
-        propertyRow(selection, rageProperty(weapon + "Smooth"), "Smooth");
-        propertyRow(selection, rageProperty(weapon + "Delay"), "Delay");
-        propertyRow(selection, rageProperty(weapon + "Prediction"), "Prediction");
-
-        VisualAntiAim antiAim = (VisualAntiAim) Zomrat.moduleManager.getModule(VisualAntiAim.class);
-        if (antiAim != null) {
-            Panel anti = panelAt("ANTI-AIM", 484, 398, 303, 6);
-            switchRow(anti, "Enabled", antiAim.isEnabled(), () -> {
-                antiAim.toggle();
-                changed();
-            });
-            propertyRow(anti, antiAim.yawMode, "Yaw");
-            propertyRow(anti, antiAim.pitchMode, "Pitch");
-            propertyRow(anti, antiAim.spinSpeed, "Spin Speed");
-            propertyRow(anti, antiAim.jitterRange, "Jitter Range");
-            propertyRow(anti, antiAim.bodySync, "Body Sync");
-        }
-        pageMaxScroll = Math.max(0, 398 + 6 * ROW_H - (H - 24));
-    }
-
     private void switchRowSettings(Panel p, String name, boolean enabled, Runnable change, Runnable settings) {
         Row r = p.row(name);
         Draw.textCenteredY(fit(name, FONT_BODY, r.w - 100), r.x + 12, r.y, ROW_H, FONT_BODY,
@@ -725,42 +660,6 @@ public final class NeverloseMenu extends GuiScreen {
         }
         flow("WATERMARK", rows);
     }
-
-    private void configsPage() {
-        Panel actions = panel("ACTIONS", 1, 0, 4);
-        action(actions.row("Save current"), "Save", this::saveCurrentConfig);
-        action(actions.row("Save as new"), "Create", this::newConfigPopup);
-        action(actions.row("Delete selected"), "Delete", this::deleteSelectedConfig);
-        action(actions.row("Refresh list"), "Refresh", () -> {
-            configs = ConfigManager.getConfigs();
-        RagePresets.get().suspend(true);
-        RagePresets.get().applySelected();
-            if (selectedConfig >= configs.size()) selectedConfig = configs.size() - 1;
-            message("Configurations", "The preset list was refreshed.");
-        });
-
-        // Presets flow in the left column, then continue on the right below ACTIONS.
-        int[][] slots = {{0, 0}, {0, 1}, {1, 1}, {0, 2}, {1, 2}, {0, 3}};
-        int index = 0;
-        float bottom = 0;
-        if (configs.isEmpty()) {
-            Panel p = panel("PRESETS", 0, 0, 1);
-            notFoundRow(p, "No configurations yet");
-            pageMaxScroll = 0;
-            return;
-        }
-        for (int slot = 0; slot < slots.length && index < configs.size(); slot++) {
-            int count = Math.min(6, configs.size() - index);
-            Panel p = panel(slot == 0 ? "PRESETS" : "PRESETS " + (slot + 1), slots[slot][0], slots[slot][1], count);
-            for (int i = 0; i < count; i++) {
-                configRow(p, configs.get(index + i), index + i);
-            }
-            index += count;
-            bottom = Math.max(bottom, panelBottom(slots[slot][0], slots[slot][1], count));
-        }
-        pageMaxScroll = Math.max(0, bottom - (H - 24));
-    }
-
     private void notFoundRow(Panel p, String text) {
         Row row = p.row(text);
         row.title(20);
@@ -779,42 +678,140 @@ public final class NeverloseMenu extends GuiScreen {
             message("Configuration", "\"" + name + "\" loaded.");
         });
     }
+    // ------------------------------------------------------------------
+    // panels and rows
+    // ------------------------------------------------------------------
+    private static final float COLUMN_GAP = 10, PANEL_GAP = 34;
+
+    /** Row-major responsive grid: columns widen/narrow with the content area and the next row starts below the tallest panel. */
+    private final class Grid {
+        private final float left = 167;
+        private final float width = W - 167 - 24;
+        private final int columns = width >= 560 ? 2 : 1;
+        private final float columnWidth = (width - COLUMN_GAP * (columns - 1)) / columns;
+        private final float[] rowTops = new float[32];
+        private final float[] rowHeights = new float[32];
+        private int column, row;
+        private float bottom;
+
+        Panel add(String title, int rows) {
+            if (column == 0) {
+                rowTops[row] = row == 0 ? 84 : rowTops[row - 1] + rowHeights[row - 1] + PANEL_GAP;
+                rowHeights[row] = 0;
+            }
+            float x = left + column * (columnWidth + COLUMN_GAP);
+            float y = rowTops[row];
+            Panel panel = panelAt(title, x, y, columnWidth, rows);
+            float height = Math.max(1, rows) * ROW_H;
+            rowHeights[row] = Math.max(rowHeights[row], height);
+            bottom = Math.max(bottom, y + height);
+            column++;
+            if (column >= columns) {
+                column = 0;
+                row++;
+            }
+            return panel;
+        }
+
+        float bottom() {
+            return bottom;
+        }
+    }
 
     private void flow(String title, List<RowWidget> rows) {
         int perPanel = 6;
         int panels = Math.max(1, (rows.size() + perPanel - 1) / perPanel);
-        float bottom = 0;
+        Grid grid = new Grid();
         for (int panelIndex = 0; panelIndex < panels; panelIndex++) {
-            int column = panelIndex % 2;
-            int tier = panelIndex / 2;
             int start = panelIndex * perPanel;
             int count = Math.min(perPanel, rows.size() - start);
             String caption = panelIndex == 0 ? title : title + " " + (panelIndex + 1);
-            Panel p = panel(caption, column, tier, count);
+            Panel p = grid.add(caption, count);
             for (int i = 0; i < count; i++) {
                 rows.get(start + i).draw(p);
             }
-            bottom = Math.max(bottom, panelBottom(column, tier, count));
         }
-        pageMaxScroll = Math.max(0, bottom - (H - 24));
+        pageMaxScroll = Math.max(0, grid.bottom() - (H - 24));
     }
 
-    private float panelY(int tier) {
-        return 84 + tier * (6 * ROW_H + 34);
+    private void ragePage() {
+        if (rageModule == null) return;
+        Rage rage = (Rage) rageModule;
+        Grid grid = new Grid();
+        Panel main = grid.add("MAIN", 7);
+        switchRow(main, "Enabled", rage.isEnabled(), () -> {
+            rage.toggle();
+            changed();
+        });
+        propertyRow(main, rage.silentAim, "Silent Aim");
+        propertyRow(main, rage.autoFire, "Automatic Fire");
+        propertyRow(main, rage.fov, "Field of View");
+        switchRowSettings(main, "Auto Swap", rage.swap.getValue(), () -> {
+            rage.swap.setValue(!rage.swap.getValue());
+            changed();
+        }, this::swapSettingsPopup);
+        propertyRow(main, rage.swapSpeed, "Swap Delay");
+        propertyRow(main, rage.movementFix, "Movement Fix");
+
+        Panel other = grid.add("OTHER", 5);
+        propertyRow(other, rage.wallCheck, "Wall Check");
+        propertyRow(other, rage.quadraticRandom, "Quadratic Random");
+        propertyRow(other, rage.aimJitter, "Aim Jitter");
+        propertyRow(other, rage.humanized, "Humanized");
+        propertyRow(other, rage.predictDelay, "Predict Delay");
+
+        String weapon = currentWeaponKey();
+        Panel selection = grid.add("SELECTION", 5);
+        propertyRow(selection, rageProperty(weapon + "Hitbox"), "Hitboxes");
+        propertyRow(selection, rageProperty(weapon + "Range"), "Range");
+        propertyRow(selection, rageProperty(weapon + "Smooth"), "Smooth");
+        propertyRow(selection, rageProperty(weapon + "Delay"), "Delay");
+        propertyRow(selection, rageProperty(weapon + "Prediction"), "Prediction");
+
+        VisualAntiAim antiAim = (VisualAntiAim) Zomrat.moduleManager.getModule(VisualAntiAim.class);
+        if (antiAim != null) {
+            Panel anti = grid.add("ANTI-AIM", 6);
+            switchRow(anti, "Enabled", antiAim.isEnabled(), () -> {
+                antiAim.toggle();
+                changed();
+            });
+            propertyRow(anti, antiAim.yawMode, "Yaw");
+            propertyRow(anti, antiAim.pitchMode, "Pitch");
+            propertyRow(anti, antiAim.spinSpeed, "Spin Speed");
+            propertyRow(anti, antiAim.jitterRange, "Jitter Range");
+            propertyRow(anti, antiAim.bodySync, "Body Sync");
+        }
+        pageMaxScroll = Math.max(0, grid.bottom() - (H - 24));
     }
 
-    private float panelBottom(int column, int tier, int rows) {
-        return panelY(tier) + Math.max(1, rows) * ROW_H;
-    }
-
-    // ------------------------------------------------------------------
-    // panels and rows
-    // ------------------------------------------------------------------
-
-    private Panel panel(String title, int column, int tier, int rows) {
-        float x = column == 0 ? 167 : 484;
-        float w = column == 0 ? 307 : 303;
-        return panelAt(title, x, panelY(tier), w, rows);
+    private void configsPage() {
+        Grid grid = new Grid();
+        Panel actions = grid.add("ACTIONS", 4);
+        action(actions.row("Save current"), "Save", this::saveCurrentConfig);
+        action(actions.row("Save as new"), "Create", this::newConfigPopup);
+        action(actions.row("Delete selected"), "Delete", this::deleteSelectedConfig);
+        action(actions.row("Refresh list"), "Refresh", () -> {
+            configs = ConfigManager.getConfigs();
+            if (selectedConfig >= configs.size()) selectedConfig = configs.size() - 1;
+            message("Configurations", "The preset list was refreshed.");
+        });
+        if (configs.isEmpty()) {
+            Panel p = grid.add("PRESETS", 1);
+            notFoundRow(p, "No configurations yet");
+        } else {
+            int index = 0;
+            int slot = 0;
+            while (index < configs.size()) {
+                int count = Math.min(6, configs.size() - index);
+                Panel p = grid.add(slot == 0 ? "PRESETS" : "PRESETS " + (slot + 1), count);
+                for (int i = 0; i < count; i++) {
+                    configRow(p, configs.get(index + i), index + i);
+                }
+                index += count;
+                slot++;
+            }
+        }
+        pageMaxScroll = Math.max(0, grid.bottom() - (H - 24));
     }
 
     private Panel panelAt(String title, float x, float y, float w, int rows) {
