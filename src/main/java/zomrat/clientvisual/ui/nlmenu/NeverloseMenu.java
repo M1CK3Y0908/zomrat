@@ -287,11 +287,11 @@ public final class NeverloseMenu extends GuiScreen {
     private void drawNavigation() {
         logo(15, 12, 30);
         Draw.bold("Zomrat", 53, 11, FONT_TITLE, c(TEXT));
-        Draw.text("Minecraft Zombies", 53, 31, FONT_TINY, c(MUTED));
+        Draw.text("Minecraft Zombies", 53, 31, 8, c(MUTED));
         Draw.rect(10, 56, 137, 1, c(SHEET_BORDER));
-        Draw.bold("AIMBOT", 16, 67, FONT_TINY, c(CAPTION));
+        Draw.text("AIMBOT", 16, 67, FONT_TINY, c(CAPTION));
         nav("Rage", Page.RAGE.symbol, 83, page == Page.RAGE, false, () -> select(Page.RAGE));
-        Draw.bold("COMMON", 16, 170, FONT_TINY, c(CAPTION));
+        Draw.text("COMMON", 16, 170, FONT_TINY, c(CAPTION));
         nav("Render", Page.RENDER.symbol, 182, page == Page.RENDER, false, () -> select(Page.RENDER));
         nav("Player", Page.PLAYER.symbol, 218, page == Page.PLAYER, false, () -> select(Page.PLAYER));
         nav("Theme", Page.THEME.symbol, 254, page == Page.THEME, false, () -> select(Page.THEME));
@@ -303,8 +303,8 @@ public final class NeverloseMenu extends GuiScreen {
         float hover = hover("account", 8, accountY, 141, 41);
         Draw.round(8, accountY, 141, 41, 9, c(Draw.alpha(HOVER, hover)));
         avatar(15, accountY + 9, 28);
-        Draw.bold(fit(profile(), FONT_SMALL, 83), 50, accountY + 7, FONT_SMALL, c(TEXT));
-        Draw.text("Local settings", 50, accountY + 22, FONT_TINY, c(MUTED));
+        Draw.text(fit(profile(), FONT_CONTROL, 83), 50, accountY + 7, FONT_CONTROL, c(TEXT));
+        Draw.text("Local settings", 50, accountY + 22, FONT_SMALL, c(MUTED));
         MenuIcons.right(141, accountY + 23, c(ITEM_TEXT));
         click(8, accountY, 141, 41, this::profilePopup);
     }
@@ -330,9 +330,9 @@ public final class NeverloseMenu extends GuiScreen {
         float w = 150 - x;
         float fade = animate("nav:" + label, active ? 1 : hovered(x, y, w, 30) ? .55f : 0);
         Draw.round(x, y, w, 30, ITEM_RADIUS, c(Draw.alpha(HOVER, fade)));
-        MenuIcons.draw(symbol, x + 9, y + 7.5f, 15, c(active ? accent() : ITEM_TEXT));
-        if (active) Draw.boldCenteredY(label, x + 31, y, 30, FONT_SMALL, c(TEXT));
-        else Draw.textCenteredY(label, x + 31, y, 30, FONT_SMALL, c(ITEM_TEXT));
+        MenuIcons.draw(symbol, x + 9, y + 8.5f, 13, c(active ? accent() : ITEM_TEXT));
+        if (active) Draw.textCenteredY(label, x + 31, y, 30, FONT_BODY, c(TEXT));
+        else Draw.textCenteredY(label, x + 31, y, 30, FONT_BODY, c(ITEM_TEXT));
         click(x, y, w, 30, callback);
     }
 
@@ -351,7 +351,7 @@ public final class NeverloseMenu extends GuiScreen {
         glass(169, 13, 143, 30, ITEM_RADIUS, Draw.mix(ACTION, ACTION_HOVERED, over), SHEET_BORDER);
         MenuIcons.draw(MenuIcons.SAVE, 179, 22, 11, c(TEXT));
         Draw.rect(203, 17, 1, 22, c(SHEET_BORDER));
-        Draw.boldCenteredY(fit(config, FONT_SMALL, 82), 215, 13, 30, FONT_SMALL, c(Draw.mix(ITEM_TEXT, TEXT, over)));
+        Draw.textCenteredY(fit(config, FONT_CONTROL, 82), 215, 13, 30, FONT_CONTROL, c(Draw.mix(ITEM_TEXT, TEXT, over)));
         MenuIcons.chevron(297, 28, 3.5f, false, c(MUTED));
         click(169, 13, 143, 30, () -> { select(Page.CONFIGS); popup = null; });
 
@@ -361,15 +361,15 @@ public final class NeverloseMenu extends GuiScreen {
             glass(327, 13, 132, 30, ITEM_RADIUS, FIELD,
                     Draw.mix(SHEET_BORDER, Draw.alpha(accentHovered(), .47f), over));
             MenuIcons.draw(MenuIcons.LIST_BOX, 337, 22, 11, c(Draw.mix(MUTED, TEXT, over)));
-            Draw.textCenteredY(fit(presetName, FONT_SMALL, 94), 354, 13, 30,
-                    FONT_SMALL, c(Draw.mix(ITEM_TEXT, TEXT, over)));
+            Draw.textCenteredY(fit(presetName, FONT_CONTROL, 94), 354, 13, 30,
+                    FONT_CONTROL, c(Draw.mix(ITEM_TEXT, TEXT, over)));
             MenuIcons.chevron(449, 28, 3.5f, false, c(MUTED));
             click(327, 13, 132, 30, this::presetPopup);
         } else {
             over = hover("toolbar:scale", 327, 13, 84, 30);
             glass(327, 13, 84, 30, ITEM_RADIUS, FIELD,
                     Draw.mix(SHEET_BORDER, Draw.alpha(accentHovered(), .47f), over));
-            Draw.textCenteredY(MenuSettings.MENU_SCALES[menuScaleIndex()] + "%", 340, 13, 30, FONT_SMALL,
+            Draw.textCenteredY(MenuSettings.MENU_SCALES[menuScaleIndex()] + "%", 340, 13, 30, FONT_CONTROL,
                     c(Draw.mix(ITEM_TEXT, TEXT, over)));
             MenuIcons.chevron(395, 28, 3.5f, false, c(MUTED));
             click(327, 13, 84, 30, this::scalePopup);
@@ -402,7 +402,7 @@ public final class NeverloseMenu extends GuiScreen {
         float w = 240, x = W - w - 13, y = 47;
         navigationQuery = "";
         showPopup(x, y, w, 200, () -> {
-            Draw.bold("Find a page", x + 12, y + 9, FONT_BODY, c(TEXT));
+            Draw.text("Find a page", x + 12, y + 9, FONT_BODY, c(TEXT));
             entry(x + 9, y + 35, w - 18, navigationQuery, "Search", s -> navigationQuery = s);
             String query = navigationQuery.trim().toLowerCase(Locale.ROOT);
             int count = 0;
@@ -425,7 +425,7 @@ public final class NeverloseMenu extends GuiScreen {
     private void popupLink(String label, float x, float y, float w, float h, boolean checked, Runnable callback) {
         float hover = hover("pop:" + label, x, y, w, h);
         if (checked) MenuIcons.draw(MenuIcons.CHECK, x + 7, y + 8, 12, c(accent()));
-        Draw.textCenteredY(label, x + 24, y, h, FONT_SMALL, c(checked ? TEXT : Draw.mix(ITEM_TEXT, TEXT, hover)));
+        Draw.textCenteredY(label, x + 24, y, h, FONT_CONTROL, c(checked ? TEXT : Draw.mix(ITEM_TEXT, TEXT, hover)));
         click(x, y, w, h, callback);
     }
 
@@ -518,7 +518,7 @@ public final class NeverloseMenu extends GuiScreen {
         float w = 200, x = 326, y = 42;
         float h = Math.min(H - 60, 34 + (presets.size() + 1) * 29);
         showPopup(x, y, w, h, () -> {
-            Draw.bold("Weapon Presets", x + 12, y + 9, FONT_BODY, c(TEXT));
+            Draw.text("Weapon Presets", x + 12, y + 9, FONT_BODY, c(TEXT));
             for (int i = 0; i < presets.size(); i++) {
                 RagePresets.Preset preset = presets.get(i);
                 float rowX = x + 5, rowY = y + 30 + i * 29, rowW = w - 10;
@@ -527,7 +527,7 @@ public final class NeverloseMenu extends GuiScreen {
                 if (active) Draw.round(rowX, rowY, rowW, 28, ITEM_RADIUS, c(CARD));
                 else if (over > .01f) Draw.round(rowX, rowY, rowW, 28, ITEM_RADIUS, c(Draw.alpha(HOVER, .85f * over)));
                 MenuIcons.draw(MenuIcons.CROSSHAIRS, rowX + 7, rowY + 9, 10, c(active ? accent() : ITEM_TEXT));
-                Draw.textCenteredY(fit(preset.name, FONT_SMALL, rowW - 44), rowX + 23, rowY, 28, FONT_SMALL,
+                Draw.textCenteredY(fit(preset.name, FONT_CONTROL, rowW - 44), rowX + 23, rowY, 28, FONT_CONTROL,
                         c(active ? TEXT : Draw.mix(ITEM_TEXT, TEXT, over)));
                 if (!"global".equals(preset.weapon)) {
                     MenuIcons.draw(MenuIcons.CLOSE, rowX + rowW - 19, rowY + 9, 10, c(MUTED));
@@ -544,7 +544,7 @@ public final class NeverloseMenu extends GuiScreen {
             float addY = y + 30 + presets.size() * 29;
             float addHover = hover("preset:add", x + 5, addY, w - 10, 28);
             MenuIcons.draw(MenuIcons.PLUS, x + 12, addY + 9, 10, c(MUTED));
-            Draw.textCenteredY("Add preset", x + 28, addY, 28, FONT_SMALL,
+            Draw.textCenteredY("Add preset", x + 28, addY, 28, FONT_CONTROL,
                     c(Draw.mix(ITEM_TEXT, TEXT, addHover)));
             click(x + 5, addY, w - 10, 28, this::weaponPickerPopup);
         });
@@ -624,7 +624,7 @@ public final class NeverloseMenu extends GuiScreen {
 
     private void switchRowSettings(Panel p, String name, boolean enabled, Runnable change, Runnable settings) {
         Row r = p.row(name);
-        Draw.textCenteredY(fit(name, FONT_SMALL, r.w - 100), r.x + 12, r.y, ROW_H, FONT_SMALL,
+        Draw.textCenteredY(fit(name, FONT_BODY, r.w - 100), r.x + 12, r.y, ROW_H, FONT_BODY,
                 c(enabled ? TEXT : ITEM_TEXT));
         float iconX = r.x + r.w - 82;
         float over = hover("row:settings:" + name, iconX, r.y + 6, 26, 28);
@@ -639,9 +639,9 @@ public final class NeverloseMenu extends GuiScreen {
         Rage rage = (Rage) rageModule;
         float x = 250, y = 200, w = 300, h = 118;
         showPopup(x, y, w, h, () -> {
-            Draw.bold("Auto Swap", x + 13, y + 10, FONT_BODY, c(TEXT));
+            Draw.text("Auto Swap", x + 13, y + 10, FONT_BODY, c(TEXT));
             Draw.text(fit("Delay between switching to the target weapon and shooting.",
-                    FONT_TINY, w - 26), x + 13, y + 27, FONT_TINY, c(MUTED));
+                    FONT_SMALL, w - 26), x + 13, y + 27, FONT_SMALL, c(MUTED));
             Panel p = new Panel(x + 8, y + 48, w - 16);
             propertyRow(p, rage.swapSpeed, "Swap Delay");
         });
@@ -771,7 +771,7 @@ public final class NeverloseMenu extends GuiScreen {
         Row r = p.row(name);
         boolean active = index == selectedConfig;
         r.title(58);
-        Draw.textCenteredY(fit(name, FONT_SMALL, r.w - 70), r.x + 12, r.y, ROW_H, FONT_SMALL, c(active ? TEXT : ITEM_TEXT));
+        Draw.textCenteredY(fit(name, FONT_CONTROL, r.w - 70), r.x + 12, r.y, ROW_H, FONT_CONTROL, c(active ? TEXT : ITEM_TEXT));
         if (active) MenuIcons.draw(MenuIcons.CHECK, r.x + r.w - 30, r.y + 13, 11, c(accent()));
         click(r.x + 5, r.y + 2, r.w - 10, 32, () -> {
             selectedConfig = index;
@@ -818,7 +818,7 @@ public final class NeverloseMenu extends GuiScreen {
     }
 
     private Panel panelAt(String title, float x, float y, float w, int rows) {
-        Draw.bold(title, x + 11, y - 16, FONT_TINY, c(CAPTION));
+        Draw.text(title, x + 11, y - 16, FONT_TINY, c(CAPTION));
         glass(x, y, w, Math.max(1, rows) * ROW_H - 1, PANEL_RADIUS, CARD, CARD_BORDER);
         return new Panel(x, y, w);
     }
@@ -846,7 +846,7 @@ public final class NeverloseMenu extends GuiScreen {
         }
 
         void title(float reserved) {
-            Draw.textCenteredY(fit(name, FONT_SMALL, w - reserved - 26), x + 12, y, ROW_H, FONT_SMALL, c(ITEM_TEXT));
+            Draw.textCenteredY(fit(name, FONT_BODY, w - reserved - 26), x + 12, y, ROW_H, FONT_BODY, c(ITEM_TEXT));
         }
 
         float right(float width) { return x + w - 11 - width; }
@@ -863,7 +863,7 @@ public final class NeverloseMenu extends GuiScreen {
     private void moduleRow(Panel p, Module module) {
         Row r = p.row(module.getName());
         r.title(56);
-        Draw.textCenteredY(fit(module.getName(), FONT_SMALL, r.w - 82), r.x + 12, r.y, ROW_H, FONT_SMALL,
+        Draw.textCenteredY(fit(module.getName(), FONT_BODY, r.w - 82), r.x + 12, r.y, ROW_H, FONT_BODY,
                 c(module.isEnabled() ? TEXT : ITEM_TEXT));
         MenuIcons.right(r.x + r.w - 56, r.y + 18.5f, c(MUTED));
         click(r.x + 5, r.y + 2, r.w - 42, 32, () -> moduleSettingsPopup(module));
@@ -927,8 +927,8 @@ public final class NeverloseMenu extends GuiScreen {
             editor.draw(number, x + 6, y, SLIDER_VALUE_WIDTH - 12, SLIDER_VALUE_HEIGHT, c(TEXT), c(accent()), c(HOVER));
         } else {
             String label = number + suffix;
-            float left = x + (SLIDER_VALUE_WIDTH - Draw.width(label, FONT_TINY)) / 2;
-            Draw.textCenteredY(label, left, y, SLIDER_VALUE_HEIGHT, FONT_TINY, c(Draw.mix(ITEM_TEXT, TEXT, over)));
+            float left = x + (SLIDER_VALUE_WIDTH - Draw.width(label, FONT_CONTROL)) / 2;
+            Draw.textCenteredY(label, left, y, SLIDER_VALUE_HEIGHT, FONT_CONTROL, c(Draw.mix(ITEM_TEXT, TEXT, over)));
             if (popup == null && hovered(x, y, SLIDER_VALUE_WIDTH, SLIDER_VALUE_HEIGHT)) tip = "Click to enter a value";
         }
         register(x, y, SLIDER_VALUE_WIDTH, SLIDER_VALUE_HEIGHT, (px, py) -> {
@@ -990,8 +990,8 @@ public final class NeverloseMenu extends GuiScreen {
             editor.draw(number, x + 6, y, SLIDER_VALUE_WIDTH - 12, SLIDER_VALUE_HEIGHT, c(TEXT), c(accent()), c(HOVER));
         } else {
             String label = number + suffix;
-            float left = x + (SLIDER_VALUE_WIDTH - Draw.width(label, FONT_TINY)) / 2;
-            Draw.textCenteredY(label, left, y, SLIDER_VALUE_HEIGHT, FONT_TINY, c(Draw.mix(ITEM_TEXT, TEXT, over)));
+            float left = x + (SLIDER_VALUE_WIDTH - Draw.width(label, FONT_CONTROL)) / 2;
+            Draw.textCenteredY(label, left, y, SLIDER_VALUE_HEIGHT, FONT_CONTROL, c(Draw.mix(ITEM_TEXT, TEXT, over)));
             if (popup == null && hovered(x, y, SLIDER_VALUE_WIDTH, SLIDER_VALUE_HEIGHT)) tip = "Click to enter a value";
         }
         register(x, y, SLIDER_VALUE_WIDTH, SLIDER_VALUE_HEIGHT, (px, py) -> {
@@ -1031,7 +1031,7 @@ public final class NeverloseMenu extends GuiScreen {
         float x = r.right(w), y = r.y + 7;
         float over = hover("select:" + r.name, x, y, w, 23);
         glass(x, y + 1.5f, w, 20, ITEM_RADIUS, FIELD, fieldBorder(over));
-        Draw.textCenteredY(fit(label, FONT_SMALL, w - 25), x + 8, y, 23, FONT_SMALL, c(Draw.mix(ITEM_TEXT, TEXT, over)));
+        Draw.textCenteredY(fit(label, FONT_CONTROL, w - 25), x + 8, y, 23, FONT_CONTROL, c(Draw.mix(ITEM_TEXT, TEXT, over)));
         MenuIcons.chevron(x + w - 9, y + 11.5f, 4, false, c(ITEM_TEXT));
         click(x, y - 4, w, 31, callback);
     }
@@ -1048,7 +1048,7 @@ public final class NeverloseMenu extends GuiScreen {
                 boolean on = selected[0] == i;
                 float hover = hover("item:" + values[i], x + 5, top, 124, 28);
                 if (on) MenuIcons.draw(MenuIcons.CHECK, x + 11, top + 8.5f, 11, c(accent()));
-                Draw.textCenteredY(fit(values[i], FONT_SMALL, 92), x + 28, top, 28, FONT_SMALL,
+                Draw.textCenteredY(fit(values[i], FONT_CONTROL, 92), x + 28, top, 28, FONT_CONTROL,
                         c(on ? TEXT : Draw.mix(ITEM_TEXT, TEXT, hover)));
                 click(x + 5, top, 124, 28, () -> {
                     selected[0] = index;
@@ -1076,7 +1076,7 @@ public final class NeverloseMenu extends GuiScreen {
         showPopup(x, y, 250, 374, () -> {
             Draw.round(x + 67, y + 12, 80, 30, 7, c(FIELD));
             Draw.round(x + 74, y + 19, 16, 16, 6, c(pickerColor()));
-            Draw.textCenteredY("Primary", x + 97, y + 12, 30, FONT_SMALL, c(TEXT));
+            Draw.textCenteredY("Primary", x + 97, y + 12, 30, FONT_CONTROL, c(TEXT));
             Draw.round(x + 160, y + 19, 16, 16, 6, c(resetColor));
             if (hovered(x + 153, y + 12, 30, 30)) Draw.outline(x + 154, y + 13, 28, 28, 8, 1, c(MUTED));
             click(x + 153, y + 12, 30, 30, () -> {
@@ -1121,12 +1121,12 @@ public final class NeverloseMenu extends GuiScreen {
             }, true);
 
             Draw.rect(sx, y + 319, 224, 1, c(SHEET_BORDER));
-            Draw.textCenteredY("HEX", sx + 2, y + 327, 30, FONT_TINY, c(ITEM_TEXT));
+            Draw.textCenteredY("HEX", sx + 2, y + 327, 30, FONT_SMALL, c(ITEM_TEXT));
             glass(sx + 98, y + 327, 126, 30, 7, FIELD, SHEET_BORDER);
             String hex = String.format(Locale.ROOT, "#%06X%02X", rgb, Math.round(colorAlpha * 255));
             if (colorAlpha < 1) checker(sx + 106, y + 334, 16, 16, 4);
             Draw.round(sx + 106, y + 334, 16, 16, 5, c(pickerColor()));
-            Draw.textCenteredY(hex, sx + 130, y + 327, 30, FONT_TINY, c(TEXT));
+            Draw.textCenteredY(hex, sx + 130, y + 327, 30, FONT_SMALL, c(TEXT));
         });
     }
 
@@ -1172,7 +1172,7 @@ public final class NeverloseMenu extends GuiScreen {
         float x = r.right(w), y = r.y + 7;
         float hover = hover("button:" + r.name, x, y, w, 23);
         control(x, y, w, 23, hover);
-        Draw.textCenteredY(label, x + (w - Draw.width(label, FONT_SMALL)) * .5f, y, 23, FONT_SMALL,
+        Draw.textCenteredY(label, x + (w - Draw.width(label, FONT_CONTROL)) * .5f, y, 23, FONT_CONTROL,
                 c(Draw.mix(ITEM_TEXT, TEXT, hover)));
         click(x, y - 4, w, 31, callback);
     }
@@ -1189,7 +1189,7 @@ public final class NeverloseMenu extends GuiScreen {
         glass(x, y, w, 23, ITEM_RADIUS, Draw.mix(FIELD, FIELD_HOVERED, hover), active ? accent() : fieldBorder(hover));
         String text = value == null || value.isEmpty() ? placeholder : value;
         if (active) editor.draw(text, x + 7, y, w - 15, 23, c(TEXT), c(accent()), c(HOVER));
-        else Draw.textCenteredY(fit(text, FONT_SMALL, w - 15), x + 7, y, 23, FONT_SMALL,
+        else Draw.textCenteredY(fit(text, FONT_CONTROL, w - 15), x + 7, y, 23, FONT_CONTROL,
                 c(value == null || value.isEmpty() ? MUTED : TEXT));
         register(x, y - 4, w, 31, (px, py) -> {
             editTarget = typed -> {
@@ -1290,7 +1290,7 @@ public final class NeverloseMenu extends GuiScreen {
         popupScroll = 0;
         popupMaxScroll = Math.max(0, contentHeight - (h - 36));
         showPopup(x, y, w, h, () -> {
-            Draw.bold(fit(module.getName(), FONT_BODY, w - 90), x + 13, y + 8, FONT_BODY, c(TEXT));
+            Draw.text(fit(module.getName(), FONT_BODY, w - 90), x + 13, y + 8, FONT_BODY, c(TEXT));
             iconButton(MenuIcons.CLOSE, x + w - 37, y + 6, "Close", () -> popup = null);
             clipMenu(x + 6, y + 30, w - 12, h - 34);
             GL11.glPushMatrix();
@@ -1319,7 +1319,7 @@ public final class NeverloseMenu extends GuiScreen {
         float x = 151, w = 224, h = 330, y = H - h - 10;
         showPopup(x, y, w, h, () -> {
             avatar(x + 17, y + 15, 38);
-            Draw.bold(fit(profile(), FONT_BODY, 144), x + 65, y + 12, FONT_BODY, c(TEXT));
+            Draw.text(fit(profile(), FONT_BODY, 144), x + 65, y + 12, FONT_BODY, c(TEXT));
             Draw.text("Local profile", x + 65, y + 31, 12, c(MUTED));
             popupDivider(x + 12, y + 62, w - 24);
             entryRow(new Row("Name", x, y + 65, w), SETTINGS.profileName, "Player", s -> {
@@ -1351,7 +1351,7 @@ public final class NeverloseMenu extends GuiScreen {
         float x = 250, y = 200, w = 300, h = 120;
         final String[] name = {""};
         showPopup(x, y, w, h, () -> {
-            Draw.bold("New configuration", x + 13, y + 10, FONT_BODY, c(TEXT));
+            Draw.text("New configuration", x + 13, y + 10, FONT_BODY, c(TEXT));
             entry(x + 12, y + 44, w - 24, name[0], "Configuration name", s -> name[0] = s);
             float bw = (w - 34) / 2f;
             action(new Row("Create", x, y + 78, w / 2f + 4), "Create", () -> {
@@ -1659,7 +1659,7 @@ public final class NeverloseMenu extends GuiScreen {
         Draw.shadowOutside(x, y, 261, 51, 11, 10, c(0x9d000000));
         sheet(x, y, 261, 51, 11, reveal * fade);
         MenuIcons.draw(MenuIcons.INFO, x + 10, y + 10, 11, c(accent()));
-        Draw.boldCenteredY(previewTitle, x + 28, y + 3, 22, FONT_BODY, c(TEXT));
+        Draw.textCenteredY(previewTitle, x + 28, y + 3, 22, FONT_BODY, c(TEXT));
         Draw.text(fit(previewText, 12, 225), x + 28, y + 27, 12, c(MUTED));
         alpha = previous;
     }

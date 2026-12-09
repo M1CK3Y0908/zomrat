@@ -34,10 +34,11 @@ final class MenuTheme {
     static final int PINK = 0xffef8fc8;
     static final int PALE_CYAN = 0xffb1e6ee;
 
-    static final float FONT_TINY = 11;
-    static final float FONT_SMALL = 13;
+    static final float FONT_TINY = 10;
+    static final float FONT_SMALL = 12;
     static final float FONT_BODY = 15;
-    static final float FONT_TITLE = 17;
+    static final float FONT_TITLE = 16;
+    static final float FONT_CONTROL = 14;
     static final float ITEM_RADIUS = 5;
 
     private MenuTheme() { }

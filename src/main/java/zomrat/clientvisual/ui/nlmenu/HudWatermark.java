@@ -21,8 +21,8 @@ final class HudWatermark {
     private static final int[] ICONS = {MenuIcons.CHART, MenuIcons.CLOCK, MenuIcons.USER, -1,
             MenuIcons.USER, MenuIcons.NETWORK, MenuIcons.GAUGE, MenuIcons.CPU, MenuIcons.MEMORY, MenuIcons.LIST_BOX};
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ROOT);
-    private static final float FONT = MenuTheme.FONT_SMALL;
-    private static final float BRAND_FONT = MenuTheme.FONT_SMALL;
+    private static final float FONT = 13.0f;
+    private static final float BRAND_FONT = 13.0f;
     private static final Density[] DENSITIES = {
             new Density(18, 6, 10, 3, 8), new Density(22, 8, 11, 4, 10), new Density(26, 10, 12, 5, 14)
     };
