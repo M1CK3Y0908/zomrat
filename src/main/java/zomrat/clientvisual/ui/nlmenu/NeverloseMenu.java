@@ -1027,34 +1027,38 @@ public final class NeverloseMenu extends GuiScreen {
     private void selector(Row r, String label, Runnable callback) {
         float w = r.w > 250 ? 134 : 104;
         r.title(w);
-        float x = r.right(w), y = r.y + 7;
-        float over = hover("select:" + r.name, x, y, w, 23);
-        glass(x, y, w, 23, ITEM_RADIUS, Draw.mix(FIELD, FIELD_HOVERED, over * .6f), fieldBorder(over));
-        Draw.textCenteredY(fit(label, FONT_CONTROL, w - 25), x + 8, y, 23, FONT_CONTROL, c(Draw.mix(ITEM_TEXT, TEXT, over)));
-        MenuIcons.chevron(x + w - 9, y + 11.5f, 4, false, c(Draw.mix(ITEM_TEXT, TEXT, over)));
+        float x = r.right(w), y = r.y + 7, height = 21;
+        float over = hover("select:" + r.name, x, y, w, height);
+        glass(x, y, w, height, ITEM_RADIUS, Draw.mix(FIELD, FIELD_HOVERED, over * .6f), SHEET_BORDER);
+        Draw.textCenteredY(fit(label, FONT_CONTROL, w - 25), x + 8, y, height, FONT_CONTROL,
+                c(Draw.mix(ITEM_TEXT, TEXT, over)));
+        MenuIcons.chevron(x + w - 9, y + height * .5f, 4, false, c(Draw.mix(ITEM_TEXT, TEXT, over)));
         click(x, y - 4, w, 31, callback);
     }
 
     private void choices(Row r, String[] values, int initial, IntConsumer change) {
-        float width = 160, rowHeight = 32, height = values.length * rowHeight + 8;
-        float left = 167, right = W - 24;
-        float x = left + (right - left - width) * .5f;
-        float y = Math.max(60, Math.min(H - height - 10, 84 + (H - 84 - height) * .5f));
+        float controlWidth = r.w > 250 ? 134 : 104;
+        float x = r.right(controlWidth);
+        float rowHeight = 32, height = values.length * rowHeight + 8;
+        // The popup shares the control's left edge and its vertical centre.
+        float centre = r.y + 7 + 10.5f;
+        float y = Math.max(60, Math.min(H - height - 10, centre - height * .5f));
         int[] selected = {initial};
-        showPopup(x, y, width, height, () -> {
-            Draw.rect(x + 16, y + 1, width - 32, 1, c(0x16FFFFFF));
+        showPopup(x, y, controlWidth, height, () -> {
+            Draw.rect(x + 16, y + 1, controlWidth - 32, 1, c(0x16FFFFFF));
             for (int i = 0; i < values.length; i++) {
                 final int index = i;
                 float top = y + 4 + i * rowHeight;
                 boolean on = selected[0] == i;
-                float hover = hover("combo:" + r.name + ':' + i, x + 4, top, width - 8, rowHeight);
+                float hover = hover("combo:" + r.name + ':' + i, x + 4, top, controlWidth - 8, rowHeight);
                 if (hover > .01f) {
-                    Draw.round(x + 4, top, width - 8, rowHeight, 10, c(Draw.alpha(0xFF4B7EFF, .10f * hover)));
+                    Draw.round(x + 4, top, controlWidth - 8, rowHeight, 10,
+                            c(Draw.alpha(0xFFFFFFFF, .06f * hover)));
                 }
-                if (on) MenuIcons.draw(MenuIcons.CHECK, x + 14, top + 10, 12, c(TEXT));
-                Draw.textCenteredY(fit(values[i], FONT_CONTROL, width - 55), x + 35, top, rowHeight,
+                if (on) MenuIcons.draw(MenuIcons.CHECK, x + 12, top + 10, 11, c(TEXT));
+                Draw.textCenteredY(fit(values[i], FONT_CONTROL, controlWidth - 48), x + 30, top, rowHeight,
                         FONT_CONTROL, c(on ? TEXT : Draw.mix(ITEM_TEXT, TEXT, hover)));
-                click(x + 4, top, width - 8, rowHeight, () -> {
+                click(x + 4, top, controlWidth - 8, rowHeight, () -> {
                     selected[0] = index;
                     change.accept(index);
                     changed();
