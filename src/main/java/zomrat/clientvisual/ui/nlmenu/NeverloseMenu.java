@@ -1413,24 +1413,18 @@ public final class NeverloseMenu extends GuiScreen {
 
     private void drawPopup(long now, Popup p) {
         float progress = SETTINGS.motion ? ease(now, p.started, 130) : 1;
-        popupScale = .975f + .025f * progress;
-        popupShift = 5 * (1 - progress);
+        popupScale = 1;
+        popupShift = 0;
         alpha = reveal * SETTINGS.opacity * progress;
-        float cx = p.x + p.w * .5f, cy = p.y + p.h * .5f;
         float oldX = pointerX, oldY = pointerY;
         pointerX = popupX(oldX);
         pointerY = popupY(oldY);
         hoverPop = true;
-        GL11.glPushMatrix();
         try {
-            GL11.glTranslatef(cx, cy + popupShift, 0);
-            GL11.glScalef(popupScale, popupScale, 1);
-            GL11.glTranslatef(-cx, -cy, 0);
             Draw.shadowOutside(p.x, p.y, p.w, p.h, POPUP_RADIUS, 12, c(0xba000000));
             sheet(p.x, p.y, p.w, p.h, POPUP_RADIUS, reveal * progress);
             p.content.draw();
         } finally {
-            GL11.glPopMatrix();
             hoverPop = false;
             pointerX = oldX;
             pointerY = oldY;
@@ -1668,7 +1662,7 @@ public final class NeverloseMenu extends GuiScreen {
         float elapsed = (now - previewStarted) / 1_000_000_000f;
         if (previewStarted == 0 || elapsed >= 3.2f) return;
         float fade = SETTINGS.motion ? Math.min(clamp(elapsed * 9), clamp((3.2f - elapsed) * 4)) : 1;
-        float x = W - 276 + (1 - fade) * 10, y = H - 69;
+        float x = W - 276, y = H - 69;
         float previous = alpha;
         alpha *= fade;
         Draw.shadowOutside(x, y, 261, 51, 11, 10, c(0x9d000000));

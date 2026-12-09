@@ -80,15 +80,19 @@ final class BackdropBlur {
             GL13.glActiveTexture(GL13.GL_TEXTURE1);
             GL11.glDisable(GL11.GL_TEXTURE_2D);
             GL13.glActiveTexture(GL13.GL_TEXTURE0);
+            GL11.glColorMask(true, true, true, true);
+            GL11.glClearColor(0, 0, 0, 0);
+            GL11.glClear(GL11.GL_COLOR_BUFFER_BIT);
             if (sheet) {
                 GL11.glColorMask(true, false, false, false);
-                Draw.rect(x - 1, y - 1, width + 2, height + 2, 0xff000000);
             } else {
-                GL11.glClearColor(0, 0, 0, 0);
-                GL11.glClear(GL11.GL_COLOR_BUFFER_BIT);
                 GL11.glColorMask(false, false, false, true);
             }
-            Draw.round(x, y, width, height, radius, 0xffffffff);
+            // Inset the coverage by the feather radius so the soft rim never spills
+            // outside the sheet/window outline (that used to look like a white edge).
+            float inset = .75f;
+            Draw.round(x + inset, y + inset, width - inset * 2, height - inset * 2,
+                    Math.max(0, radius - inset), 0xffffffff);
             GL11.glColorMask(true, true, true, true);
             saved.destination();
             GL20.glUseProgram(glassProgram);
