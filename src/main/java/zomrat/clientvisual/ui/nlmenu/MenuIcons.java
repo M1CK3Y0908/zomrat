@@ -33,6 +33,7 @@ final class MenuIcons {
     static final int NETWORK = 28;
     static final int CPU = 29;
     static final int MEMORY = 30;
+    static final int ELLIPSIS = 31;
 
     private static final int[] GLYPHS = {
         0xf05b, // crosshairs
@@ -65,7 +66,8 @@ final class MenuIcons {
         0xf625, // gauge-high
         0xf6ff, // network-wired
         0xf2db, // microchip
-        0xf538  // memory
+        0xf538, // memory
+        0xf141  // ellipsis
     };
     private static final int ANGLE_UP = 0xf106;
     private static final int ANGLE_DOWN = 0xf107;

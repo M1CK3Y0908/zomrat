@@ -576,7 +576,7 @@ public final class NeverloseMenu extends GuiScreen {
     private void ragePage() {
         if (rageModule == null) return;
         Rage rage = (Rage) rageModule;
-        Panel main = panel("MAIN", 0, 0, 6);
+        Panel main = panelAt("MAIN", 167, 84, 307, 7);
         switchRow(main, "Enabled", rage.isEnabled(), () -> {
             rage.toggle();
             changed();
@@ -584,19 +584,22 @@ public final class NeverloseMenu extends GuiScreen {
         propertyRow(main, rage.silentAim, "Silent Aim");
         propertyRow(main, rage.autoFire, "Automatic Fire");
         propertyRow(main, rage.fov, "Field of View");
-        propertyRow(main, rage.swap, "Auto Swap");
+        switchRowSettings(main, "Auto Swap", rage.swap.getValue(), () -> {
+            rage.swap.setValue(!rage.swap.getValue());
+            changed();
+        }, this::swapSettingsPopup);
+        propertyRow(main, rage.swapSpeed, "Swap Delay");
         propertyRow(main, rage.movementFix, "Movement Fix");
 
-        Panel other = panel("OTHER", 1, 0, 6);
+        Panel other = panelAt("OTHER", 484, 84, 303, 5);
         propertyRow(other, rage.wallCheck, "Wall Check");
         propertyRow(other, rage.quadraticRandom, "Quadratic Random");
         propertyRow(other, rage.aimJitter, "Aim Jitter");
         propertyRow(other, rage.humanized, "Humanized");
         propertyRow(other, rage.predictDelay, "Predict Delay");
-        propertyRow(other, rage.swapSpeed, "Swap Delay");
 
         String weapon = currentWeaponKey();
-        Panel selection = panel("SELECTION", 0, 1, 5);
+        Panel selection = panelAt("SELECTION", 167, 398, 307, 5);
         propertyRow(selection, rageProperty(weapon + "Hitbox"), "Hitboxes");
         propertyRow(selection, rageProperty(weapon + "Range"), "Range");
         propertyRow(selection, rageProperty(weapon + "Smooth"), "Smooth");
@@ -605,7 +608,7 @@ public final class NeverloseMenu extends GuiScreen {
 
         VisualAntiAim antiAim = (VisualAntiAim) Zomrat.moduleManager.getModule(VisualAntiAim.class);
         if (antiAim != null) {
-            Panel anti = panel("ANTI-AIM", 1, 1, 6);
+            Panel anti = panelAt("ANTI-AIM", 484, 398, 303, 6);
             switchRow(anti, "Enabled", antiAim.isEnabled(), () -> {
                 antiAim.toggle();
                 changed();
@@ -616,9 +619,33 @@ public final class NeverloseMenu extends GuiScreen {
             propertyRow(anti, antiAim.jitterRange, "Jitter Range");
             propertyRow(anti, antiAim.bodySync, "Body Sync");
         }
-        pageMaxScroll = Math.max(0, panelY(1) + 6 * ROW_H - (H - 24));
+        pageMaxScroll = Math.max(0, 398 + 6 * ROW_H - (H - 24));
     }
 
+    private void switchRowSettings(Panel p, String name, boolean enabled, Runnable change, Runnable settings) {
+        Row r = p.row(name);
+        Draw.textCenteredY(fit(name, FONT_SMALL, r.w - 100), r.x + 12, r.y, ROW_H, FONT_SMALL,
+                c(enabled ? TEXT : ITEM_TEXT));
+        float iconX = r.x + r.w - 82;
+        float over = hover("row:settings:" + name, iconX, r.y + 6, 26, 28);
+        if (over > .01f) Draw.round(iconX, r.y + 8, 24, 24, ITEM_RADIUS, c(Draw.alpha(HOVER, over)));
+        MenuIcons.draw(MenuIcons.ELLIPSIS, iconX + 6, r.y + 15.5f, 12, c(Draw.mix(MUTED, TEXT, over)));
+        switchAt(r, enabled, change);
+        click(iconX, r.y + 6, 26, 28, settings);
+        click(r.x + 5, r.y + 2, r.w - 84, 32, change);
+    }
+
+    private void swapSettingsPopup() {
+        Rage rage = (Rage) rageModule;
+        float x = 250, y = 200, w = 300, h = 118;
+        showPopup(x, y, w, h, () -> {
+            Draw.bold("Auto Swap", x + 13, y + 10, FONT_BODY, c(TEXT));
+            Draw.text(fit("Delay between switching to the target weapon and shooting.",
+                    FONT_TINY, w - 26), x + 13, y + 27, FONT_TINY, c(MUTED));
+            Panel p = new Panel(x + 8, y + 48, w - 16);
+            propertyRow(p, rage.swapSpeed, "Swap Delay");
+        });
+    }
     private String currentWeaponKey() {
         RagePresets.Preset preset = RagePresets.get().selected();
         return preset == null || preset.weapon == null ? "global" : preset.weapon;
