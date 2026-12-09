@@ -287,7 +287,7 @@ public final class NeverloseMenu extends GuiScreen {
     private void drawNavigation() {
         logo(15, 12, 30);
         Draw.bold("Zomrat", 53, 11, FONT_TITLE, c(TEXT));
-        Draw.text("Minecraft Zombies", 53, 31, 8, c(MUTED));
+        Draw.text("Minecraft Zombies", 53, 31, 7, c(MUTED));
         Draw.rect(10, 56, 137, 1, c(SHEET_BORDER));
         Draw.text("AIMBOT", 16, 67, FONT_TINY, c(CAPTION));
         nav("Rage", Page.RAGE.symbol, 83, page == Page.RAGE, false, () -> select(Page.RAGE));
@@ -330,7 +330,7 @@ public final class NeverloseMenu extends GuiScreen {
         float w = 150 - x;
         float fade = animate("nav:" + label, active ? 1 : hovered(x, y, w, 30) ? .55f : 0);
         Draw.round(x, y, w, 30, ITEM_RADIUS, c(Draw.alpha(HOVER, fade)));
-        MenuIcons.draw(symbol, x + 9, y + 8.5f, 13, c(active ? accent() : ITEM_TEXT));
+        MenuIcons.draw(symbol, x + 9, y + 9f, 12, c(active ? accent() : ITEM_TEXT));
         if (active) Draw.textCenteredY(label, x + 31, y, 30, FONT_BODY, c(TEXT));
         else Draw.textCenteredY(label, x + 31, y, 30, FONT_BODY, c(ITEM_TEXT));
         click(x, y, w, 30, callback);
