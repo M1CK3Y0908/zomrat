@@ -742,7 +742,7 @@ public class HUD extends Module {
 
         
 
-        boolean isDebug = zomrat.clientvisual.ui.ClickGui.debugHudMode;
+        boolean isDebug = false;
 
         
 
@@ -790,7 +790,7 @@ public class HUD extends Module {
 
         
 
-        if (showWatermark.getValue() && !zomrat.clientother.module.modules.ClientTheme.getInstance().isNeverloseClickGui()) {
+        if (showWatermark.getValue() && !zomrat.clientvisual.ui.nlmenu.WatermarkRenderer.active()) {
 
             drawWatermark(isDebug);
 

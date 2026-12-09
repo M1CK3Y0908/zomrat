@@ -199,12 +199,7 @@ public final class NeverloseMenu extends GuiScreen {
     }
 
     @Override public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        // Switching back to the Classic style takes effect on the next frame.
-        zomrat.clientother.module.modules.ClientTheme theme = zomrat.clientother.module.modules.ClientTheme.getInstance();
-        if (theme == null || !theme.isNeverloseClickGui()) {
-            mc.displayGuiScreen(new zomrat.clientvisual.ui.ClickGui());
-            return;
-        }
+
         long now = System.nanoTime();
         if (closing != 0 && (!SETTINGS.motion || now - closing >= 140_000_000L)) {
             mc.displayGuiScreen(null);

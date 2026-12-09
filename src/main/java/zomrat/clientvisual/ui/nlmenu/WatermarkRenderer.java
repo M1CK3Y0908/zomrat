@@ -5,7 +5,7 @@ import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
 import zomrat.clientmisc.event.EventTarget;
 import zomrat.clientmisc.event.impl.Render2DEvent;
-import zomrat.clientother.module.modules.ClientTheme;
+
 
 /**
  * Draws the ported PrismDeck watermark as a HUD element while the Neverlose ClickGui style is active.
@@ -22,10 +22,14 @@ public final class WatermarkRenderer {
     }
 
     /** @param preview true while the ClickGui is open (shows the placeholder when no field is enabled) */
+    /** True while the ported watermark is drawn (used to hide the legacy HUD watermark). */
+    public static boolean active() {
+        MenuSettings settings = NeverloseMenu.settings();
+        return settings != null && settings.watermarkEnabled;
+    }
+
     public static void render(boolean preview) {
         Minecraft mc = Minecraft.getMinecraft();
-        ClientTheme theme = ClientTheme.getInstance();
-        if (theme == null || !theme.isNeverloseClickGui()) return;
         MenuSettings settings = NeverloseMenu.settings();
         if (settings == null || !settings.watermarkEnabled) return;
 

@@ -28,11 +28,6 @@ public class ClientTheme extends Module {
     
     public final BooleanProperty showAnnouncement = new BooleanProperty("Show Announcement", true);
     public final BooleanProperty showTooltips = new BooleanProperty("Show Tooltips", true);
-    public final ModeProperty clickGuiScale = new ModeProperty("ClickGui Scale", 1, new String[]{"50%", "100%", "150%", "200%"});
-
-    /** ClickGui renderer: the original square menu, or the Neverlose menu (ported from PrismDeck). */
-    public final ModeProperty clickGuiStyle = new ModeProperty("ClickGui Style", 1,
-            new String[]{"Classic", "Neverlose"}, null, new String[]{null, "Neverlose V4|Midnight Compact"});
 
     private static ClientTheme instance;
 
@@ -43,11 +38,6 @@ public class ClientTheme extends Module {
 
     public static ClientTheme getInstance() {
         return instance;
-    }
-
-    /** True when the ClickGui renders with the Neverlose menu. */
-    public boolean isNeverloseClickGui() {
-        return this.clickGuiStyle.getValue() == 1;
     }
 
     private float getColorCycle(long time, long offset) {
