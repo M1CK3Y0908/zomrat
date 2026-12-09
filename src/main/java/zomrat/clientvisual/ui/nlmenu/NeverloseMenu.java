@@ -124,6 +124,7 @@ public final class NeverloseMenu extends GuiScreen {
     private String tip;
     private int selectedConfig = -1;
     private float hitOffsetY = 0;
+    private boolean glassReady;
     private List<String> configs = new ArrayList<>();
 
     public NeverloseMenu() {
@@ -189,6 +190,7 @@ public final class NeverloseMenu extends GuiScreen {
 
     @Override public void onGuiClosed() {
         Keyboard.enableRepeatEvents(false);
+        BackdropBlur.releaseTargets();
         RagePresets.get().captureSelected();
         RagePresets.get().suspend(false);
         RagePresets.get().saveNow();
@@ -222,6 +224,9 @@ public final class NeverloseMenu extends GuiScreen {
 
         try {
         if (mc.theWorld == null) drawDefaultBackground();
+        glassReady = SETTINGS.blur && reveal > 0
+                && BackdropBlur.prepare(mc.displayWidth, mc.displayHeight, (int) guiDisplayScale(), pixelScale);
+        Draw.invalidateState();
         Draw.beginFrame();
         alpha = reveal * SETTINGS.opacity;
         GL11.glPushMatrix();
@@ -273,6 +278,10 @@ public final class NeverloseMenu extends GuiScreen {
     }
 
     private void drawShell() {
+        if (glassReady) {
+            BackdropBlur.surface(0, 0, W, H, CORNER, reveal, false);
+            Draw.invalidateState();
+        }
         Draw.round(0, 0, W, H, CORNER, c(GLASS_UNDERCOAT));
         Draw.round(0, 0, W, H, CORNER, c(PANEL));
         Draw.round(RAIL_WIDTH, 0, W - RAIL_WIDTH, H, CORNER, c(CONTENT_FRAME));
@@ -691,27 +700,20 @@ public final class NeverloseMenu extends GuiScreen {
         private final float width = W - 167 - 24;
         private final int columns = width >= 560 ? 2 : 1;
         private final float columnWidth = (width - COLUMN_GAP * (columns - 1)) / columns;
-        private final float[] rowTops = new float[32];
-        private final float[] rowHeights = new float[32];
-        private int column, row;
+        private final float[] used = new float[columns];
+        private int column;
         private float bottom;
 
         Panel add(String title, int rows) {
-            if (column == 0) {
-                rowTops[row] = row == 0 ? 84 : rowTops[row - 1] + rowHeights[row - 1] + PANEL_GAP;
-                rowHeights[row] = 0;
-            }
+            float y = 84 + used[column];
+            if (used[column] > 0) y += PANEL_GAP;
             float x = left + column * (columnWidth + COLUMN_GAP);
-            float y = rowTops[row];
             Panel panel = panelAt(title, x, y, columnWidth, rows);
             float height = Math.max(1, rows) * ROW_H;
-            rowHeights[row] = Math.max(rowHeights[row], height);
+            used[column] = y - 84 + height;
             bottom = Math.max(bottom, y + height);
             column++;
-            if (column >= columns) {
-                column = 0;
-                row++;
-            }
+            if (column >= columns) column = 0;
             return panel;
         }
 
@@ -1324,7 +1326,7 @@ public final class NeverloseMenu extends GuiScreen {
     }
 
     private void profilePopup() {
-        float x = 151, w = 224, h = 330, y = H - h - 10;
+        float x = 151, w = 224, h = 365, y = H - h - 10;
         showPopup(x, y, w, h, () -> {
             avatar(x + 17, y + 15, 38);
             Draw.text(fit(profile(), FONT_BODY, 144), x + 65, y + 12, FONT_BODY, c(TEXT));
@@ -1343,6 +1345,7 @@ public final class NeverloseMenu extends GuiScreen {
                     n -> setAccent(n), () -> setAccent(MenuSettings.DEFAULT_ACCENT));
             popupDivider(x + 12, y + 279, w - 24);
             switcher(new Row("Animations", x, y + 281, w), SETTINGS.motion, () -> SETTINGS.motion = !SETTINGS.motion);
+            switcher(new Row("Blur", x, y + 316, w), SETTINGS.blur, () -> SETTINGS.blur = !SETTINGS.blur);
         });
     }
 
@@ -1444,6 +1447,10 @@ public final class NeverloseMenu extends GuiScreen {
     }
 
     private void sheet(float x, float y, float w, float h, float radius, float visibility) {
+        if (glassReady) {
+            BackdropBlur.surface(x, y, w, h, radius, visibility, true);
+            Draw.invalidateState();
+        }
         Draw.round(x, y, w, h, radius, c(SHEET_UNDERCOAT));
         glass(x, y, w, h, radius, SHEET, SHEET_BORDER);
     }

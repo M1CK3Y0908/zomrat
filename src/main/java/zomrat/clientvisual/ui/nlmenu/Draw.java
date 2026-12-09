@@ -282,6 +282,11 @@ final class Draw {
         FontAtlas.invalidateBinding();
     }
 
+    /** Drops the cached texture mode after external raw-GL passes (menu glass shaders). */
+    static void invalidateState() {
+        textureMode = -1;
+    }
+
     static void endFrame() {
         if (frameDepth == 0) return;
         if (--frameDepth == 0) {
