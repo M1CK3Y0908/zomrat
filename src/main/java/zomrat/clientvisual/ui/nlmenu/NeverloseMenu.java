@@ -493,15 +493,15 @@ public final class NeverloseMenu extends GuiScreen {
     /** Neverlose weapon sidebar: 34px rows, selected card + accent bar, collapsible to abbreviations. */
     /** Single-column variant of flow() used next to the weapon sidebar. */
     /** Same tab logic as the Classic Rage category: global row set, or one weapon's range/smooth/delay rows. */
-    private static final Set<String> MAIN_NAMES = new HashSet<>(Arrays.asList(
-            "SilentAim", "FOV", "Swap", "SaveOne", "AutoFire", "FireDelay(ms)"));
+
 
     /** Everything except MAIN, limited to the preset weapon (or the global rows). */
     private void presetPopup() {
         List<RagePresets.Preset> presets = RagePresets.get().all();
         RagePresets.Preset selected = RagePresets.get().selected();
-        float w = 200, x = 326, y = 42;
-        float h = Math.min(H - 60, 34 + (presets.size() + 1) * 29);
+        float w = 200, h = Math.min(H - 60, 34 + (presets.size() + 1) * 29);
+        float x = 167 + (W - 24 - 167 - w) * .5f;
+        float y = Math.max(60, 84 + (H - 84 - h) * .5f);
         showPopup(x, y, w, h, () -> {
             Draw.text("Weapon Presets", x + 12, y + 9, FONT_BODY, c(TEXT));
             for (int i = 0; i < presets.size(); i++) {
@@ -545,12 +545,14 @@ public final class NeverloseMenu extends GuiScreen {
             message("Preset", "Every weapon already has a preset.");
             return;
         }
-        float w = 200, x = 326, y = 42;
-        float h = Math.min(H - 60, 12 + missing.size() * 29);
+        float w = 200, h = Math.min(H - 60, 34 + missing.size() * 29);
+        float x = 167 + (W - 24 - 167 - w) * .5f;
+        float y = Math.max(60, 84 + (H - 84 - h) * .5f);
         showPopup(x, y, w, h, () -> {
+            Draw.text("Add Preset", x + 12, y + 9, FONT_BODY, c(TEXT));
             for (int i = 0; i < missing.size(); i++) {
                 String key = missing.get(i);
-                popupLink(RagePresets.weaponLabel(key), x + 5, y + 6 + i * 29, w - 10, 28, false, () -> {
+                popupLink(RagePresets.weaponLabel(key), x + 5, y + 30 + i * 29, w - 10, 28, false, () -> {
                     RagePresets.get().create(key);
                     popup = null;
                 });
@@ -1027,27 +1029,32 @@ public final class NeverloseMenu extends GuiScreen {
         r.title(w);
         float x = r.right(w), y = r.y + 7;
         float over = hover("select:" + r.name, x, y, w, 23);
-        glass(x, y + 1.5f, w, 20, ITEM_RADIUS, FIELD, fieldBorder(over));
+        glass(x, y, w, 23, ITEM_RADIUS, Draw.mix(FIELD, FIELD_HOVERED, over * .6f), fieldBorder(over));
         Draw.textCenteredY(fit(label, FONT_CONTROL, w - 25), x + 8, y, 23, FONT_CONTROL, c(Draw.mix(ITEM_TEXT, TEXT, over)));
-        MenuIcons.chevron(x + w - 9, y + 11.5f, 4, false, c(ITEM_TEXT));
+        MenuIcons.chevron(x + w - 9, y + 11.5f, 4, false, c(Draw.mix(ITEM_TEXT, TEXT, over)));
         click(x, y - 4, w, 31, callback);
     }
 
     private void choices(Row r, String[] values, int initial, IntConsumer change) {
-        float x = r.right(r.w > 250 ? 134 : 104);
-        float popupHeight = values.length * 29 + 12;
-        float y = Math.max(6, Math.min(H - popupHeight - 6, r.y + 18 - popupHeight / 2));
+        float width = 160, rowHeight = 32, height = values.length * rowHeight + 8;
+        float left = 167, right = W - 24;
+        float x = left + (right - left - width) * .5f;
+        float y = Math.max(60, Math.min(H - height - 10, 84 + (H - 84 - height) * .5f));
         int[] selected = {initial};
-        showPopup(x, y, 134, popupHeight, () -> {
+        showPopup(x, y, width, height, () -> {
+            Draw.rect(x + 16, y + 1, width - 32, 1, c(0x16FFFFFF));
             for (int i = 0; i < values.length; i++) {
                 final int index = i;
-                float top = y + 6 + i * 29;
+                float top = y + 4 + i * rowHeight;
                 boolean on = selected[0] == i;
-                float hover = hover("item:" + values[i], x + 5, top, 124, 28);
-                if (on) MenuIcons.draw(MenuIcons.CHECK, x + 11, top + 8.5f, 11, c(accent()));
-                Draw.textCenteredY(fit(values[i], FONT_CONTROL, 92), x + 28, top, 28, FONT_CONTROL,
-                        c(on ? TEXT : Draw.mix(ITEM_TEXT, TEXT, hover)));
-                click(x + 5, top, 124, 28, () -> {
+                float hover = hover("combo:" + r.name + ':' + i, x + 4, top, width - 8, rowHeight);
+                if (hover > .01f) {
+                    Draw.round(x + 4, top, width - 8, rowHeight, 10, c(Draw.alpha(0xFF4B7EFF, .10f * hover)));
+                }
+                if (on) MenuIcons.draw(MenuIcons.CHECK, x + 14, top + 10, 12, c(TEXT));
+                Draw.textCenteredY(fit(values[i], FONT_CONTROL, width - 55), x + 35, top, rowHeight,
+                        FONT_CONTROL, c(on ? TEXT : Draw.mix(ITEM_TEXT, TEXT, hover)));
+                click(x + 4, top, width - 8, rowHeight, () -> {
                     selected[0] = index;
                     change.accept(index);
                     changed();

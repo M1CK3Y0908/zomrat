@@ -54,7 +54,8 @@ public final class RagePresets {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final RagePresets INSTANCE = new RagePresets();
     private static final Set<String> MAIN = new HashSet<>(Arrays.asList(
-            "SilentAim", "FOV", "Swap", "SaveOne", "AutoFire", "FireDelay(ms)"));
+            "SilentAim", "FOV", "Swap", "SaveOne", "AutoFire", "FireDelay(ms)",
+            "MovementFix", "SwapDelay(ms)"));
 
     public static final String[] WEAPON_KEYS = {"global", "pistol", "rifle", "shotgun", "flame", "soaker",
             "sniper", "rocket", "dart", "rainbow", "goldDigger", "zapper", "elder", "dbarrel"};
