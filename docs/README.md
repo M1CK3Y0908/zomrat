@@ -5,6 +5,16 @@ Zomrat source tree (`F:\Projects\OpenArcadium`).
 
 ## Status
 
+**Where this stands.** Phases 1–4 are complete and verified headlessly; 5–8 are partially done by
+construction, because the remaining work needs a running client to confirm (the migration never trades a
+verified property for an unverified guess). Everything that could be verified offline is: 18 suites / 612
+assertions, an offline `build` producing a jar with a mixin refmap, every audit finding accounted for, and
+zero textually-unreferenced classes.
+
+**The one blocked dependency:** module replacement (Phase 5) needs the UI on `ModuleCatalog` first, and that
+switch is visual. Its two halves are done and tested (`ModuleCatalog` + `ModuleManagerCatalog` satisfy one
+shared contract), so the remaining UI edit is mechanical for whoever can see the screen.
+
 | Phase | State | Deliverable |
 |---|---|---|
 | 0 — Audit | **complete** | `docs/audit/` (13 documents + machine-generated data) |
@@ -14,8 +24,8 @@ Zomrat source tree (`F:\Projects\OpenArcadium`).
 | 4 — Rendering engine | **4a/4b/4c/4d complete (matrices, ESP projection, outline state, frustum filtering)** | `docs/phase-4a-report.md` … `docs/phase-4d-report.md` |
 | 5 — Module migration | **5a config layer + 5b analyzer done; replacement blocked on 6b (UI/config source)** | `docs/phase-5a-report.md`, `docs/phase-5b-report.md` |
 | 6 — UI / HUD | **6a complete; 6b parts 1–3 complete (catalog, contract test, blur quality)** | `docs/phase-6a-report.md`, `docs/phase-6b-report.md` |
-| 7 — Final decoupling | **7a early (dead shader stack + dead projection path removed); framework removal pending** | `docs/phase-7a-report.md` |
-| 8 — Final optimisation | **tooling ready (profiler artifacts); benchmarks need in-game runs** | `docs/phase-8a-report.md` |
+| 7 — Final decoupling | **7a/7b complete (dead shader stack, dead projection path, 3 verified dead classes); legacy framework removal pending** | `docs/phase-7a-report.md`, `docs/phase-7b-report.md` |
+| 8 — Final optimisation | **8a/8b complete (profiler artifacts, start-up diagnostics); benchmarks need in-game runs** | `docs/phase-8a-report.md`, `docs/phase-8b-report.md` |
 
 Phase 0 was read-only. Phase 1 created the target project here and added
 `dev.m1ckey.zombies.**` — 73 framework files plus 17 headless suites — without changing legacy behaviour;
@@ -26,13 +36,14 @@ the audited source remains untouched at `F:\Projects\OpenArcadium` as the perman
 Headless, after `gradlew compileJava --offline` (JDK 17 daemon, Java 8 toolchain):
 
 ```powershell
-# 16 suites, 518 assertions, all exit 0 (run from the project root; gson comes from the gradle cache)
+# 18 suites, 612 assertions, all exit 0 (run from the project root; gson comes from the gradle cache)
 $java = 'C:\Program Files\Eclipse Adoptium\jdk-8.0.502.7-hotspot\bin\java.exe'
 $gson = (Get-ChildItem "$env:USERPROFILE\.gradle\caches" -Recurse -Filter 'gson-*.jar' |
          Where-Object { $_.Name -notmatch 'sources|javadoc' } | Select-Object -First 1).FullName
 foreach ($t in 'SelfTest','LegacyLifecycleTest','PacketQueueTest','ZombiesRulesTest','ZombiesStateTest',
                'ZombieTrackerTest','ZombiesPipelineTest','ConfigStoreTest','ConfigMigrationTest',
-               'ModuleCatalogTest','BlurQualityTest','ProfilerDumpTest','RenderMathTest','RenderStateTest',
+               'ModuleCatalogTest','ModuleCatalogContractTest','BlurQualityTest','ProfilerDumpTest',
+               'DiagnosticsTest','RenderMathTest','RenderStateTest',
                'EspProjectionParityTest','SourceHygieneTest') {
     & $java -cp "build\classes\java\main;$gson" "dev.m1ckey.zombies.test.$t"
 }

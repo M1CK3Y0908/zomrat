@@ -19,7 +19,7 @@ Verified result: `BUILD SUCCESSFUL`, output `build/libs/Zomrat-073026.jar` (58 M
 
 ## 2. Headless verification (no client needed)
 
-16 suites, **518 assertions**, all exit 0. The exact command is in [`README.md`](README.md#verification).
+18 suites, **612 assertions**, all exit 0. The exact command is in [`README.md`](README.md#verification).
 
 | Suite | Covers |
 |---|---|
@@ -30,9 +30,10 @@ Verified result: `BUILD SUCCESSFUL`, output `build/libs/Zomrat-073026.jar` (58 M
 | `ZombiesStateTest` / `ZombieTrackerTest` | state parsing, threat persistence |
 | `ZombiesPipelineTest` | end-to-end pipeline over a scripted timeline |
 | `ConfigStoreTest` / `ConfigMigrationTest` | config compatibility contract (C-06) |
-| `ModuleCatalogTest` | UI abstraction over legacy modules |
+| `ModuleCatalogTest` / `ModuleCatalogContractTest` | UI abstraction over legacy modules, plus one contract run against both catalogue implementations |
 | `BlurQualityTest` | blur pass counts, default unchanged |
 | `ProfilerDumpTest` | profiler CSV artifact |
+| `DiagnosticsTest` | start-up diagnostics block (both config states, shape) |
 | `RenderMathTest` / `RenderStateTest` / `EspProjectionParityTest` | projection math, state guard, ESP parity (22 fixtures) |
 | `SourceHygieneTest` | source-level guards against silent regressions |
 

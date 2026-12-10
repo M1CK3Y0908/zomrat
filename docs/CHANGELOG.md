@@ -553,8 +553,20 @@ correct but the legacy one is still dispatching — the matrix is meant to be un
 
 Eighteen suites: **612 assertions, exit 0**.
 
-## Next — visual UI switch, then Phase 5
+## Current state and what remains (2026-12-11)
 
-`NeverloseMenu` still reads `Zomrat.moduleManager` directly with 34 hardcoded entries; switching it to the
-catalog (plus the blur-quality row) is visual work that needs the owner's screenshot pass. Phase 5 can then
-replace modules without touching the UI.
+Phases 1–4 are complete and headlessly verified. Phases 5–8 are partially done by construction: the
+remaining work needs a running client to confirm, and this migration does not trade a verified property for
+an unverified guess.
+
+| Remaining | Blocked on |
+|---|---|
+| UI switch to `ModuleCatalog` + blur-quality row | a screenshot pass (visual change) |
+| Phase 5 module replacement, group by group | the UI switch above |
+| Legacy framework removal (`EventManager`, `Property`, legacy `Module`/`Config`, bridge) | Phase 5 completion |
+| Phase 8 benchmarks | in-game runs; profiling artifacts are ready |
+| P1-4/P1-5/P2-11/P3-2/P4-4/P4-6/P6-B checkpoints | the checklist in `HANDOVER.md` |
+
+The catalogue abstraction, the config layer, the migration analyser, the contract test, the diagnostics block,
+the profiler artifacts and the findings matrix are all in place so that the remaining work is mechanical
+rather than exploratory.
