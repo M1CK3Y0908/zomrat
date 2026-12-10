@@ -151,7 +151,40 @@ unreachable today, removed with the legacy bus in Phase 7.
 - Default-enabled modules still skip `onEnabled` (legacy behaviour preserved deliberately; decision
   recorded as M-12 for Phase 5).
 
-## Phase 3 — Game data pipeline (next)
+## Phase 3a — Game data pipeline: pure core (2026-12-11)
 
-Zombies analysis on tick cadence, immutable `ZombiesSnapshot`, scoreboard cache with parse-on-change,
-`LastMobCache`, and the detectors rewritten against `EntityTracker`.
+### New code (`dev.m1ckey.zombies.game.zombies.*`)
+
+- `ZombiesMap`, `ThreatLevel`, `EnemyClassification` — enums mirroring the legacy values.
+- `rule/BossRules` — 15 boss ids with every EN/CN literal, legacy evaluation order, mini-boss table.
+- `rule/SpecialEnemyRules` — **71 ordered rules** as data (was a ~51-branch `if` chain), with the
+  Prison-only block, baby variants, invisible variants and the pigman variants.
+- `rule/MapRules` — block signature, round fallback, and a **pre-lowered `RoomMatcher`** (the legacy
+  per-frame `toLowerCase()` storm is removed once wired).
+- `GameInfo` + `ScoreboardParser` — the sidebar grammar (EN/CN) as a pure function.
+- `LastMobCache` — **fixes B-01** (empty list + `zombiesLeft == 1` no longer throws) and **F-10**
+  (`isLastMob` is a field comparison; one scan per tick).
+- `ZombiesSnapshot` — immutable state container for the render side.
+- `test/ZombiesRulesTest` — 125 fixture assertions (corpus, maps, parser, last-mob 0/1/2 matrix).
+
+### Legacy quirks kept on purpose
+
+`corrupeted pigman` resolves to `UNKNOWN_BOSS` (typo exists only in the is-boss check); `inferno`
+precedence keeps `INFERNO_PIGMAN` unreachable; big slime → `UNKNOWN_BOSS`; invisible enemies get a
+map-dependent id. Changing any of these would silently alter detection output, so they are recorded
+as owner decisions instead.
+
+### Evidence
+
+`ZombiesRulesTest`: **125/125, exit 0**. `compileJava --offline`: **BUILD SUCCESSFUL**.
+
+### Not wired yet (no perf claim)
+
+The running client still parses the scoreboard 4×/frame and rebuilds boss state per frame. Phase 3b
+adds the live scoreboard cache, the tick-cadence state service and the parity observation that must
+pass before the legacy calls are removed.
+
+## Phase 3b — Wiring and parity (next)
+
+Scoreboard cache with change detection, `ZombiesStateService` publishing a snapshot per tick,
+parity logging against `ZombiesHudData`, then removal of the per-frame parses and scans.
