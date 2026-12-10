@@ -38,4 +38,5 @@ public class HypixelZombiesApiHelper {
         public int wins, bestRound, fastestR10Sec, fastestR20Sec, fastestR30Sec;
         public String getTierBadge() { return ""; }
     }
-}
+}
+

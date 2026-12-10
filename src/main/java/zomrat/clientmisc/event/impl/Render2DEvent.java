@@ -1,15 +1,30 @@
-package zomrat.clientmisc.event.impl;
-
-import zomrat.clientmisc.event.events.Event;
-
-public class Render2DEvent implements Event {
-    private final float partialTicks;
-
-    public Render2DEvent(float float1) {
-        this.partialTicks = float1;
-    }
-
-    public float getPartialTicks() {
-        return this.partialTicks;
-    }
-}
+package zomrat.clientmisc.event.impl;
+
+
+
+import zomrat.clientmisc.event.events.Event;
+
+
+
+public class Render2DEvent implements Event {
+
+    private final float partialTicks;
+
+
+
+    public Render2DEvent(float float1) {
+
+        this.partialTicks = float1;
+
+    }
+
+
+
+    public float getPartialTicks() {
+
+        return this.partialTicks;
+
+    }
+
+}
+

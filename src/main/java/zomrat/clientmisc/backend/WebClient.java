@@ -108,4 +108,5 @@ public final class WebClient {
         return value.isEmpty() ? "default" : value;
     }
     private static Path configFile(String name) { return configDirectory().resolve(normalizedConfigName(name) + ".json"); }
-}
+}
+

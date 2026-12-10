@@ -1,6 +1,12 @@
-package zomrat.clientmisc.event.impl;
-
-import zomrat.clientmisc.event.events.callables.EventCancellable;
-
-public class CancelUseEvent extends EventCancellable {
-}
+package zomrat.clientmisc.event.impl;
+
+
+
+import zomrat.clientmisc.event.events.callables.EventCancellable;
+
+
+
+public class CancelUseEvent extends EventCancellable {
+
+}
+

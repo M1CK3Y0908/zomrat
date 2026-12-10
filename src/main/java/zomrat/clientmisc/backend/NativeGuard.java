@@ -25,4 +25,5 @@ public final class NativeGuard {
     public static String getSyncedPlayersJson() { return "{}"; }
     public static long getValidationToken() { return WebClient.getValidationToken(); }
     public static boolean isLoaded() { return true; }
-}
+}
+

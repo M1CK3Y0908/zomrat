@@ -14,4 +14,5 @@ public class Description {
         return I18n.getPropertyDescription(moduleName, propertyName);
     }
 }
-
+
+

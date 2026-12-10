@@ -24,4 +24,5 @@ public final class MicrosoftAuth {
         future.completeExceptionally(new IllegalStateException("Microsoft authentication is disabled in offline mode"));
         return future;
     }
-}
+}
+

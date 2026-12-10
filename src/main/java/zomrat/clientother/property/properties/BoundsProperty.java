@@ -111,4 +111,5 @@ public class BoundsProperty extends Property<float[]> {
         arr.add(new JsonPrimitive(getMax()));
         jsonObject.add(this.getName(), arr);
     }
-}
+}
+

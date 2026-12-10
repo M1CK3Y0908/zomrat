@@ -1,5 +1,10 @@
-package zomrat.clientvisual.capes;
-
-public enum CapeStyle {
-    BLOCKY, SMOOTH
-}
+package zomrat.clientvisual.capes;
+
+
+
+public enum CapeStyle {
+
+    BLOCKY, SMOOTH
+
+}
+

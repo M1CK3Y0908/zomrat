@@ -1,5 +1,10 @@
-package zomrat.clientmisc.enums;
-
-public enum FloatModules {
-    NO_SLOW
-}
+package zomrat.clientmisc.enums;
+
+
+
+public enum FloatModules {
+
+    NO_SLOW
+
+}
+

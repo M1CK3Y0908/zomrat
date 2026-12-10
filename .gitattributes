@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Migration: pin Java sources to LF so normalisation is stable
+*.java text eol=lf

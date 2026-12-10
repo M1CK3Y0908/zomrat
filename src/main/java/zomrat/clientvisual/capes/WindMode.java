@@ -1,5 +1,10 @@
-package zomrat.clientvisual.capes;
-
-public enum WindMode {
-    NONE, WAVES
-}
+package zomrat.clientvisual.capes;
+
+
+
+public enum WindMode {
+
+    NONE, WAVES
+
+}
+
