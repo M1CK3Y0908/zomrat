@@ -10,8 +10,6 @@ import zomrat.clientother.util.text.I18n;
 
 import zomrat.clientvisual.font.UFontRenderer;
 
-import zomrat.clientvisual.shaders.RQShader;
-
 import net.minecraft.client.Minecraft;
 
 import net.minecraft.client.gui.Gui;

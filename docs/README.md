@@ -14,6 +14,7 @@ Zomrat source tree (`F:\Projects\OpenArcadium`).
 | 4 — Rendering engine | **4a/4b/4c/4d complete (matrices, ESP projection, outline state, frustum filtering)** | `docs/phase-4a-report.md` … `docs/phase-4d-report.md` |
 | 5 — Module migration | not started | — |
 | 6 — UI / HUD | **6a complete (per-frame account I/O removed)** | `docs/phase-6a-report.md` |
+| 7 — Final decoupling | **7a early (dead shader stack removed); full decoupling pending** | `docs/phase-7a-report.md` |
 | 7 — Final decoupling | not started | — |
 | 8 — Final optimisation | not started | — |
 

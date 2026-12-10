@@ -379,7 +379,24 @@ was ambiguous and aborted mid-way; that partial state was completed before commi
 Ten suites: **383 assertions, exit 0** (hygiene guards grew to 11, now pinning the removed legacy
 frustum call and the single capture entry point). `compileJava --offline` BUILD SUCCESSFUL.
 
-## Phase 6b — Blur and config de-duplication (next)
+## Phase 7a (early) — Dead shader stack removed (2026-12-11)
+
+Deleted six unreferenced files: `RQShader`, `ROQShader`, `GaussianBlurShader`, `BloomShader`,
+`GaussianKernel`, `ShaderUtil`; cleaned the now-unused imports in `GuiEditHUD`, `FlatButton` and
+`GuiAccountManager`. Kept `Shader`, `GlowShader`, `OutlineShader` (live in the ESP outline path).
+
+Usage counts were recorded **before** deleting (all four shaders: 0 real usages; the two helpers only
+referenced by those shaders). Afterwards: no dangling references, `compileJava` green, eleven suites
+**408 assertions, exit 0**. This also removes two latent hazards (per-draw recompile loop on link
+failure, unfreed display-sized framebuffers). Unused shader *resources* (`blur.frag`, `roq.frag`,
+`rq.frag`) are left for the full Phase 7 cleanup.
+
+### Also this round
+
+`ZombiesPipelineTest` — 25-assertion end-to-end fixture of the new data pipeline over a scripted
+timeline (boss lifetime, kill window, health percent, room override, latched round, world reset).
+
+## Phase 6b — Blur quality and config de-duplication (next)
 
 Configurable blur quality, scissored MASK clear, and the duplicate HUD position persistence
-(`gui.arc` vs config) — all verifiable without a client except the visual result.
+(`gui.arc` vs config).
