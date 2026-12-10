@@ -103,9 +103,46 @@ blur quality: passed 14, failed 0
 fifteen suites: 512 assertions, exit 0
 ```
 
-## 8. Still open in 6b
+## 9. Part 3 — Second implementation, and the substitutability claim tested
 
-- **Switch the UI onto `ModuleCatalog`** (the part-1 abstraction): `NeverloseMenu` still reads
-  `Zomrat.moduleManager` directly with 34 hardcoded entries.
+The Phase 6b design rests on one claim: **the UI behaves identically whether it reads a legacy module or a
+new-style module.** Part 1 only shipped the legacy implementation, so that claim was untested.
+
+Added `module/ModuleManagerCatalog` — the same interface over the new `ModuleManager`/`Module`/`Setting`
+types, with the kind mapping, value text, prompts, mode lists, bounds, visibility and input parsing the UI
+needs.
+
+Then `test/ModuleCatalogContractTest` runs **one contract against both implementations** (39 assertions
+each, 78 total):
+
+| Contract surface | Asserted identically for both |
+|---|---|
+| registry | one module, case-insensitive lookup, unknown → null, category filter |
+| enable state | starts disabled, `setEnabled` by name, unknown name rejected, key/hidden/hold defaults |
+| settings | four settings, cached list identity, one entry per name |
+| boolean | kind, `"true"`, prompt `true/false`, set to `"false"` |
+| mode | kind, `"OFF"`, three modes, prompt `OFF, ON, FANCY`, set by name, unknown mode rejected |
+| int | kind, prompt `0-10`, bounds 0/10, set `7`, garbage rejected, out-of-range rejected |
+| visibility | supplier honoured for a hidden setting |
+| neutrality | non-mode settings expose no modes; non-numeric expose no bounds |
+
+All 78 passed on the first run, which is meaningful: the two adapters were written independently against
+the same interface.
+
+**Stated gap:** the contract covers the kinds the UI currently renders (boolean, int, mode) plus the shared
+surface. `COLOR`, `PERCENT`, `FLOAT` and `TEXT` are implemented in both adapters but are **not** covered by
+the contract yet; they join it when a page actually renders them.
+
+### Consequence for the next steps
+
+Phase 5 can now replace a module without touching the UI: the new class appears through
+`ModuleManagerCatalog` with the same observable behaviour the UI already renders. The remaining UI work is
+purely visual (switch the source + add the blur row).
+
+
+
+## 10. Still open in 6b
+
+- **Switch the UI onto `ModuleCatalog`**: `NeverloseMenu` still reads `Zomrat.moduleManager` directly
+  with 34 hardcoded entries.
 - Scissored MASK clear for the glass surfaces (F-13 remainder), and a menu row for the blur quality.
-

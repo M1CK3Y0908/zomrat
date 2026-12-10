@@ -486,7 +486,21 @@ Fifteen suites: **512 assertions, exit 0**.
 Sixteen suites: **518 assertions, exit 0**. No FPS claim is made; the artifacts exist so the owner's
 benchmark runs can be compared.
 
-## Next — handover for in-game verification
+## Phase 6b (part 3) — Second catalog implementation + contract test (2026-12-11)
 
-Consolidated checklist of the checkpoints that need a running client (ESP parity, tracker parity,
-switchover gate, menu blur, FPS scenarios), with exact commands and expected log lines.
+- `module/ModuleManagerCatalog`: `ModuleCatalog` over the new `ModuleManager`/`Module`/`Setting` types
+  (kind mapping, value text, prompts, mode lists, bounds, visibility, input parsing and rejection).
+- `test/ModuleCatalogContractTest`: **one contract, two implementations** — 39 assertions each, 78 total,
+  all passing on the first run. This turns "the UI works unchanged against new-style modules" from a design
+  claim into a tested one.
+- Contract covers the surfaces the UI uses (registry, enable state, boolean/int/mode settings, visibility,
+  prompt/bounds neutrality). Stated gap: `COLOR`/`PERCENT`/`FLOAT`/`TEXT` are implemented in both adapters
+  but not yet in the contract.
+
+Seventeen suites: **596 assertions, exit 0**.
+
+## Next — visual UI switch, then Phase 5
+
+`NeverloseMenu` still reads `Zomrat.moduleManager` directly with 34 hardcoded entries; switching it to the
+catalog (plus the blur-quality row) is visual work that needs the owner's screenshot pass. Phase 5 can then
+replace modules without touching the UI.
