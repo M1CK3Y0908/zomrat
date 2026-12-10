@@ -53,10 +53,12 @@ What still needs a running client is listed in [`HANDOVER.md`](HANDOVER.md).
 
 ## Read in this order
 
-1. [`audit/00-executive-summary.md`](audit/00-executive-summary.md) — verdict, top findings, what in the brief is wrong.
-2. [`audit/12-migration-roadmap.md`](audit/12-migration-roadmap.md) — phases, dependencies, checkpoints.
-3. [`audit/13-findings.csv`](audit/13-findings.csv) — every finding, machine-readable.
-4. Then the subsystem deep-dives (`01`…`11`) as needed.
+1. [`MIGRATION-REPORT.md`](MIGRATION-REPORT.md) — what was delivered, measured, and what is not done.
+2. [`HANDOVER.md`](HANDOVER.md) — what to verify in game, step by step.
+3. [`audit/00-executive-summary.md`](audit/00-executive-summary.md) — verdict, top findings, what in the brief is wrong.
+4. [`audit/12-migration-roadmap.md`](audit/12-migration-roadmap.md) — phases, dependencies, checkpoints.
+5. [`audit/13-findings.csv`](audit/13-findings.csv) + [`findings-status.md`](findings-status.md) — every finding and its status.
+6. Then the subsystem deep-dives (`01`…`11`) as needed.
 
 ## Documents
 
@@ -78,6 +80,7 @@ What still needs a running client is listed in [`HANDOVER.md`](HANDOVER.md).
 | `audit/13-findings.csv` | Structured findings register |
 | `findings-status.md` | Every finding with its status; `fixed` rows are machine-verified |
 | `dead-code-inventory.md` | Generated Phase 7 input: classes with no textual reference |
+| `MIGRATION-REPORT.md` | Single-document summary: delivered, measured, remaining |
 | `HANDOVER.md` | What to verify in game, and what remains |
 | `CHANGELOG.md` | Migration changelog (spec §17.17) |
 | `audit/data/` | Raw scan output: package/boundary rollups, dependency edges, handler tables |
