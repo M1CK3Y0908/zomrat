@@ -208,7 +208,39 @@ frame-time claim, and it applies only once the render side is switched over.
 The service is **observation-only**; the legacy engine still parses per frame and drives the HUD.
 The switchover is gated on in-game parity (`parity=…/0` in the log), which requires a client run.
 
-## Phase 3c — Persistent boss/threat state (next)
+## Phase 3c — Persistent boss/threat state (2026-12-11)
 
-Boss and threat instances keyed by entity id with spawn tick and health history (fixes B-02, Z-1),
-published inside the snapshot so indicators are not rebuilt per frame.
+### Fixes
+
+- **B-02**: World Ender kill window is now meaningful — records persist per entity id, so
+  `activeTicks` grows and the window shrinks (was always ~5 s because the legacy tracker cleared and
+  rebuilt state every frame).
+- **Z-1**: `healthPercent` is computed (guarded against a zero maximum) instead of never assigned.
+- **F-07** (structural): no per-frame `BossState`/`TrackedThreat`/`IndicatorTarget` allocation; one
+  record per entity, updated in place.
+
+### New / changed code
+
+- `game/EntitySignature` moved from the rules package to `game` so snapshots can carry it.
+- `EntitySnapshot` now carries name, signature and combat hints (baby, charged creeper, diamond
+  sword, iron/chain armour, big slime); `EntityTracker` collects them once per tick for hostiles only.
+- `util/Text.stripFormatting` replaces `StringUtils` in the rules path.
+- `ThreatInstance` + `ZombieTracker` (persistent, mark-then-sweep, sorted immutable output).
+- `ZombiesStateService` runs the tracker per tick and logs the top threat with the parity line.
+- `test/ZombieTrackerTest`: 34 fixtures (B-02 window growth, Z-1 health percent, removal, formatting,
+  classification, ordering, re-acquisition).
+
+### Note on a fixture mistake
+
+The first tracker fixture run failed on "Steve is not a threat" — the legacy corpus lists `Steve` as
+a Bad Blood mini-boss. The fixture was wrong, not the corpus; both behaviours are now pinned.
+
+### Still observation-only
+
+The HUD keeps reading legacy `ZombiesHudData`; switching it to the snapshot + threat list remains
+gated on the in-game parity line.
+
+## Phase 4 — Rendering engine (next)
+
+`ProjectionManager` (matrices captured once per pass), `FrustumManager` (primitive bounds, one test per
+entity per pass), `RenderStateManager` (save/restore incl. Java-side flags), then the ESP migration.

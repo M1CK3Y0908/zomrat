@@ -9,7 +9,7 @@ import dev.m1ckey.zombies.game.zombies.ScoreboardParser;
 import dev.m1ckey.zombies.game.zombies.ThreatLevel;
 import dev.m1ckey.zombies.game.zombies.ZombiesMap;
 import dev.m1ckey.zombies.game.zombies.rule.BossRules;
-import dev.m1ckey.zombies.game.zombies.rule.EntitySignature;
+import dev.m1ckey.zombies.game.EntitySignature;
 import dev.m1ckey.zombies.game.zombies.rule.MapRules;
 import dev.m1ckey.zombies.game.zombies.rule.RuleContext;
 import dev.m1ckey.zombies.game.zombies.rule.SpecialEnemyRules;

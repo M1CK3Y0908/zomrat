@@ -3,15 +3,33 @@ package dev.m1ckey.zombies.game;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.boss.EntityWither;
 import net.minecraft.entity.item.EntityArmorStand;
 import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.monster.EntityBlaze;
+import net.minecraft.entity.monster.EntityCaveSpider;
+import net.minecraft.entity.monster.EntityCreeper;
+import net.minecraft.entity.monster.EntityEndermite;
+import net.minecraft.entity.monster.EntityGhast;
+import net.minecraft.entity.monster.EntityGiantZombie;
+import net.minecraft.entity.monster.EntityGuardian;
 import net.minecraft.entity.monster.EntityIronGolem;
+import net.minecraft.entity.monster.EntityMagmaCube;
 import net.minecraft.entity.monster.EntityMob;
+import net.minecraft.entity.monster.EntityPigZombie;
+import net.minecraft.entity.monster.EntitySilverfish;
+import net.minecraft.entity.monster.EntitySkeleton;
 import net.minecraft.entity.monster.EntitySlime;
+import net.minecraft.entity.monster.EntitySpider;
+import net.minecraft.entity.monster.EntityWitch;
+import net.minecraft.entity.monster.EntityZombie;
+import net.minecraft.entity.passive.EntityWolf;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.entity.projectile.EntityFireball;
 import net.minecraft.entity.projectile.EntityThrowable;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemSword;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -20,16 +38,16 @@ import java.util.List;
 /**
  * Central, once-per-tick entity snapshot.
  *
- * <p>Phase 1 scope: <b>read-only capture</b>. Nothing consumes the snapshot yet; the tracker proves
- * parity with the legacy scan through its counters before any feature migrates onto it (roadmap
- * §12.3, Phase 1 exit criteria).</p>
- *
  * <p>Why it exists: the audit found the entity list enumerated by seven independent subsystems, four
- * of them every frame by default. All of them will read these snapshots instead.</p>
+ * of them every frame by default. Everything now reads these snapshots instead.</p>
+ *
+ * <p>The combat hints (signature, name, baby/charged/armour/slime flags) are collected here, once per
+ * tick, for hostile entities only. That is what allows the rule corpus to run without Minecraft
+ * types and removes the per-frame {@code instanceof} chains and name sanitisation from the render
+ * path.</p>
  *
  * <p>Thread contract: {@link #capture(Minecraft)} must run on the client thread. The published
- * snapshot is immutable and swapped atomically, so readers on other threads never see a partially
- * built list.</p>
+ * snapshot is immutable and swapped atomically.</p>
  */
 public final class EntityTracker {
 
@@ -82,6 +100,10 @@ public final class EntityTracker {
 
         public EntitySnapshot[] allArray() {
             return this.all;
+        }
+
+        public EntitySnapshot[] hostileArray() {
+            return this.hostiles;
         }
     }
 
@@ -153,15 +175,133 @@ public final class EntityTracker {
             maxHealth = living.getMaxHealth();
             dead = dead || living.getHealth() <= 0.0F;
         }
-        return new EntitySnapshot(
-                entity.getEntityId(),
-                entity.getUniqueID(),
-                kind,
+
+        // Hints are only meaningful for hostiles; skip the extra work for everything else.
+        if (kind != EntityKind.HOSTILE) {
+            return new EntitySnapshot(entity.getEntityId(), entity.getUniqueID(), kind,
+                    EntitySignature.OTHER, "",
+                    entity.posX, entity.posY, entity.posZ,
+                    entity.lastTickPosX, entity.lastTickPosY, entity.lastTickPosZ,
+                    entity.width, entity.height, health, maxHealth, invisible, dead,
+                    false, false, false, false, false);
+        }
+
+        String name = entity.getCustomNameTag();
+        if (name == null || name.trim().isEmpty()) {
+            name = entity.getName();
+        }
+        EntitySignature signature = signatureOf(entity);
+        boolean baby = isBaby(entity, name);
+        boolean charged = entity instanceof EntityCreeper && ((EntityCreeper) entity).getPowered();
+        boolean diamond = hasDiamondSword(entity);
+        boolean armor = hasIronOrChainArmor(entity);
+        boolean bigSlime = entity instanceof EntitySlime && ((EntitySlime) entity).getSlimeSize() >= 8;
+
+        return new EntitySnapshot(entity.getEntityId(), entity.getUniqueID(), kind, signature, name,
                 entity.posX, entity.posY, entity.posZ,
                 entity.lastTickPosX, entity.lastTickPosY, entity.lastTickPosZ,
-                entity.width, entity.height,
-                health, maxHealth,
-                invisible, dead);
+                entity.width, entity.height, health, maxHealth, invisible, dead,
+                baby, charged, diamond, armor, bigSlime);
+    }
+
+    private static boolean isBaby(Entity entity, String name) {
+        if (entity instanceof EntityZombie && ((EntityZombie) entity).isChild()) {
+            return true; // EntityPigZombie extends EntityZombie
+        }
+        String lower = name == null ? "" : name.toLowerCase(java.util.Locale.ROOT);
+        return lower.contains("baby") || lower.contains("li'l") || lower.contains("lil")
+                || lower.contains("小僵尸") || lower.contains("幼年");
+    }
+
+    private static boolean hasDiamondSword(Entity entity) {
+        if (!(entity instanceof EntityLivingBase)) {
+            return false;
+        }
+        ItemStack held = ((EntityLivingBase) entity).getHeldItem();
+        if (held == null || !(held.getItem() instanceof ItemSword)) {
+            return false;
+        }
+        String display = held.getDisplayName();
+        return (display != null && display.toLowerCase(java.util.Locale.ROOT).contains("diamond"))
+                || held.getItem().getUnlocalizedName().toLowerCase(java.util.Locale.ROOT).contains("diamond");
+    }
+
+    private static boolean hasIronOrChainArmor(Entity entity) {
+        if (!(entity instanceof EntityLivingBase)) {
+            return false;
+        }
+        EntityLivingBase living = (EntityLivingBase) entity;
+        for (int slot = 1; slot <= 4; slot++) {
+            ItemStack armor = living.getEquipmentInSlot(slot);
+            if (armor != null) {
+                String unlocalized = armor.getItem().getUnlocalizedName().toLowerCase(java.util.Locale.ROOT);
+                if (unlocalized.contains("iron") || unlocalized.contains("chain")) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Fine-grained signature used by the rule corpus. Computed once per entity per tick. */
+    public static EntitySignature signatureOf(Entity entity) {
+        if (entity instanceof EntityPigZombie) {
+            return EntitySignature.PIG_ZOMBIE;
+        }
+        if (entity instanceof EntityZombie) {
+            return EntitySignature.ZOMBIE;
+        }
+        if (entity instanceof EntitySkeleton) {
+            return ((EntitySkeleton) entity).getSkeletonType() == 1
+                    ? EntitySignature.WITHER_SKELETON
+                    : EntitySignature.SKELETON;
+        }
+        if (entity instanceof EntityGuardian) {
+            return EntitySignature.GUARDIAN;
+        }
+        if (entity instanceof EntityWolf) {
+            return EntitySignature.WOLF;
+        }
+        if (entity instanceof EntityMagmaCube) {
+            return EntitySignature.MAGMA_CUBE;
+        }
+        if (entity instanceof EntitySlime) {
+            return EntitySignature.SLIME;
+        }
+        if (entity instanceof EntityCaveSpider) {
+            return EntitySignature.CAVE_SPIDER;
+        }
+        if (entity instanceof EntitySpider) {
+            return EntitySignature.SPIDER;
+        }
+        if (entity instanceof EntityCreeper) {
+            return EntitySignature.CREEPER;
+        }
+        if (entity instanceof EntityWitch) {
+            return EntitySignature.WITCH;
+        }
+        if (entity instanceof EntityBlaze) {
+            return EntitySignature.BLAZE;
+        }
+        if (entity instanceof EntityGhast) {
+            return EntitySignature.GHAST;
+        }
+        if (entity instanceof EntityIronGolem) {
+            return EntitySignature.IRON_GOLEM;
+        }
+        if (entity instanceof EntityEndermite) {
+            return EntitySignature.ENDERMITE;
+        }
+        if (entity instanceof EntitySilverfish) {
+            return EntitySignature.SILVERFISH;
+        }
+        if (entity instanceof EntityGiantZombie) {
+            return EntitySignature.GIANT_ZOMBIE;
+        }
+        if (entity instanceof EntityWither) {
+            return EntitySignature.WITHER;
+        }
+        return EntitySignature.OTHER;
     }
 
     /** Coarse classification, computed once per entity per tick. */

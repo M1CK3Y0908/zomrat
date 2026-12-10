@@ -37,9 +37,11 @@ public final class ZombiesStateService implements Service {
     private final ScoreboardLines collector = new ScoreboardLines();
     private final ScoreboardCache cache = new ScoreboardCache();
     private final ZombiesStateTracker state;
+    private final ZombieTracker zombieTracker = new ZombieTracker();
 
     private Subscription tickSubscription;
     private volatile ZombiesSnapshot snapshot = ZombiesSnapshot.NOT_IN_GAME;
+    private volatile List<ThreatInstance> threats = java.util.Collections.emptyList();
     private long tick;
     private World lastWorld;
     private long parityChecks;
@@ -85,6 +87,11 @@ public final class ZombiesStateService implements Service {
         return this.snapshot;
     }
 
+    /** Bosses and threats tracked by the new pipeline, strongest first. Immutable. */
+    public List<ThreatInstance> threats() {
+        return this.threats;
+    }
+
     public long parses() {
         return this.cache.parses();
     }
@@ -111,14 +118,22 @@ public final class ZombiesStateService implements Service {
             this.lastWorld = mc.theWorld;
             this.cache.reset();
             this.state.reset();
+            this.zombieTracker.reset();
+            this.threats = java.util.Collections.emptyList();
         }
 
         ZombiesMap blockMap = readBlockMap(mc);
         List<String> lines = this.collector.collect(mc);
         GameInfo info = this.cache.update(lines);
-        ZombiesSnapshot next = this.state.update(this.tick, blockMap, info,
-                this.entityTracker.snapshot().hostiles());
+        List<dev.m1ckey.zombies.game.EntitySnapshot> hostiles = this.entityTracker.snapshot().hostiles();
+        ZombiesSnapshot next = this.state.update(this.tick, blockMap, info, hostiles);
         this.snapshot = next;
+
+        double playerX = mc.thePlayer == null ? 0.0 : mc.thePlayer.posX;
+        double playerY = mc.thePlayer == null ? 0.0 : mc.thePlayer.posY;
+        double playerZ = mc.thePlayer == null ? 0.0 : mc.thePlayer.posZ;
+        this.threats = this.zombieTracker.update(this.tick, next.map(), next.round(), hostiles,
+                playerX, playerY, playerZ);
 
         if (this.tick % REPORT_INTERVAL_TICKS == 0) {
             this.report(next);
@@ -140,9 +155,11 @@ public final class ZombiesStateService implements Service {
     }
 
     private void report(ZombiesSnapshot current) {
+        String top = this.threats.isEmpty() ? "none" : this.threats.get(0).toString();
         System.out.println("[zombies] state: " + current
                 + " polls=" + this.cache.polls() + " parses=" + this.cache.parses()
                 + " changes=" + this.cache.changes()
+                + " threats=" + this.threats.size() + " top=" + top
                 + " lastMob=" + (current.hasLastMob() ? current.lastMobEntityId() : "none")
                 + " parity=" + this.parityChecks + "/" + this.parityMismatches);
     }

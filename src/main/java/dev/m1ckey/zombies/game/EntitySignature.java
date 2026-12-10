@@ -1,4 +1,4 @@
-package dev.m1ckey.zombies.game.zombies.rule;
+package dev.m1ckey.zombies.game;
 
 /**
  * Coarse entity-type hints for rules that cannot be decided from the display name alone.

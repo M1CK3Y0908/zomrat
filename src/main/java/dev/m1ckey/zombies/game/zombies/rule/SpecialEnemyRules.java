@@ -1,5 +1,7 @@
 package dev.m1ckey.zombies.game.zombies.rule;
 
+import dev.m1ckey.zombies.game.EntitySignature;
+
 import dev.m1ckey.zombies.game.zombies.EnemyClassification;
 import dev.m1ckey.zombies.game.zombies.ThreatLevel;
 import dev.m1ckey.zombies.game.zombies.ZombiesMap;

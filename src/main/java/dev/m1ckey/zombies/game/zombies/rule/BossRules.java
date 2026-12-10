@@ -1,5 +1,7 @@
 package dev.m1ckey.zombies.game.zombies.rule;
 
+import dev.m1ckey.zombies.game.EntitySignature;
+
 /**
  * Boss recognition corpus, preserving every English and Chinese literal and the original evaluation
  * order (the order decides two documented quirks: {@code inferno} wins over
