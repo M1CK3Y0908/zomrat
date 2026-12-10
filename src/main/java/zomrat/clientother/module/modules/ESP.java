@@ -134,7 +134,8 @@ public class ESP extends Module {
 
         if (mc.getRenderViewEntity().getDistanceToEntity(entity) > 512.0F) return false;
 
-        if (!entity.ignoreFrustumCheck && !zomrat.clientvisual.render.RenderUtil.isInViewFrustum(entity.getEntityBoundingBox(), 0.1F)) return false;
+        // Phase 4d (F-04): visibility is decided by isVisibleInProjection() from the captured
+        // pass, not here - this filter runs before drawing and must stay allocation free.
 
         // Allow invisible entities (Alien Zomrat has invisible mobs)
 
@@ -155,6 +156,33 @@ public class ESP extends Module {
     }
 
 
+
+    /**
+     * Phase 4d (F-04): captures the pass matrices once so the candidate filter and the projection use
+     * the same snapshot.
+     *
+     * @param establishCamera true in the HUD phase, where the world camera transform must be rebuilt;
+     *                        false inside the world pass, where it is already live
+     */
+    private void beginProjectionPass(float partialTicks, boolean establishCamera) {
+        if (establishCamera) {
+            ((IAccessorEntityRenderer) mc.entityRenderer).callSetupCameraTransform(partialTicks, 0);
+        }
+        this.projection.beginPass(++this.passEpoch,
+                ((IAccessorRenderManager) mc.getRenderManager()).getRenderPosX(),
+                ((IAccessorRenderManager) mc.getRenderManager()).getRenderPosY(),
+                ((IAccessorRenderManager) mc.getRenderManager()).getRenderPosZ());
+    }
+
+    /** Visibility from the captured frustum planes; allocates nothing (no AxisAlignedBB copy). */
+    private boolean isVisibleInProjection(EntityLivingBase entity) {
+        if (entity.ignoreFrustumCheck) {
+            return true;
+        }
+        net.minecraft.util.AxisAlignedBB box = entity.getEntityBoundingBox();
+        return this.projection.isVisible(box.minX - 0.1D, box.minY - 0.1D, box.minZ - 0.1D,
+                box.maxX + 0.1D, box.maxY + 0.1D, box.maxZ + 0.1D);
+    }
 
     private Color getEntityColor(EntityLivingBase entity) {
 
@@ -226,6 +254,9 @@ public class ESP extends Module {
 
         if (this.isEnabled() && (this.mode.getValue() == 1 || this.mode.getValue() == 3 || this.healthBar.getValue() == 1)) {
 
+            // Phase 4d (F-04): capture before filtering so visibility needs no allocation.
+            this.beginProjectionPass(event.getPartialTicks(), true);
+
             List<EntityLivingBase> renderedEntities = mc.theWorld.loadedEntityList.stream()
 
                     .filter(e -> e instanceof EntityLivingBase && this.shouldRenderEntity((EntityLivingBase) e))
@@ -233,6 +264,9 @@ public class ESP extends Module {
                     .map(e -> (EntityLivingBase) e)
 
                     .collect(Collectors.toList());
+
+            // Phase 4d (F-04): one primitive-bounds test per entity against the pass.
+            renderedEntities.removeIf(entity -> !this.isVisibleInProjection(entity));
 
                     
 
@@ -343,14 +377,8 @@ public class ESP extends Module {
 
                     GlStateManager.scale(scale, scale, scale);
 
-                    // Phase 4b (F-02/F-03): one camera transform and one matrix capture per pass, not per entity.
-        ((IAccessorEntityRenderer) mc.entityRenderer).callSetupCameraTransform(event.getPartialTicks(), 0);
-
-        this.projection.beginPass(++this.passEpoch,
-                ((IAccessorRenderManager) mc.getRenderManager()).getRenderPosX(),
-                ((IAccessorRenderManager) mc.getRenderManager()).getRenderPosY(),
-                ((IAccessorRenderManager) mc.getRenderManager()).getRenderPosZ());
-
+                    // Phase 4b/4d: the pass was captured before filtering; only the GUI projection is
+        // switched here.
         mc.entityRenderer.setupOverlayRendering();
 
         for (EntityLivingBase entity : renderedEntities) {
@@ -443,11 +471,15 @@ public class ESP extends Module {
 
             RenderUtil.enableRenderState();
 
+            // Phase 4d: world matrices are already live inside the world pass.
+            this.beginProjectionPass(event.getPartialTicks(), false);
+
             mc.theWorld.loadedEntityList.stream()
 
                 .filter(e -> e instanceof EntityLivingBase && this.shouldRenderEntity((EntityLivingBase)e))
 
                 .map(e -> (EntityLivingBase)e)
+                .filter(this::isVisibleInProjection)
 
                 .forEach(entity -> {
 

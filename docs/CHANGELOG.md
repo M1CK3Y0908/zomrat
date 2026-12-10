@@ -349,7 +349,37 @@ idling on the main menu. Refresh-on-open is the intended pattern.
 
 In-game confirmation of main-menu smoothness; Phase 4d (frustum filtering) still pending.
 
-## Phase 4d — Frustum-based ESP filtering (next)
+## Phase 4d — Frustum-based ESP filtering (2026-12-11)
 
-Capture the pass before filtering so `FrustumPlanes` replaces the legacy frustum helper, removing the
-last per-test AABB allocation in the ESP path.
+### Changes
+
+- ESP visibility now uses the captured `FrustumPlanes` with **primitive bounds**: no `AxisAlignedBB`
+  allocation per test, and `RenderUtil.isInViewFrustum` is no longer called from ESP (F-04).
+- The 2D path captures the pass **before** filtering; a single `beginProjectionPass(partialTicks,
+  establishCamera)` serves both handlers, and the 3D path captures without rebuilding the camera
+  (world matrices are already live inside the world pass).
+- Both paths share one filter shape: candidate filter → map → `isVisibleInProjection` → render.
+
+### Behavioural nuance (recorded)
+
+Vanilla's frustum used the **non-interpolated** render-view position; the new one uses the render
+manager's interpolated `renderPos` so that culling and projection share one camera. At a frustum
+boundary an entity can therefore flip visibility a few centimetres differently; the preserved `0.1`
+expansion is larger than that delta.
+
+### Mistake and recovery
+
+The first patch script wrote literal `\1` into `ESP.java` (backreference syntax used with manual string
+slicing), which the compiler rejected. The file was reverted with `git checkout` (nothing was
+committed), verified green, and the patch was redone with captured match groups. A second patch anchor
+was ambiguous and aborted mid-way; that partial state was completed before committing.
+
+### Evidence
+
+Ten suites: **383 assertions, exit 0** (hygiene guards grew to 11, now pinning the removed legacy
+frustum call and the single capture entry point). `compileJava --offline` BUILD SUCCESSFUL.
+
+## Phase 6b — Blur and config de-duplication (next)
+
+Configurable blur quality, scissored MASK clear, and the duplicate HUD position persistence
+(`gui.arc` vs config) — all verifiable without a client except the visual result.

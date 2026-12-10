@@ -30,12 +30,14 @@ public final class SourceHygieneTest {
         check("hygiene: main menu uses the cached accessor", count(mainMenu, "ensureLoaded()") >= 1);
 
         // F-02/F-03: one camera transform and one matrix capture per pass, plus the outline pass.
-        eq("hygiene: ESP has exactly two camera transforms (outline + 2D pass)", 2,
+        eq("hygiene: ESP has exactly two camera transforms (outline + projection helper)", 2,
                 count(esp, "callSetupCameraTransform("));
         eq("hygiene: ESP no longer uses the legacy per-entity projection", 0, count(esp, "projectToScreen("));
         eq("hygiene: ESP captures matrices once per pass", 1, count(esp, "projection.beginPass("));
-        // F-04: the redundant second visibility test must not come back.
-        eq("hygiene: ESP tests visibility once per entity", 1, count(esp, "isInViewFrustum("));
+        // F-04: visibility comes from the captured frustum, and only once per entity.
+        eq("hygiene: ESP no longer calls the legacy frustum helper", 0, count(esp, "isInViewFrustum("));
+        check("hygiene: ESP uses primitive-bounds visibility", count(esp, "isVisibleInProjection") >= 2);
+        check("hygiene: ESP has a single capture entry point", count(esp, "beginProjectionPass") >= 2);
         // B-15: the outline path must keep using the guards.
         check("hygiene: ESP uses FlagGuard for temporary state", count(esp, "FlagGuard") >= 2);
 
