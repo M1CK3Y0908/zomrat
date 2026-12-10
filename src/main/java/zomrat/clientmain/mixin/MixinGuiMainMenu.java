@@ -176,7 +176,9 @@ public abstract class MixinGuiMainMenu extends GuiScreen {
 
         
 
-        zomrat.clientvisual.ui.accountmanager.AccountManager.load();
+        // Phase 6a (F-14): the per-frame directory listing and JSON parsing are gone; ensureLoaded() does
+        // the read once and is I/O free afterwards.
+        zomrat.clientvisual.ui.accountmanager.AccountManager.ensureLoaded();
 
         String un = zomrat.clientvisual.ui.accountmanager.auth.SessionManager.get().getUsername();
 

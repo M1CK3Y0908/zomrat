@@ -48,6 +48,9 @@ public class AccountManager {
 
     public static final ArrayList<Account> accounts = new ArrayList<>();
 
+    /** Phase 6a (F-14): true once the account files have been read at least once. */
+    private static boolean loaded;
+
 
 
     public static void init() {
@@ -69,6 +72,9 @@ public class AccountManager {
 
 
     public static void load() {
+
+        // Phase 6a (F-14): explicit refresh; the flag makes ensureLoaded() I/O free afterwards.
+        loaded = true;
 
         accounts.clear();
 
@@ -124,7 +130,35 @@ public class AccountManager {
 
 
 
+    /**
+     * Phase 6a (F-14): loads the accounts only if they were never read.
+     *
+     * <p>The main menu used to call {@link #load()} from its draw loop, which listed and parsed every
+     * account file on every frame. Callers that render may use this instead; callers that mutate or
+     * refresh (the account GUI, auth events) keep calling {@link #load()}.</p>
+     */
+    public static void ensureLoaded() {
+
+        if (!loaded) {
+
+            load();
+
+        }
+
+    }
+
+    /** Forces the next {@link #ensureLoaded()} to re-read the files (e.g. after an external edit). */
+    public static void invalidate() {
+
+        loaded = false;
+
+    }
+
     public static void save() {
+
+        // Never write (and therefore never delete) from a list that was not read yet.
+        ensureLoaded();
+
 
         if (!accDir.exists()) {
 

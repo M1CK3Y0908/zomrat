@@ -323,7 +323,33 @@ GL plumbing, covered by the `FlagGuard` mechanism fixtures from Phase 4a).
 In-game confirmation of P4-4 (screenshots) and P4-6 (FBO lifecycle). ESP visibility still uses the
 legacy frustum helper (one AABB per test) until the filter restructure lands.
 
+## Phase 6a — Main-menu disk I/O removed (2026-12-11)
+
+### Fix (F-14)
+
+`AccountManager.load()` was called from `MixinGuiMainMenu.drawScreen` **every frame**: directory stat +
+listing + JSON parse of every `.arc` file + full list rebuild.
+
+- Added `loaded` flag, `ensureLoaded()` (reads once, then zero I/O) and `invalidate()`.
+- The main menu now calls `ensureLoaded()`; `load()` remains the explicit refresh used by the account
+  GUI on open and by the three auth event handlers.
+- `save()` now calls `ensureLoaded()` first — closing a latent hazard where saving before loading would
+  have deleted every account file (the per-frame load had been masking it).
+
+**Trade-off:** external edits to account files are picked up when the account GUI opens, not while
+idling on the main menu. Refresh-on-open is the intended pattern.
+
+### New regression guard
+
+`SourceHygieneTest` (9 fixtures) reads the sources and pins the migration invariants: no per-frame
+`load()` in the main menu, ESP's per-pass transform/capture counts, the single visibility test, the
+`FlagGuard` usage and the deferred packet flush. All ten suites now total **381 assertions, exit 0**.
+
+### Still open
+
+In-game confirmation of main-menu smoothness; Phase 4d (frustum filtering) still pending.
+
 ## Phase 4d — Frustum-based ESP filtering (next)
 
-Capture the pass before filtering so `FrustumPlanes` can replace the legacy frustum test, removing the
+Capture the pass before filtering so `FrustumPlanes` replaces the legacy frustum helper, removing the
 last per-test AABB allocation in the ESP path.
