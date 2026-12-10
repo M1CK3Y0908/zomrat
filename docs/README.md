@@ -65,6 +65,8 @@ What still needs a running client is listed in [`HANDOVER.md`](HANDOVER.md).
 | `audit/11-performance-baseline.md` | Instrumentation design, benchmark scenarios, what could and could not be measured |
 | `audit/12-migration-roadmap.md` | Phased plan with dependencies and validation checkpoints |
 | `audit/13-findings.csv` | Structured findings register |
+| `findings-status.md` | Every finding with its status; `fixed` rows are machine-verified |
+| `HANDOVER.md` | What to verify in game, and what remains |
 | `CHANGELOG.md` | Migration changelog (spec §17.17) |
 | `audit/data/` | Raw scan output: package/boundary rollups, dependency edges, handler tables |
 
