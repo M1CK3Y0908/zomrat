@@ -472,7 +472,21 @@ it is visual.
 
 Fifteen suites: **512 assertions, exit 0**.
 
-## Next — UI switch to ModuleCatalog, then Phase 5
+## Phase 8a — Profiler artifacts + dead-path removal (2026-12-11)
 
-`NeverloseMenu` still reads `Zomrat.moduleManager` directly and hardcodes 34 entries; repoint it at
-`ModuleCatalog`, add the blur-quality row, then start module replacement group by group.
+- `Profiler.writeCsv(File)`: creates parent directories, writes UTF-8 CSV, never throws.
+- `Bootstrap`: shutdown hook writes `logs/m1ckey-profile-<timestamp>.csv` when `-Dm1ckey.profile=true`;
+  no-op otherwise, wrapped so it cannot affect shutdown.
+- Removed `RenderUtil.projectToScreen` (ESP was its only caller; dead since Phase 4d) — this deletes the
+  whole 24-`glGet`-per-entity path (F-03) rather than leaving it as a trap.
+- Removed four unreferenced shader resources (`blur.frag`, `roq.frag`, `rq.frag`, `vertex.vsh`) left over
+  from the Phase 7a shader deletion; zero references verified first.
+- `RenderUtil.isInViewFrustum` kept: `NameTags` and `DownedESP` still use it until Phase 5.
+
+Sixteen suites: **518 assertions, exit 0**. No FPS claim is made; the artifacts exist so the owner's
+benchmark runs can be compared.
+
+## Next — handover for in-game verification
+
+Consolidated checklist of the checkpoints that need a running client (ESP parity, tracker parity,
+switchover gate, menu blur, FPS scenarios), with exact commands and expected log lines.

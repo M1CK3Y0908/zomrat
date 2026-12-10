@@ -102,6 +102,31 @@ public final class Profiler {
         return out.toString();
     }
 
+    /**
+     * Writes the CSV report to {@code file}, creating parent directories.
+     *
+     * <p>Used by the shutdown hook so a profiling session produces an artifact without any in-game
+     * command. Never throws: a failure to write must not affect shutdown.</p>
+     */
+    public static boolean writeCsv(java.io.File file) {
+        if (file == null) {
+            return false;
+        }
+        try {
+            java.io.File parent = file.getParentFile();
+            if (parent != null && !parent.isDirectory() && !parent.mkdirs()) {
+                System.err.println("[profiler] could not create " + parent);
+                return false;
+            }
+            java.nio.file.Files.write(file.toPath(),
+                    csv().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return true;
+        } catch (java.io.IOException | RuntimeException problem) {
+            System.err.println("[profiler] could not write " + file + ": " + problem);
+            return false;
+        }
+    }
+
     /** One named measurement ring buffer. */
     public static final class Section {
         private final String name;

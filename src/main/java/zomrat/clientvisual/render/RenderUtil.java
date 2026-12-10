@@ -928,60 +928,7 @@ public class RenderUtil {
 
 
 
-    public static Vector4d projectToScreen(Entity entity, double screenScale) {
-
-        Vector4d vector4d;
-
-        {
-
-            double d3 = RenderUtil.lerpDouble(entity.posX, entity.lastTickPosX, ((IAccessorMinecraft) RenderUtil.mc).getTimer().renderPartialTicks);
-
-            double d4 = RenderUtil.lerpDouble(entity.posY, entity.lastTickPosY, ((IAccessorMinecraft) RenderUtil.mc).getTimer().renderPartialTicks);
-
-            double d5 = RenderUtil.lerpDouble(entity.posZ, entity.lastTickPosZ, ((IAccessorMinecraft) RenderUtil.mc).getTimer().renderPartialTicks);
-
-            AxisAlignedBB axisAlignedBB = entity.getEntityBoundingBox().expand(0.1f, 0.1f, 0.1f).offset(d3 - entity.posX, d4 - entity.posY, d5 - entity.posZ);
-
-            vector4d = null;
-
-            for (Vector3d vector3d : new Vector3d[]{new Vector3d(axisAlignedBB.minX, axisAlignedBB.minY, axisAlignedBB.minZ), new Vector3d(axisAlignedBB.minX, axisAlignedBB.maxY, axisAlignedBB.minZ), new Vector3d(axisAlignedBB.maxX, axisAlignedBB.minY, axisAlignedBB.minZ), new Vector3d(axisAlignedBB.maxX, axisAlignedBB.maxY, axisAlignedBB.minZ), new Vector3d(axisAlignedBB.minX, axisAlignedBB.minY, axisAlignedBB.maxZ), new Vector3d(axisAlignedBB.minX, axisAlignedBB.maxY, axisAlignedBB.maxZ), new Vector3d(axisAlignedBB.maxX, axisAlignedBB.minY, axisAlignedBB.maxZ), new Vector3d(axisAlignedBB.maxX, axisAlignedBB.maxY, axisAlignedBB.maxZ)}) {
-
-                GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, modelViewBuffer);
-
-                GL11.glGetFloat(GL11.GL_PROJECTION_MATRIX, projectionBuffer);
-
-                GL11.glGetInteger(GL11.GL_VIEWPORT, viewportBuffer);
-
-                if (!GLU.gluProject((float) (vector3d.x - ((IAccessorRenderManager) mc.getRenderManager()).getRenderPosX()), (float) (vector3d.y - ((IAccessorRenderManager) mc.getRenderManager()).getRenderPosY()), (float) (vector3d.z - ((IAccessorRenderManager) mc.getRenderManager()).getRenderPosZ()), modelViewBuffer, projectionBuffer, viewportBuffer, vectorBuffer))
-
-                    continue;
-
-                vector3d = new Vector3d((double) vectorBuffer.get(0) / screenScale, (double) ((float) Display.getHeight() - vectorBuffer.get(1)) / screenScale, vectorBuffer.get(2));
-
-                if (!(vector3d.z >= 0.0) || !(vector3d.z < 1.0)) continue;
-
-                if (vector4d == null) {
-
-                    vector4d = new Vector4d(vector3d.x, vector3d.y, vector3d.z, 0.0);
-
-                }
-
-                vector4d.x = Math.min(vector3d.x, vector4d.x);
-
-                vector4d.y = Math.min(vector3d.y, vector4d.y);
-
-                vector4d.z = Math.max(vector3d.x, vector4d.z);
-
-                vector4d.w = Math.max(vector3d.y, vector4d.w);
-
-            }
-
-        }
-
-        return vector4d;
-
-    }
-
+    
 
 
     public static boolean isInViewFrustum(AxisAlignedBB axisAlignedBB, double expand) {
