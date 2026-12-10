@@ -539,6 +539,20 @@ the generator fails if a marker is missing, so the table cannot claim a fix that
 Three rows were downgraded from `fixed` to `partial` while writing it, because the new implementation is
 correct but the legacy one is still dispatching — the matrix is meant to be uncomfortable, not flattering.
 
+## Phase 7b — Dead-code inventory + three verified removals (2026-12-11)
+
+- `docs/tools/dead_code_scan.py` generates `docs/dead-code-inventory.md`. Metric: a class is a candidate only
+  when its simple name appears **exactly once in the whole corpus** (its declaration). Under-reports, never
+  over-reports.
+- The first scanner counted *files* instead of occurrences and produced 27 false positives (e.g. `Snapshot`,
+  used 100+ times inside `EntityTracker`). Corrected metric reduced it to three, each hand-verified with 0
+  references anywhere in `src`; all three deleted: `AiContextHelper`, `EmojiManager`, `SlotSpoofComponent`.
+- Left in place deliberately: 9 now-unreferenced emoji PNGs (8 KB, product decision), the dead keyword list
+  (B-10, data), and the whole legacy framework (retires with Phase 7 proper).
+- Regenerated after the deletion: 0 class candidates.
+
+Eighteen suites: **612 assertions, exit 0**.
+
 ## Next — visual UI switch, then Phase 5
 
 `NeverloseMenu` still reads `Zomrat.moduleManager` directly with 34 hardcoded entries; switching it to the

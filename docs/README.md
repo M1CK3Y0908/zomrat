@@ -66,6 +66,7 @@ What still needs a running client is listed in [`HANDOVER.md`](HANDOVER.md).
 | `audit/12-migration-roadmap.md` | Phased plan with dependencies and validation checkpoints |
 | `audit/13-findings.csv` | Structured findings register |
 | `findings-status.md` | Every finding with its status; `fixed` rows are machine-verified |
+| `dead-code-inventory.md` | Generated Phase 7 input: classes with no textual reference |
 | `HANDOVER.md` | What to verify in game, and what remains |
 | `CHANGELOG.md` | Migration changelog (spec §17.17) |
 | `audit/data/` | Raw scan output: package/boundary rollups, dependency edges, handler tables |
