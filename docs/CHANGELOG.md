@@ -417,7 +417,28 @@ Two issues found and fixed during the round:
 
 All twelve suites: **441 assertions, exit 0**.
 
-## Phase 5b — First module group (next)
+## Phase 5b — Module migration blocked; order amended + migration analyzer (2026-12-11)
 
-Port the 19 `KEEP` modules onto the new base with identical display/setting names, then verify with a
-golden config round-trip.
+Attempting the first module-group port showed the real dependency chain, with measurements:
+
+- **19 distinct module classes** are referenced from mixins;
+- the UI holds `List<Module>` of the legacy type and hardcodes **34** module entries;
+- the legacy `Config` iterates the legacy registry and reads `propertyManager.properties.get(class)`, so a
+  new-style module registered there would be saved with only its four state keys and **lose its settings**.
+
+Replacing one module therefore needs mixin edits, UI edits and a config-source change in the same
+commit — two of them visual, one a data-loss path. **The phase order is amended: 6b (UI/config source)
+must precede Phase 5 (module replacement).**
+
+Delivered instead — `config/ConfigMigration` + `config/MigrationReport` (18 fixtures): a read-only
+analyzer reporting matched modules, unmatched blocks, unknown settings and settings that will keep
+defaults, so a real legacy file can be checked rather than assumed. Gson 2.2.4 again required
+`entrySet()` instead of `keySet()`.
+
+Thirteen suites: **459 assertions, exit 0**.
+
+## Phase 6b — ModuleCatalog + UI adapter (next)
+
+`ModuleCatalog` interface and a legacy-module adapter so the UI can be migrated page by page while modules
+are still legacy — the missing piece that unblocks Phase 5. Then blur quality and the scissored MASK
+clear.

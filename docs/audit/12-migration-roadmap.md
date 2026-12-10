@@ -19,14 +19,19 @@ looks done".
 | Phase | Scope | Depends on | Size | Primary risk |
 |---|---|---|---|---|
 | 0 | Audit + roadmap (**this document set**) | — | done | — |
-| 1 | `core/`, `event/`, `setting/`, `module/` skeleton; `EntityTracker` read-only; profiler | 0 | M | touching bootstrap wiring |
-| 2 | Event bus migration + **module subscription lifecycle** + netty queue | 1 | M | event order/cancellation parity |
-| 3 | Game-data pipeline: tick-driven zombies analysis, snapshot publication, LastMobCache, scoreboard cache | 1,2 | L | rule/corpus parity |
-| 4 | Rendering: `ProjectionManager`, `FrustumManager`, `RenderStateManager`, ESP migration | 3 | L | visual equivalence |
-| 5 | Module migration in groups (39 modules) | 2,3,4 | L | settings/config compatibility |
-| 6 | UI/HUD decoupling + blur quality + per-frame I/O fixes + mixin repairs | 4,5 | M | visual identity |
-| 7 | Final decoupling: delete legacy adapters, remove dead code, package rename of integrations | 5,6 | M | hidden dependencies |
+| 1 | `core/`, `event/`, `setting/`, `module/` skeleton; `EntityTracker` read-only; profiler | 0 | done | touching bootstrap wiring |
+| 2 | Event bus migration + **module subscription lifecycle** + netty queue | 1 | done | event order/cancellation parity |
+| 3 | Game-data pipeline: tick-driven zombies analysis, snapshot publication, LastMobCache, scoreboard cache | 1,2 | done (observation) | rule/corpus parity |
+| 4 | Rendering: `ProjectionManager`, `FrustumPlanes`, `RenderStateManager`, ESP migration | 3 | done | visual equivalence |
+| 5 | Module migration in groups (39 modules) | 2,3,4 **and 6b** | blocked | settings/config compatibility |
+| 6 | UI/HUD decoupling + blur quality + per-frame I/O fixes + mixin repairs | 4,5 | 6a done | visual identity |
+| 7 | Final decoupling: delete legacy adapters, remove dead code, package rename of integrations | 5,6 | 7a done | hidden dependencies |
 | 8 | Final optimisation + benchmark report | 7 | S | none (measurement only) |
+
+> **Amendment (2026-12-11, Phase 5b).** Phase 5 was originally ordered before Phase 6. Measured
+> dependencies show module replacement needs the UI *and* the config source migrated first (19 module
+> classes referenced by mixins, 34 hardcoded UI entries, and the legacy `Config` would drop a new-style
+> module's settings). **6b therefore precedes 5.** Details: `phase-5b-report.md`.
 
 ## 12.3 Phase detail
 
