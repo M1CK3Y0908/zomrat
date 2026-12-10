@@ -132,6 +132,9 @@ public abstract class MixinMinecraft {
 
         new zomrat.Zomrat();
 
+        // New framework (Phase 1): additive, exception-safe, does not alter legacy behaviour.
+        dev.m1ckey.zombies.core.Bootstrap.install();
+
         System.out.println("[Zomrat] Zomrat client initialized successfully.");
 
     }

@@ -8,7 +8,7 @@ Zomrat source tree (`F:\Projects\OpenArcadium`).
 | Phase | State | Deliverable |
 |---|---|---|
 | 0 — Audit | **complete** | `docs/audit/` (13 documents + machine-generated data) |
-| 1 — Framework foundation | not started | — |
+| 1 — Framework foundation | **complete (in-game check pending)** | `docs/phase-1-report.md` |
 | 2 — Event system | not started | — |
 | 3 — Game data pipeline | not started | — |
 | 4 — Rendering engine | not started | — |
@@ -17,8 +17,9 @@ Zomrat source tree (`F:\Projects\OpenArcadium`).
 | 7 — Final decoupling | not started | — |
 | 8 — Final optimisation | not started | — |
 
-**No source file has been modified.** Phase 0 is read-only by design (spec §18). The source
-under audit is `F:\Projects\OpenArcadium`; this directory is the migration target.
+Phase 0 was read-only. Phase 1 created the target project here and added
+`dev.m1ckey.zombies.**` (17 files) without changing legacy behaviour; the audited source remains
+untouched at `F:\Projects\OpenArcadium` as the permanent rollback baseline.
 
 ## Read in this order
 

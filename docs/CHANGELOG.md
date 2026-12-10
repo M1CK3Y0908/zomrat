@@ -49,9 +49,56 @@ B-01 empty-list crash in `LastMobTracker`; B-02 broken World Ender kill window; 
 that cannot bind; B-04 `setReturnValue` without `cancel`; B-05 SEND event bypassed on one overload;
 B-06 double tick; B-15 missing `try/finally` in ESP outline; B-19 CRCRLF line endings.
 
-## Phase 1 — Framework foundation (next)
+## Phase 1 — Framework foundation (2026-12-11)
 
-Planned first commit: whitespace-only line-ending normalisation of copied sources, then `core/`,
-`event/`, `setting/`, `module/` skeletons, `EntityTracker` in read-only mode and the profiler. No
-behavioural change is permitted in this phase; entry/exit criteria are in
-`docs/audit/12-migration-roadmap.md` §12.3.
+Target project created at `F:\Projects\zomrat` from the audited source, then the new framework was
+added. Legacy behaviour unchanged except one additive call site.
+
+### Repository
+
+| Change | Detail |
+|---|---|
+| Baseline | 314 Java files + 58 resources copied from `F:\Projects\OpenArcadium`; **excluded** `src/main.7z` (46 MB) and the foreign `NativeGuard.class` (see §03.6) |
+| Rollback | `git init`; baseline commit `315127c` |
+| Whitespace-only normalisation | 300 files converted to LF (168 were `CRCRLF`), commit `0d6f23e`; `.gitattributes` pins `*.java text eol=lf` so line numbers stay stable |
+| Build config | **unchanged** (loom 0.10.0.5, Gradle 7.6.4, toolchain 8, Gradle JVM 17) |
+
+### New code (17 files, `dev.m1ckey.zombies.*`)
+
+`core/` (Bootstrap, ClientContext, ClientInfo, LifecycleManager, Service, ServiceManager,
+profile/Profiler, bridge/LegacyTickBridge) · `event/` (Event, Cancellable, Stoppable, EventPriority,
+Subscribe, Listener, Subscription, EventBus) · `setting/` (SettingOwner, Setting + 7 types,
+SettingScanner) · `module/` (Category, Module, ModuleManager) · `game/` (EntityKind, EntitySnapshot,
+EntityTracker) · `test/SelfTest`.
+
+### Behavioural changes
+
+- **None to the legacy client.** The only legacy edit is three added lines in `MixinMinecraft`
+  (`postStartGame`): `dev.m1ckey.zombies.core.Bootstrap.install();`, which is idempotent and catches
+  every throwable.
+- New background work: one `EntityTracker` capture per client tick (read-only) and a parity log line
+  every 600 ticks. No rendering, gameplay, config, auth or module-default change.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| `gradlew compileJava --offline` (JDK 17) | **BUILD SUCCESSFUL** |
+| `SelfTest` (plain) | **68/68 pass**, exit 0 |
+| `SelfTest` with `-Dm1ckey.profile=true` | **71/71 pass**, exit 0 |
+| Legacy diff | 1 file, 3 added lines |
+
+Report: [`phase-1-report.md`](phase-1-report.md). Checkpoints P1-4 (client boots) and P1-5 (10-minute
+tracker parity) could not be executed here — no Minecraft client/display — and remain the owner's
+in-game validation before Phase 3 consumes the tracker.
+
+### Deliberate non-changes
+
+No module display name, setting name, default state, keybind, build file or auth gate was touched.
+`ClientInfo.NAME` exists but the user-visible "Zomrat" strings are left alone until Phase 7.
+
+## Phase 2 — Event migration, lifecycle and packet boundary (next)
+
+Dual-publish the five hot events, port handlers in three groups with an order/cancellation parity
+test, replace "register all 39 modules" with lifecycle subscriptions, and move packet-derived state
+off the Netty thread.
