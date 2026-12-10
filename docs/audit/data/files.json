@@ -1,0 +1,3801 @@
+[
+ {
+  "file": "dev/vonrommel/org/Client.java",
+  "package": "dev.vonrommel.org",
+  "loc": 717,
+  "classes": [
+   "Client"
+  ],
+  "imports_internal": 23,
+  "imports_external": 12,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/Version.java",
+  "package": "dev.vonrommel.org",
+  "loc": 8,
+  "classes": [
+   "Version"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/exception/AdmissionException.java",
+  "package": "dev.vonrommel.org.exception",
+  "loc": 12,
+  "classes": [
+   "AdmissionException"
+  ],
+  "imports_internal": 0,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/exception/AuthException.java",
+  "package": "dev.vonrommel.org.exception",
+  "loc": 12,
+  "classes": [
+   "AuthException"
+  ],
+  "imports_internal": 0,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/exception/ConflictException.java",
+  "package": "dev.vonrommel.org.exception",
+  "loc": 21,
+  "classes": [
+   "ConflictException"
+  ],
+  "imports_internal": 1,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/exception/FisProxyException.java",
+  "package": "dev.vonrommel.org.exception",
+  "loc": 89,
+  "classes": [
+   "FisProxyException"
+  ],
+  "imports_internal": 1,
+  "imports_external": 3,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/exception/OperationFailedException.java",
+  "package": "dev.vonrommel.org.exception",
+  "loc": 33,
+  "classes": [
+   "OperationFailedException"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/exception/OperationTimeoutException.java",
+  "package": "dev.vonrommel.org.exception",
+  "loc": 34,
+  "classes": [
+   "OperationTimeoutException"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/exception/TransportException.java",
+  "package": "dev.vonrommel.org.exception",
+  "loc": 12,
+  "classes": [
+   "TransportException"
+  ],
+  "imports_internal": 0,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/internal/DecimalStrings.java",
+  "package": "dev.vonrommel.org.internal",
+  "loc": 25,
+  "classes": [
+   "DecimalStrings"
+  ],
+  "imports_internal": 0,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/internal/Hmac.java",
+  "package": "dev.vonrommel.org.internal",
+  "loc": 232,
+  "classes": [
+   "Hmac"
+  ],
+  "imports_internal": 0,
+  "imports_external": 14,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/internal/Json.java",
+  "package": "dev.vonrommel.org.internal",
+  "loc": 408,
+  "classes": [
+   "Json"
+  ],
+  "imports_internal": 0,
+  "imports_external": 8,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/mod/FisProxyMod.java",
+  "package": "dev.vonrommel.org.mod",
+  "loc": 20,
+  "classes": [
+   "FisProxyMod"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/mod/config/FisProxyConfig.java",
+  "package": "dev.vonrommel.org.mod.config",
+  "loc": 184,
+  "classes": [
+   "FisProxyConfig"
+  ],
+  "imports_internal": 1,
+  "imports_external": 10,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/mod/service/FisProxyManager.java",
+  "package": "dev.vonrommel.org.mod.service",
+  "loc": 614,
+  "classes": [
+   "FisProxyManager"
+  ],
+  "imports_internal": 15,
+  "imports_external": 9,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/mod/service/McServerHelper.java",
+  "package": "dev.vonrommel.org.mod.service",
+  "loc": 227,
+  "classes": [
+   "McServerHelper"
+  ],
+  "imports_internal": 1,
+  "imports_external": 9,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/mod/service/NodePingService.java",
+  "package": "dev.vonrommel.org.mod.service",
+  "loc": 18,
+  "classes": [
+   "NodePingService"
+  ],
+  "imports_internal": 1,
+  "imports_external": 3,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/model/Balances.java",
+  "package": "dev.vonrommel.org.model",
+  "loc": 52,
+  "classes": [
+   "Balances"
+  ],
+  "imports_internal": 2,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/model/Entrance.java",
+  "package": "dev.vonrommel.org.model",
+  "loc": 285,
+  "classes": [
+   "Entrance"
+  ],
+  "imports_internal": 1,
+  "imports_external": 3,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/model/Operation.java",
+  "package": "dev.vonrommel.org.model",
+  "loc": 136,
+  "classes": [
+   "Operation"
+  ],
+  "imports_internal": 1,
+  "imports_external": 7,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/model/RawResponse.java",
+  "package": "dev.vonrommel.org.model",
+  "loc": 34,
+  "classes": [
+   "RawResponse"
+  ],
+  "imports_internal": 0,
+  "imports_external": 3,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/model/SessionStatus.java",
+  "package": "dev.vonrommel.org.model",
+  "loc": 79,
+  "classes": [
+   "SessionStatus"
+  ],
+  "imports_internal": 1,
+  "imports_external": 4,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/model/StopResult.java",
+  "package": "dev.vonrommel.org.model",
+  "loc": 71,
+  "classes": [
+   "StopResult"
+  ],
+  "imports_internal": 2,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/model/UserProfile.java",
+  "package": "dev.vonrommel.org.model",
+  "loc": 74,
+  "classes": [
+   "UserProfile"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/options/ChangeIpOptions.java",
+  "package": "dev.vonrommel.org.options",
+  "loc": 88,
+  "classes": [
+   "ChangeIpOptions",
+   "Builder"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/options/ClientOptions.java",
+  "package": "dev.vonrommel.org.options",
+  "loc": 91,
+  "classes": [
+   "ClientOptions",
+   "Builder"
+  ],
+  "imports_internal": 1,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/options/ListOperationsOptions.java",
+  "package": "dev.vonrommel.org.options",
+  "loc": 64,
+  "classes": [
+   "ListOperationsOptions",
+   "Builder"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/options/RequestOptions.java",
+  "package": "dev.vonrommel.org.options",
+  "loc": 78,
+  "classes": [
+   "RequestOptions",
+   "Builder"
+  ],
+  "imports_internal": 0,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/options/StartOptions.java",
+  "package": "dev.vonrommel.org.options",
+  "loc": 172,
+  "classes": [
+   "StartOptions",
+   "Builder"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/options/WaitOptions.java",
+  "package": "dev.vonrommel.org.options",
+  "loc": 67,
+  "classes": [
+   "WaitOptions",
+   "Builder"
+  ],
+  "imports_internal": 1,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/transport/HttpURLConnectionTransport.java",
+  "package": "dev.vonrommel.org.transport",
+  "loc": 19,
+  "classes": [
+   "HttpURLConnectionTransport"
+  ],
+  "imports_internal": 2,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "dev/vonrommel/org/transport/Transport.java",
+  "package": "dev.vonrommel.org.transport",
+  "loc": 11,
+  "classes": [
+   "Transport"
+  ],
+  "imports_internal": 1,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "org/slf4j/impl/StaticLoggerBinder.java",
+  "package": "org.slf4j.impl",
+  "loc": 25,
+  "classes": [
+   "StaticLoggerBinder"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "org/slf4j/impl/StaticMDCBinder.java",
+  "package": "org.slf4j.impl",
+  "loc": 20,
+  "classes": [
+   "StaticMDCBinder"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "org/slf4j/impl/StaticMarkerBinder.java",
+  "package": "org.slf4j.impl",
+  "loc": 24,
+  "classes": [
+   "StaticMarkerBinder"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/Zomrat.java",
+  "package": "zomrat",
+  "loc": 340,
+  "classes": [
+   "Zomrat"
+  ],
+  "imports_internal": 9,
+  "imports_external": 7,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmain/init/FMLLoadingPlugin.java",
+  "package": "zomrat.clientmain.init",
+  "loc": 139,
+  "classes": [
+   "FMLLoadingPlugin"
+  ],
+  "imports_internal": 0,
+  "imports_external": 16,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmain/init/Initializer.java",
+  "package": "zomrat.clientmain.init",
+  "loc": 7,
+  "classes": [
+   "Initializer"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmain/mixin/IAccessorC03PacketPlayer.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 14,
+  "classes": [
+   "IAccessorC03PacketPlayer"
+  ],
+  "imports_internal": 0,
+  "imports_external": 5,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/IAccessorC0DPacketCloseWindow.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 14,
+  "classes": [
+   "IAccessorC0DPacketCloseWindow"
+  ],
+  "imports_internal": 0,
+  "imports_external": 5,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/IAccessorEntity.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 19,
+  "classes": [
+   "IAccessorEntity"
+  ],
+  "imports_internal": 0,
+  "imports_external": 7,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/IAccessorEntityLivingBase.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 27,
+  "classes": [
+   "IAccessorEntityLivingBase"
+  ],
+  "imports_internal": 0,
+  "imports_external": 8,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/IAccessorEntityPlayer.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 24,
+  "classes": [
+   "IAccessorEntityPlayer"
+  ],
+  "imports_internal": 0,
+  "imports_external": 6,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/IAccessorEntityRenderer.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 14,
+  "classes": [
+   "IAccessorEntityRenderer"
+  ],
+  "imports_internal": 0,
+  "imports_external": 5,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/IAccessorGuiChat.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 15,
+  "classes": [
+   "IAccessorGuiChat"
+  ],
+  "imports_internal": 0,
+  "imports_external": 6,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/IAccessorGuiScreen.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 17,
+  "classes": [
+   "IAccessorGuiScreen"
+  ],
+  "imports_internal": 0,
+  "imports_external": 5,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/IAccessorItemSword.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 15,
+  "classes": [
+   "IAccessorItemSword"
+  ],
+  "imports_internal": 0,
+  "imports_external": 6,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/IAccessorKeyBinding.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 11,
+  "classes": [
+   "IAccessorKeyBinding"
+  ],
+  "imports_internal": 0,
+  "imports_external": 3,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/IAccessorMinecraft.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 32,
+  "classes": [
+   "IAccessorMinecraft"
+  ],
+  "imports_internal": 0,
+  "imports_external": 8,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/IAccessorPlayerControllerMP.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 36,
+  "classes": [
+   "IAccessorPlayerControllerMP"
+  ],
+  "imports_internal": 0,
+  "imports_external": 6,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/IAccessorRenderManager.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 20,
+  "classes": [
+   "IAccessorRenderManager"
+  ],
+  "imports_internal": 0,
+  "imports_external": 5,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinAbstractClientPlayer.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 40,
+  "classes": [
+   "MixinAbstractClientPlayer"
+  ],
+  "imports_internal": 1,
+  "imports_external": 6,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinEntity.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 96,
+  "classes": [
+   "MixinEntity"
+  ],
+  "imports_internal": 4,
+  "imports_external": 11,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinEntityLivingBase.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 88,
+  "classes": [
+   "MixinEntityLivingBase"
+  ],
+  "imports_internal": 4,
+  "imports_external": 10,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinEntityPlayer.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 83,
+  "classes": [
+   "MixinEntityPlayer"
+  ],
+  "imports_internal": 4,
+  "imports_external": 10,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinEntityPlayerSP.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 222,
+  "classes": [
+   "MixinEntityPlayerSP"
+  ],
+  "imports_internal": 8,
+  "imports_external": 13,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinEntityRenderer.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 376,
+  "classes": [
+   "MixinEntityRenderer"
+  ],
+  "imports_internal": 11,
+  "imports_external": 19,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinFontRenderer.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 80,
+  "classes": [
+   "MixinFontRenderer"
+  ],
+  "imports_internal": 2,
+  "imports_external": 7,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinGuiIngame.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 22,
+  "classes": [
+   "MixinGuiIngame"
+  ],
+  "imports_internal": 2,
+  "imports_external": 7,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinGuiIngameForge.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 64,
+  "classes": [
+   "MixinGuiIngameForge"
+  ],
+  "imports_internal": 3,
+  "imports_external": 9,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinGuiMainMenu.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 115,
+  "classes": [
+   "MixinGuiMainMenu"
+  ],
+  "imports_internal": 0,
+  "imports_external": 8,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinGuiPlayerTabOverlay.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 78,
+  "classes": [
+   "MixinGuiPlayerTabOverlay"
+  ],
+  "imports_internal": 2,
+  "imports_external": 9,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinGuiScreen.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 37,
+  "classes": [
+   "MixinGuiScreen"
+  ],
+  "imports_internal": 1,
+  "imports_external": 10,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinItemRenderer.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 38,
+  "classes": [
+   "MixinItemRenderer"
+  ],
+  "imports_internal": 2,
+  "imports_external": 8,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinItemStack.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 29,
+  "classes": [
+   "MixinItemStack"
+  ],
+  "imports_internal": 2,
+  "imports_external": 7,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinKeyBinding.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 40,
+  "classes": [
+   "MixinKeyBinding"
+  ],
+  "imports_internal": 2,
+  "imports_external": 9,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinLayerCape.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 57,
+  "classes": [
+   "MixinLayerCape"
+  ],
+  "imports_internal": 4,
+  "imports_external": 12,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinMinecraft.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 178,
+  "classes": [
+   "MixinMinecraft"
+  ],
+  "imports_internal": 5,
+  "imports_external": 15,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinNetworkManager.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 99,
+  "classes": [
+   "MixinNetworkManager"
+  ],
+  "imports_internal": 4,
+  "imports_external": 12,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinNetworkPlayerInfo.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 48,
+  "classes": [
+   "MixinNetworkPlayerInfo"
+  ],
+  "imports_internal": 1,
+  "imports_external": 8,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinPlayerControllerMP.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 59,
+  "classes": [
+   "MixinPlayerControllerMP"
+  ],
+  "imports_internal": 4,
+  "imports_external": 11,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinRenderEntityItem.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 177,
+  "classes": [
+   "MixinRenderEntityItem"
+  ],
+  "imports_internal": 2,
+  "imports_external": 16,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinRenderGlobal.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 27,
+  "classes": [
+   "MixinRenderGlobal"
+  ],
+  "imports_internal": 2,
+  "imports_external": 9,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinRenderManager.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 68,
+  "classes": [
+   "MixinRenderManager"
+  ],
+  "imports_internal": 1,
+  "imports_external": 10,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinRenderPlayer.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 146,
+  "classes": [
+   "MixinRenderPlayer"
+  ],
+  "imports_internal": 7,
+  "imports_external": 16,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinRendererLivingEntity.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 119,
+  "classes": [
+   "MixinRendererLivingEntity"
+  ],
+  "imports_internal": 8,
+  "imports_external": 14,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmain/mixin/MixinVisGraph.java",
+  "package": "zomrat.clientmain.mixin",
+  "loc": 55,
+  "classes": [
+   "MixinVisGraph"
+  ],
+  "imports_internal": 5,
+  "imports_external": 9,
+  "event_handlers": 0,
+  "is_mixin": true
+ },
+ {
+  "file": "zomrat/clientmisc/aiassistant/AiClient.java",
+  "package": "zomrat.clientmisc.aiassistant",
+  "loc": 55,
+  "classes": [
+   "AiClient"
+  ],
+  "imports_internal": 1,
+  "imports_external": 9,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/aiassistant/AiContextHelper.java",
+  "package": "zomrat.clientmisc.aiassistant",
+  "loc": 221,
+  "classes": [
+   "AiContextHelper"
+  ],
+  "imports_internal": 1,
+  "imports_external": 9,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/aiassistant/AiGameTracker.java",
+  "package": "zomrat.clientmisc.aiassistant",
+  "loc": 162,
+  "classes": [
+   "AiGameTracker"
+  ],
+  "imports_internal": 4,
+  "imports_external": 10,
+  "event_handlers": 1,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/aiassistant/AiPromptLoader.java",
+  "package": "zomrat.clientmisc.aiassistant",
+  "loc": 61,
+  "classes": [
+   "AiPromptLoader"
+  ],
+  "imports_internal": 0,
+  "imports_external": 6,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/backend/NativeGuard.java",
+  "package": "zomrat.clientmisc.backend",
+  "loc": 28,
+  "classes": [
+   "NativeGuard"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/backend/WebClient.java",
+  "package": "zomrat.clientmisc.backend",
+  "loc": 111,
+  "classes": [
+   "WebClient"
+  ],
+  "imports_internal": 0,
+  "imports_external": 13,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/backend/WsClient.java",
+  "package": "zomrat.clientmisc.backend",
+  "loc": 35,
+  "classes": [
+   "WsClient",
+   "ClientSyncData",
+   "IrcMessage"
+  ],
+  "imports_internal": 0,
+  "imports_external": 4,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/chineseinputfix/ChineseInputFix.java",
+  "package": "zomrat.clientmisc.chineseinputfix",
+  "loc": 17,
+  "classes": [
+   "ChineseInputFix"
+  ],
+  "imports_internal": 0,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/config/Config.java",
+  "package": "zomrat.clientmisc.config",
+  "loc": 293,
+  "classes": [
+   "Config"
+  ],
+  "imports_internal": 6,
+  "imports_external": 4,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/config/ConfigManager.java",
+  "package": "zomrat.clientmisc.config",
+  "loc": 61,
+  "classes": [
+   "ConfigManager"
+  ],
+  "imports_internal": 2,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/config/GuiConfig.java",
+  "package": "zomrat.clientmisc.config",
+  "loc": 214,
+  "classes": [
+   "GuiConfig"
+  ],
+  "imports_internal": 4,
+  "imports_external": 3,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/cosmetics/CosmeticsManager.java",
+  "package": "zomrat.clientmisc.cosmetics",
+  "loc": 322,
+  "classes": [
+   "CosmeticsManager",
+   "CosmeticData"
+  ],
+  "imports_internal": 1,
+  "imports_external": 15,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/data/Box.java",
+  "package": "zomrat.clientmisc.data",
+  "loc": 9,
+  "classes": [
+   "Box"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/enums/BlinkModules.java",
+  "package": "zomrat.clientmisc.enums",
+  "loc": 10,
+  "classes": [
+   "BlinkModules"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/enums/ChatColors.java",
+  "package": "zomrat.clientmisc.enums",
+  "loc": 53,
+  "classes": [
+   "ChatColors"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/enums/DelayModules.java",
+  "package": "zomrat.clientmisc.enums",
+  "loc": 7,
+  "classes": [
+   "DelayModules"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/enums/FloatModules.java",
+  "package": "zomrat.clientmisc.enums",
+  "loc": 5,
+  "classes": [
+   "FloatModules"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/EventAPI.java",
+  "package": "zomrat.clientmisc.event",
+  "loc": 41,
+  "classes": [
+   "EventAPI"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/EventManager.java",
+  "package": "zomrat.clientmisc.event",
+  "loc": 298,
+  "classes": [
+   "EventManager"
+  ],
+  "imports_internal": 3,
+  "imports_external": 7,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/EventTarget.java",
+  "package": "zomrat.clientmisc.event",
+  "loc": 20,
+  "classes": [],
+  "imports_internal": 1,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/events/Cancellable.java",
+  "package": "zomrat.clientmisc.event.events",
+  "loc": 23,
+  "classes": [
+   "Cancellable"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/events/Event.java",
+  "package": "zomrat.clientmisc.event.events",
+  "loc": 11,
+  "classes": [
+   "Event"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/events/EventStoppable.java",
+  "package": "zomrat.clientmisc.event.events",
+  "loc": 35,
+  "classes": [
+   "EventStoppable"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/events/Typed.java",
+  "package": "zomrat.clientmisc.event.events",
+  "loc": 21,
+  "classes": [
+   "Typed"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/events/callables/EventCancellable.java",
+  "package": "zomrat.clientmisc.event.events.callables",
+  "loc": 33,
+  "classes": [
+   "EventCancellable"
+  ],
+  "imports_internal": 2,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/events/callables/EventTyped.java",
+  "package": "zomrat.clientmisc.event.events.callables",
+  "loc": 31,
+  "classes": [
+   "EventTyped"
+  ],
+  "imports_internal": 2,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/AttackEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 26,
+  "classes": [
+   "AttackEvent"
+  ],
+  "imports_internal": 1,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/CancelUseEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 6,
+  "classes": [
+   "CancelUseEvent"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/HitBlockEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 6,
+  "classes": [
+   "HitBlockEvent"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/KeyEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 15,
+  "classes": [
+   "KeyEvent"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/KnockbackEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 42,
+  "classes": [
+   "KnockbackEvent"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/LeftClickMouseEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 6,
+  "classes": [
+   "LeftClickMouseEvent"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/LivingUpdateEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 6,
+  "classes": [
+   "LivingUpdateEvent"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/LoadWorldEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 6,
+  "classes": [
+   "LoadWorldEvent"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/MoveInputEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 6,
+  "classes": [
+   "MoveInputEvent"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/PacketEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 23,
+  "classes": [
+   "PacketEvent"
+  ],
+  "imports_internal": 2,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/PickEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 19,
+  "classes": [
+   "PickEvent"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/PlayerUpdateEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 6,
+  "classes": [
+   "PlayerUpdateEvent"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/RaytraceEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 19,
+  "classes": [
+   "RaytraceEvent"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/Render2DEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 15,
+  "classes": [
+   "Render2DEvent"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/Render3DEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 15,
+  "classes": [
+   "Render3DEvent"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/RenderLivingEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 23,
+  "classes": [
+   "RenderLivingEvent"
+  ],
+  "imports_internal": 2,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/ResizeEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 6,
+  "classes": [
+   "ResizeEvent"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/RightClickMouseEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 6,
+  "classes": [
+   "RightClickMouseEvent"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/SafeWalkEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 19,
+  "classes": [
+   "SafeWalkEvent"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/StrafeEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 39,
+  "classes": [
+   "StrafeEvent"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/SwapItemEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 17,
+  "classes": [
+   "SwapItemEvent"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/TickEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 16,
+  "classes": [
+   "TickEvent"
+  ],
+  "imports_internal": 2,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/UpdateEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 74,
+  "classes": [
+   "UpdateEvent"
+  ],
+  "imports_internal": 2,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/impl/WindowClickEvent.java",
+  "package": "zomrat.clientmisc.event.impl",
+  "loc": 17,
+  "classes": [
+   "WindowClickEvent"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/types/EventType.java",
+  "package": "zomrat.clientmisc.event.types",
+  "loc": 11,
+  "classes": [
+   "EventType"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientmisc/event/types/Priority.java",
+  "package": "zomrat.clientmisc.event.types",
+  "loc": 51,
+  "classes": [
+   "Priority"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/component/SlotSpoofComponent.java",
+  "package": "zomrat.clientother.component",
+  "loc": 51,
+  "classes": [
+   "SlotSpoofComponent"
+  ],
+  "imports_internal": 0,
+  "imports_external": 3,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/management/BlinkManager.java",
+  "package": "zomrat.clientother.management",
+  "loc": 96,
+  "classes": [
+   "BlinkManager"
+  ],
+  "imports_internal": 6,
+  "imports_external": 13,
+  "event_handlers": 2,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/management/DelayManager.java",
+  "package": "zomrat.clientother.management",
+  "loc": 107,
+  "classes": [
+   "DelayManager"
+  ],
+  "imports_internal": 5,
+  "imports_external": 15,
+  "event_handlers": 2,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/management/FloatManager.java",
+  "package": "zomrat.clientother.management",
+  "loc": 45,
+  "classes": [
+   "FloatManager"
+  ],
+  "imports_internal": 3,
+  "imports_external": 2,
+  "event_handlers": 1,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/management/FriendManager.java",
+  "package": "zomrat.clientother.management",
+  "loc": 12,
+  "classes": [
+   "FriendManager"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/management/LagManager.java",
+  "package": "zomrat.clientother.management",
+  "loc": 123,
+  "classes": [
+   "LagManager",
+   "LagPacket"
+  ],
+  "imports_internal": 5,
+  "imports_external": 13,
+  "event_handlers": 2,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/management/PlayerFileManager.java",
+  "package": "zomrat.clientother.management",
+  "loc": 84,
+  "classes": [
+   "PlayerFileManager"
+  ],
+  "imports_internal": 0,
+  "imports_external": 5,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/management/PlayerStateManager.java",
+  "package": "zomrat.clientother.management",
+  "loc": 37,
+  "classes": [
+   "PlayerStateManager"
+  ],
+  "imports_internal": 0,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/management/RotationManager.java",
+  "package": "zomrat.clientother.management",
+  "loc": 80,
+  "classes": [
+   "RotationManager"
+  ],
+  "imports_internal": 5,
+  "imports_external": 2,
+  "event_handlers": 2,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/management/RotationState.java",
+  "package": "zomrat.clientother.management",
+  "loc": 95,
+  "classes": [
+   "RotationState"
+  ],
+  "imports_internal": 0,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/management/TargetManager.java",
+  "package": "zomrat.clientother.management",
+  "loc": 12,
+  "classes": [
+   "TargetManager"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/Description.java",
+  "package": "zomrat.clientother.module",
+  "loc": 17,
+  "classes": [
+   "Description"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/Module.java",
+  "package": "zomrat.clientother.module",
+  "loc": 112,
+  "classes": [
+   "Module"
+  ],
+  "imports_internal": 3,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/ModuleManager.java",
+  "package": "zomrat.clientother.module",
+  "loc": 66,
+  "classes": [
+   "ModuleManager"
+  ],
+  "imports_internal": 10,
+  "imports_external": 1,
+  "event_handlers": 2,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/AiAssistant.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 12,
+  "classes": [
+   "AiAssistant"
+  ],
+  "imports_internal": 2,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/Ambience.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 95,
+  "classes": [
+   "Ambience"
+  ],
+  "imports_internal": 8,
+  "imports_external": 3,
+  "event_handlers": 3,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/AutoRevive.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 55,
+  "classes": [
+   "AutoRevive"
+  ],
+  "imports_internal": 5,
+  "imports_external": 2,
+  "event_handlers": 1,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/BabyZombieWarning.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 114,
+  "classes": [
+   "BabyZombieWarning"
+  ],
+  "imports_internal": 5,
+  "imports_external": 12,
+  "event_handlers": 1,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/BreadCrumbs.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 112,
+  "classes": [
+   "BreadCrumbs"
+  ],
+  "imports_internal": 6,
+  "imports_external": 5,
+  "event_handlers": 2,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/BulletTrails.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 182,
+  "classes": [
+   "BulletTrails"
+  ],
+  "imports_internal": 10,
+  "imports_external": 10,
+  "event_handlers": 2,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/Chams.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 87,
+  "classes": [
+   "Chams"
+  ],
+  "imports_internal": 5,
+  "imports_external": 11,
+  "event_handlers": 1,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/ChatBypass.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 118,
+  "classes": [
+   "ChatBypass"
+  ],
+  "imports_internal": 2,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/ClientTheme.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 99,
+  "classes": [
+   "ClientTheme"
+  ],
+  "imports_internal": 3,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/Crosshair.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 117,
+  "classes": [
+   "Crosshair"
+  ],
+  "imports_internal": 7,
+  "imports_external": 6,
+  "event_handlers": 2,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/DownedESP.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 38,
+  "classes": [
+   "DownedESP"
+  ],
+  "imports_internal": 5,
+  "imports_external": 3,
+  "event_handlers": 1,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/DroppedPowerUpESP.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 235,
+  "classes": [
+   "DroppedPowerUpESP",
+   "PowerupType"
+  ],
+  "imports_internal": 13,
+  "imports_external": 10,
+  "event_handlers": 3,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/ESP.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 227,
+  "classes": [
+   "ESP"
+  ],
+  "imports_internal": 14,
+  "imports_external": 30,
+  "event_handlers": 3,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/FlameTrail.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 45,
+  "classes": [
+   "FlameTrail"
+  ],
+  "imports_internal": 6,
+  "imports_external": 3,
+  "event_handlers": 1,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/FreeCam.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 285,
+  "classes": [
+   "FreeCam"
+  ],
+  "imports_internal": 13,
+  "imports_external": 5,
+  "event_handlers": 6,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/FreeLook.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 58,
+  "classes": [
+   "FreeLook"
+  ],
+  "imports_internal": 2,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/FullBright.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 67,
+  "classes": [
+   "FullBright"
+  ],
+  "imports_internal": 5,
+  "imports_external": 3,
+  "event_handlers": 1,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/GhostTeammates.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 34,
+  "classes": [
+   "GhostTeammates"
+  ],
+  "imports_internal": 5,
+  "imports_external": 2,
+  "event_handlers": 1,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/GuiModule.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 48,
+  "classes": [
+   "GuiModule"
+  ],
+  "imports_internal": 1,
+  "imports_external": 4,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/HUD.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 3038,
+  "classes": [
+   "HUD",
+   "HudAnimState"
+  ],
+  "imports_internal": 13,
+  "imports_external": 11,
+  "event_handlers": 2,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/HighLight.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 135,
+  "classes": [
+   "HighLight"
+  ],
+  "imports_internal": 6,
+  "imports_external": 10,
+  "event_handlers": 1,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/HologramFixer.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 62,
+  "classes": [
+   "HologramFixer"
+  ],
+  "imports_internal": 6,
+  "imports_external": 8,
+  "event_handlers": 1,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/HurtColor.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 33,
+  "classes": [
+   "HurtColor"
+  ],
+  "imports_internal": 4,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/ItemPhysics.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 12,
+  "classes": [
+   "ItemPhysics"
+  ],
+  "imports_internal": 2,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/JumpCircles.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 123,
+  "classes": [
+   "JumpCircles"
+  ],
+  "imports_internal": 6,
+  "imports_external": 9,
+  "event_handlers": 2,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/KillEffect.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 80,
+  "classes": [
+   "KillEffect"
+  ],
+  "imports_internal": 7,
+  "imports_external": 6,
+  "event_handlers": 2,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/LastMobWarning.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 115,
+  "classes": [
+   "LastMobWarning"
+  ],
+  "imports_internal": 11,
+  "imports_external": 6,
+  "event_handlers": 1,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/MotionCamera.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 85,
+  "classes": [
+   "MotionCamera"
+  ],
+  "imports_internal": 5,
+  "imports_external": 2,
+  "event_handlers": 1,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/NameHider.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 124,
+  "classes": [
+   "NameHider"
+  ],
+  "imports_internal": 4,
+  "imports_external": 7,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/NameTags.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 457,
+  "classes": [
+   "NameTags"
+  ],
+  "imports_internal": 18,
+  "imports_external": 31,
+  "event_handlers": 4,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/NoHurtCam.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 12,
+  "classes": [
+   "NoHurtCam"
+  ],
+  "imports_internal": 2,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/PerspectiveFollowing.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 46,
+  "classes": [
+   "PerspectiveFollowing"
+  ],
+  "imports_internal": 5,
+  "imports_external": 1,
+  "event_handlers": 1,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/Radar.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 242,
+  "classes": [
+   "Radar"
+  ],
+  "imports_internal": 9,
+  "imports_external": 7,
+  "event_handlers": 1,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/Rage.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 965,
+  "classes": [
+   "Rage"
+  ],
+  "imports_internal": 14,
+  "imports_external": 29,
+  "event_handlers": 2,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/SkinLayers3D.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 59,
+  "classes": [
+   "SkinLayers3D"
+  ],
+  "imports_internal": 4,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/TargetMarker.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 113,
+  "classes": [
+   "TargetMarker"
+  ],
+  "imports_internal": 6,
+  "imports_external": 3,
+  "event_handlers": 1,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/ViewClip.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 26,
+  "classes": [
+   "ViewClip"
+  ],
+  "imports_internal": 1,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/ViewModel.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 24,
+  "classes": [
+   "ViewModel"
+  ],
+  "imports_internal": 2,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/module/modules/VisualAntiAim.java",
+  "package": "zomrat.clientother.module.modules",
+  "loc": 165,
+  "classes": [
+   "VisualAntiAim"
+  ],
+  "imports_internal": 8,
+  "imports_external": 1,
+  "event_handlers": 2,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/property/Property.java",
+  "package": "zomrat.clientother.property",
+  "loc": 75,
+  "classes": [
+   "Property"
+  ],
+  "imports_internal": 1,
+  "imports_external": 3,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/property/PropertyManager.java",
+  "package": "zomrat.clientother.property",
+  "loc": 23,
+  "classes": [
+   "PropertyManager"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/property/properties/BooleanProperty.java",
+  "package": "zomrat.clientother.property.properties",
+  "loc": 47,
+  "classes": [
+   "BooleanProperty"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/property/properties/BoundsProperty.java",
+  "package": "zomrat.clientother.property.properties",
+  "loc": 114,
+  "classes": [
+   "BoundsProperty"
+  ],
+  "imports_internal": 1,
+  "imports_external": 4,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/property/properties/ColorProperty.java",
+  "package": "zomrat.clientother.property.properties",
+  "loc": 42,
+  "classes": [
+   "ColorProperty"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/property/properties/FloatProperty.java",
+  "package": "zomrat.clientother.property.properties",
+  "loc": 54,
+  "classes": [
+   "FloatProperty"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/property/properties/IntProperty.java",
+  "package": "zomrat.clientother.property.properties",
+  "loc": 56,
+  "classes": [
+   "IntProperty"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/property/properties/ModeProperty.java",
+  "package": "zomrat.clientother.property.properties",
+  "loc": 97,
+  "classes": [
+   "ModeProperty"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/property/properties/PercentProperty.java",
+  "package": "zomrat.clientother.property.properties",
+  "loc": 58,
+  "classes": [
+   "PercentProperty"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/property/properties/TextProperty.java",
+  "package": "zomrat.clientother.property.properties",
+  "loc": 41,
+  "classes": [
+   "TextProperty"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/util/BlockUtil.java",
+  "package": "zomrat.clientother.util",
+  "loc": 110,
+  "classes": [
+   "BlockUtil"
+  ],
+  "imports_internal": 0,
+  "imports_external": 7,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/util/KeyBindUtil.java",
+  "package": "zomrat.clientother.util",
+  "loc": 52,
+  "classes": [
+   "KeyBindUtil"
+  ],
+  "imports_internal": 0,
+  "imports_external": 3,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/util/MoveUtil.java",
+  "package": "zomrat.clientother.util",
+  "loc": 205,
+  "classes": [
+   "MoveUtil"
+  ],
+  "imports_internal": 2,
+  "imports_external": 4,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/util/RandomUtil.java",
+  "package": "zomrat.clientother.util",
+  "loc": 19,
+  "classes": [
+   "RandomUtil"
+  ],
+  "imports_internal": 0,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/util/RotationUtil.java",
+  "package": "zomrat.clientother.util",
+  "loc": 189,
+  "classes": [
+   "RotationUtil"
+  ],
+  "imports_internal": 1,
+  "imports_external": 6,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/util/SoundUtil.java",
+  "package": "zomrat.clientother.util",
+  "loc": 18,
+  "classes": [
+   "SoundUtil"
+  ],
+  "imports_internal": 0,
+  "imports_external": 4,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/util/TeamUtil.java",
+  "package": "zomrat.clientother.util",
+  "loc": 147,
+  "classes": [
+   "TeamUtil"
+  ],
+  "imports_internal": 2,
+  "imports_external": 11,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/util/TimerUtil.java",
+  "package": "zomrat.clientother.util",
+  "loc": 21,
+  "classes": [
+   "TimerUtil"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/util/ZombiesInfoHelper.java",
+  "package": "zomrat.clientother.util",
+  "loc": 178,
+  "classes": [
+   "ZombiesInfoHelper",
+   "GameInfo",
+   "PlayerInfo"
+  ],
+  "imports_internal": 1,
+  "imports_external": 12,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/util/network/PacketUtil.java",
+  "package": "zomrat.clientother.util.network",
+  "loc": 16,
+  "classes": [
+   "PacketUtil"
+  ],
+  "imports_internal": 0,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/util/network/ServerUtil.java",
+  "package": "zomrat.clientother.util.network",
+  "loc": 43,
+  "classes": [
+   "ServerUtil"
+  ],
+  "imports_internal": 0,
+  "imports_external": 6,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/util/text/ChatUtil.java",
+  "package": "zomrat.clientother.util.text",
+  "loc": 30,
+  "classes": [
+   "ChatUtil"
+  ],
+  "imports_internal": 1,
+  "imports_external": 3,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/util/text/I18n.java",
+  "package": "zomrat.clientother.util.text",
+  "loc": 1442,
+  "classes": [
+   "I18n"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/util/text/TextSanitizer.java",
+  "package": "zomrat.clientother.util.text",
+  "loc": 46,
+  "classes": [
+   "TextSanitizer"
+  ],
+  "imports_internal": 0,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/api/HypixelZombiesApiHelper.java",
+  "package": "zomrat.clientother.zombies.api",
+  "loc": 41,
+  "classes": [
+   "HypixelZombiesApiHelper",
+   "ZombiesPlayerStats",
+   "MapDetailStats"
+  ],
+  "imports_internal": 1,
+  "imports_external": 3,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/data/BossState.java",
+  "package": "zomrat.clientother.zombies.data",
+  "loc": 49,
+  "classes": [
+   "BossState"
+  ],
+  "imports_internal": 0,
+  "imports_external": 3,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/data/DetectionConfidence.java",
+  "package": "zomrat.clientother.zombies.data",
+  "loc": 21,
+  "classes": [
+   "DetectionConfidence"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/data/EnemyFamily.java",
+  "package": "zomrat.clientother.zombies.data",
+  "loc": 26,
+  "classes": [
+   "EnemyFamily"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/data/EntityClassification.java",
+  "package": "zomrat.clientother.zombies.data",
+  "loc": 30,
+  "classes": [
+   "EntityClassification"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/data/HazardZone.java",
+  "package": "zomrat.clientother.zombies.data",
+  "loc": 25,
+  "classes": [
+   "HazardZone"
+  ],
+  "imports_internal": 0,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/data/IndicatorTarget.java",
+  "package": "zomrat.clientother.zombies.data",
+  "loc": 148,
+  "classes": [
+   "IndicatorTarget"
+  ],
+  "imports_internal": 0,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/data/IndicatorType.java",
+  "package": "zomrat.clientother.zombies.data",
+  "loc": 31,
+  "classes": [
+   "IndicatorType"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/data/KeyPassState.java",
+  "package": "zomrat.clientother.zombies.data",
+  "loc": 17,
+  "classes": [
+   "KeyPassState"
+  ],
+  "imports_internal": 0,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/data/LuckyChestState.java",
+  "package": "zomrat.clientother.zombies.data",
+  "loc": 21,
+  "classes": [
+   "LuckyChestState"
+  ],
+  "imports_internal": 0,
+  "imports_external": 3,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/data/MachineState.java",
+  "package": "zomrat.clientother.zombies.data",
+  "loc": 23,
+  "classes": [
+   "MachineState"
+  ],
+  "imports_internal": 0,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/data/MapRoom.java",
+  "package": "zomrat.clientother.zombies.data",
+  "loc": 23,
+  "classes": [
+   "MapRoom"
+  ],
+  "imports_internal": 0,
+  "imports_external": 4,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/data/MapSpecialData.java",
+  "package": "zomrat.clientother.zombies.data",
+  "loc": 49,
+  "classes": [
+   "MapSpecialData"
+  ],
+  "imports_internal": 0,
+  "imports_external": 4,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/data/PowerUpState.java",
+  "package": "zomrat.clientother.zombies.data",
+  "loc": 54,
+  "classes": [
+   "PowerUpState"
+  ],
+  "imports_internal": 0,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/data/SpecialEvent.java",
+  "package": "zomrat.clientother.zombies.data",
+  "loc": 25,
+  "classes": [
+   "SpecialEvent"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/data/ThreatLevel.java",
+  "package": "zomrat.clientother.zombies.data",
+  "loc": 37,
+  "classes": [
+   "ThreatLevel"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/data/TrackedThreat.java",
+  "package": "zomrat.clientother.zombies.data",
+  "loc": 37,
+  "classes": [
+   "TrackedThreat"
+  ],
+  "imports_internal": 0,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/data/ZombiesHudData.java",
+  "package": "zomrat.clientother.zombies.data",
+  "loc": 51,
+  "classes": [
+   "ZombiesHudData"
+  ],
+  "imports_internal": 0,
+  "imports_external": 3,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/data/ZombiesMap.java",
+  "package": "zomrat.clientother.zombies.data",
+  "loc": 26,
+  "classes": [
+   "ZombiesMap"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/database/AlienZomratDatabase.java",
+  "package": "zomrat.clientother.zombies.database",
+  "loc": 103,
+  "classes": [
+   "AlienZomratDatabase"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/database/BadBloodDatabase.java",
+  "package": "zomrat.clientother.zombies.database",
+  "loc": 97,
+  "classes": [
+   "BadBloodDatabase",
+   "MiniBossDef"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/database/DeadEndDatabase.java",
+  "package": "zomrat.clientother.zombies.database",
+  "loc": 131,
+  "classes": [
+   "DeadEndDatabase",
+   "BossDef",
+   "EnemyDef"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/database/PrisonDatabase.java",
+  "package": "zomrat.clientother.zombies.database",
+  "loc": 111,
+  "classes": [
+   "PrisonDatabase"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/detector/AngleUtil.java",
+  "package": "zomrat.clientother.zombies.detector",
+  "loc": 33,
+  "classes": [
+   "AngleUtil"
+  ],
+  "imports_internal": 0,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/detector/BossAndThreatTracker.java",
+  "package": "zomrat.clientother.zombies.detector",
+  "loc": 825,
+  "classes": [
+   "BossAndThreatTracker"
+  ],
+  "imports_internal": 1,
+  "imports_external": 13,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/detector/LuckyChestDetector.java",
+  "package": "zomrat.clientother.zombies.detector",
+  "loc": 200,
+  "classes": [
+   "LuckyChestDetector"
+  ],
+  "imports_internal": 6,
+  "imports_external": 8,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/detector/MapAndRoundDetector.java",
+  "package": "zomrat.clientother.zombies.detector",
+  "loc": 101,
+  "classes": [
+   "MapAndRoundDetector"
+  ],
+  "imports_internal": 8,
+  "imports_external": 3,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/detector/MechanicAndHazardTracker.java",
+  "package": "zomrat.clientother.zombies.detector",
+  "loc": 35,
+  "classes": [
+   "MechanicAndHazardTracker"
+  ],
+  "imports_internal": 3,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/detector/PowerUpAndPerkTracker.java",
+  "package": "zomrat.clientother.zombies.detector",
+  "loc": 147,
+  "classes": [
+   "PowerUpAndPerkTracker"
+  ],
+  "imports_internal": 2,
+  "imports_external": 5,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/engine/ZombiesDetectionEngine.java",
+  "package": "zomrat.clientother.zombies.engine",
+  "loc": 163,
+  "classes": [
+   "ZombiesDetectionEngine"
+  ],
+  "imports_internal": 10,
+  "imports_external": 2,
+  "event_handlers": 3,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/features/AlienSpawnOrderTracker.java",
+  "package": "zomrat.clientother.zombies.features",
+  "loc": 90,
+  "classes": [
+   "AlienSpawnOrderTracker",
+   "EliteMobType"
+  ],
+  "imports_internal": 3,
+  "imports_external": 5,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/features/DPSCounter.java",
+  "package": "zomrat.clientother.zombies.features",
+  "loc": 64,
+  "classes": [
+   "DPSCounter"
+  ],
+  "imports_internal": 0,
+  "imports_external": 3,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/features/LastMobTracker.java",
+  "package": "zomrat.clientother.zombies.features",
+  "loc": 70,
+  "classes": [
+   "LastMobTracker"
+  ],
+  "imports_internal": 2,
+  "imports_external": 9,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/powerups/PowerupPatternEngine.java",
+  "package": "zomrat.clientother.zombies.powerups",
+  "loc": 196,
+  "classes": [
+   "PowerupPatternEngine"
+  ],
+  "imports_internal": 3,
+  "imports_external": 4,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/spawntimes/SpawnTimesTracker.java",
+  "package": "zomrat.clientother.zombies.spawntimes",
+  "loc": 135,
+  "classes": [
+   "SpawnTimesTracker"
+  ],
+  "imports_internal": 2,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/speedrun/SpeedrunTimerTracker.java",
+  "package": "zomrat.clientother.zombies.speedrun",
+  "loc": 148,
+  "classes": [
+   "SpeedrunTimerTracker"
+  ],
+  "imports_internal": 6,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientother/zombies/util/LanguageUtils.java",
+  "package": "zomrat.clientother.zombies.util",
+  "loc": 85,
+  "classes": [
+   "LanguageUtils"
+  ],
+  "imports_internal": 1,
+  "imports_external": 8,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/capes/CapeHolder.java",
+  "package": "zomrat.clientvisual.capes",
+  "loc": 60,
+  "classes": [
+   "CapeHolder"
+  ],
+  "imports_internal": 3,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/capes/CapeMovement.java",
+  "package": "zomrat.clientvisual.capes",
+  "loc": 5,
+  "classes": [
+   "CapeMovement"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/capes/CapeStyle.java",
+  "package": "zomrat.clientvisual.capes",
+  "loc": 5,
+  "classes": [
+   "CapeStyle"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/capes/SmoothCapeRenderer.java",
+  "package": "zomrat.clientvisual.capes",
+  "loc": 410,
+  "classes": [
+   "SmoothCapeRenderer"
+  ],
+  "imports_internal": 6,
+  "imports_external": 6,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/capes/WaveyCapes.java",
+  "package": "zomrat.clientvisual.capes",
+  "loc": 10,
+  "classes": [
+   "WaveyCapes"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/capes/WindMode.java",
+  "package": "zomrat.clientvisual.capes",
+  "loc": 5,
+  "classes": [
+   "WindMode"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/capes/sim/StickSimulation.java",
+  "package": "zomrat.clientvisual.capes.sim",
+  "loc": 196,
+  "classes": [
+   "StickSimulation",
+   "Point",
+   "Stick",
+   "Vector2"
+  ],
+  "imports_internal": 2,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/capes/util/Matrix3f.java",
+  "package": "zomrat.clientvisual.capes.util",
+  "loc": 372,
+  "classes": [
+   "Matrix3f"
+  ],
+  "imports_internal": 0,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/capes/util/Matrix4f.java",
+  "package": "zomrat.clientvisual.capes.util",
+  "loc": 584,
+  "classes": [
+   "Matrix4f"
+  ],
+  "imports_internal": 0,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/capes/util/Mth.java",
+  "package": "zomrat.clientvisual.capes.util",
+  "loc": 31,
+  "classes": [
+   "Mth"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/capes/util/PoseStack.java",
+  "package": "zomrat.clientvisual.capes.util",
+  "loc": 90,
+  "classes": [
+   "PoseStack",
+   "Pose"
+  ],
+  "imports_internal": 0,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/capes/util/Quaternion.java",
+  "package": "zomrat.clientvisual.capes.util",
+  "loc": 240,
+  "classes": [
+   "Quaternion"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/capes/util/Vector3f.java",
+  "package": "zomrat.clientvisual.capes.util",
+  "loc": 193,
+  "classes": [
+   "Vector3f"
+  ],
+  "imports_internal": 0,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/capes/util/Vector4f.java",
+  "package": "zomrat.clientvisual.capes.util",
+  "loc": 133,
+  "classes": [
+   "Vector4f"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/font/EmojiManager.java",
+  "package": "zomrat.clientvisual.font",
+  "loc": 46,
+  "classes": [
+   "EmojiManager"
+  ],
+  "imports_internal": 0,
+  "imports_external": 6,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/font/FontManager.java",
+  "package": "zomrat.clientvisual.font",
+  "loc": 100,
+  "classes": [
+   "FontManager"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/font/GlyphCache.java",
+  "package": "zomrat.clientvisual.font",
+  "loc": 285,
+  "classes": [
+   "GlyphCache",
+   "Entry"
+  ],
+  "imports_internal": 0,
+  "imports_external": 13,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/font/StringCache.java",
+  "package": "zomrat.clientvisual.font",
+  "loc": 448,
+  "classes": [
+   "StringCache"
+  ],
+  "imports_internal": 0,
+  "imports_external": 13,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/font/UFontRenderer.java",
+  "package": "zomrat.clientvisual.font",
+  "loc": 101,
+  "classes": [
+   "UFontRenderer"
+  ],
+  "imports_internal": 0,
+  "imports_external": 5,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/render/Animation.java",
+  "package": "zomrat.clientvisual.render",
+  "loc": 37,
+  "classes": [
+   "Animation"
+  ],
+  "imports_internal": 1,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/render/ColorUtil.java",
+  "package": "zomrat.clientvisual.render",
+  "loc": 43,
+  "classes": [
+   "ColorUtil"
+  ],
+  "imports_internal": 0,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/render/RenderUtil.java",
+  "package": "zomrat.clientvisual.render",
+  "loc": 602,
+  "classes": [
+   "RenderUtil",
+   "EnchantmentData",
+   "EnchantmentMap"
+  ],
+  "imports_internal": 4,
+  "imports_external": 27,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/shaders/BloomShader.java",
+  "package": "zomrat.clientvisual.shaders",
+  "loc": 112,
+  "classes": [
+   "BloomShader"
+  ],
+  "imports_internal": 0,
+  "imports_external": 9,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/shaders/GaussianBlurShader.java",
+  "package": "zomrat.clientvisual.shaders",
+  "loc": 113,
+  "classes": [
+   "GaussianBlurShader"
+  ],
+  "imports_internal": 0,
+  "imports_external": 10,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/shaders/GaussianKernel.java",
+  "package": "zomrat.clientvisual.shaders",
+  "loc": 37,
+  "classes": [
+   "GaussianKernel"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/shaders/GlowShader.java",
+  "package": "zomrat.clientvisual.shaders",
+  "loc": 45,
+  "classes": [
+   "GlowShader"
+  ],
+  "imports_internal": 0,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/shaders/OutlineShader.java",
+  "package": "zomrat.clientvisual.shaders",
+  "loc": 52,
+  "classes": [
+   "OutlineShader"
+  ],
+  "imports_internal": 0,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/shaders/ROQShader.java",
+  "package": "zomrat.clientvisual.shaders",
+  "loc": 43,
+  "classes": [
+   "ROQShader"
+  ],
+  "imports_internal": 0,
+  "imports_external": 5,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/shaders/RQShader.java",
+  "package": "zomrat.clientvisual.shaders",
+  "loc": 47,
+  "classes": [
+   "RQShader"
+  ],
+  "imports_internal": 0,
+  "imports_external": 5,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/shaders/Shader.java",
+  "package": "zomrat.clientvisual.shaders",
+  "loc": 62,
+  "classes": [
+   "Shader"
+  ],
+  "imports_internal": 0,
+  "imports_external": 3,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/shaders/ShaderUtil.java",
+  "package": "zomrat.clientvisual.shaders",
+  "loc": 154,
+  "classes": [
+   "ShaderUtil"
+  ],
+  "imports_internal": 0,
+  "imports_external": 13,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/skins/Direction.java",
+  "package": "zomrat.clientvisual.skins",
+  "loc": 45,
+  "classes": [
+   "Direction",
+   "Axis",
+   "AxisDirection"
+  ],
+  "imports_internal": 0,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/skins/SkinUtil.java",
+  "package": "zomrat.clientvisual.skins",
+  "loc": 64,
+  "classes": [
+   "SkinUtil"
+  ],
+  "imports_internal": 4,
+  "imports_external": 4,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/skins/accessor/IPlayerEntityModelAccessor.java",
+  "package": "zomrat.clientvisual.skins.accessor",
+  "loc": 10,
+  "classes": [
+   "IPlayerEntityModelAccessor"
+  ],
+  "imports_internal": 2,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/skins/accessor/IPlayerSkinLayers.java",
+  "package": "zomrat.clientvisual.skins.accessor",
+  "loc": 14,
+  "classes": [
+   "IPlayerSkinLayers"
+  ],
+  "imports_internal": 1,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/skins/opengl/NativeImage.java",
+  "package": "zomrat.clientvisual.skins.opengl",
+  "loc": 166,
+  "classes": [
+   "NativeImage",
+   "Format"
+  ],
+  "imports_internal": 0,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/skins/render/CustomizableCube.java",
+  "package": "zomrat.clientvisual.skins.render",
+  "loc": 143,
+  "classes": [
+   "CustomizableCube"
+  ],
+  "imports_internal": 1,
+  "imports_external": 4,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/skins/render/CustomizableCubeListBuilder.java",
+  "package": "zomrat.clientvisual.skins.render",
+  "loc": 38,
+  "classes": [
+   "CustomizableCubeListBuilder"
+  ],
+  "imports_internal": 1,
+  "imports_external": 2,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/skins/render/CustomizableModelPart.java",
+  "package": "zomrat.clientvisual.skins.render",
+  "loc": 49,
+  "classes": [
+   "CustomizableModelPart"
+  ],
+  "imports_internal": 0,
+  "imports_external": 4,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/skins/render/SolidPixelWrapper.java",
+  "package": "zomrat.clientvisual.skins.render",
+  "loc": 100,
+  "classes": [
+   "SolidPixelWrapper"
+  ],
+  "imports_internal": 2,
+  "imports_external": 4,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/skins/renderlayers/BodyLayerFeatureRenderer.java",
+  "package": "zomrat.clientvisual.skins.renderlayers",
+  "loc": 165,
+  "classes": [
+   "BodyLayerFeatureRenderer"
+  ],
+  "imports_internal": 6,
+  "imports_external": 11,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/skins/renderlayers/HeadLayerFeatureRenderer.java",
+  "package": "zomrat.clientvisual.skins.renderlayers",
+  "loc": 112,
+  "classes": [
+   "HeadLayerFeatureRenderer"
+  ],
+  "imports_internal": 6,
+  "imports_external": 12,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/GuiEditHUD.java",
+  "package": "zomrat.clientvisual.ui",
+  "loc": 564,
+  "classes": [
+   "GuiEditHUD",
+   "DraggableElement"
+  ],
+  "imports_internal": 9,
+  "imports_external": 7,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/accountmanager/AccountManager.java",
+  "package": "zomrat.clientvisual.ui.accountmanager",
+  "loc": 99,
+  "classes": [
+   "AccountManager"
+  ],
+  "imports_internal": 3,
+  "imports_external": 7,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/accountmanager/Events.java",
+  "package": "zomrat.clientvisual.ui.accountmanager",
+  "loc": 123,
+  "classes": [
+   "Events"
+  ],
+  "imports_internal": 4,
+  "imports_external": 16,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/accountmanager/auth/Account.java",
+  "package": "zomrat.clientvisual.ui.accountmanager.auth",
+  "loc": 93,
+  "classes": [
+   "Account"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/accountmanager/auth/MicrosoftAuth.java",
+  "package": "zomrat.clientvisual.ui.accountmanager.auth",
+  "loc": 27,
+  "classes": [
+   "MicrosoftAuth"
+  ],
+  "imports_internal": 0,
+  "imports_external": 5,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/accountmanager/auth/SessionManager.java",
+  "package": "zomrat.clientvisual.ui.accountmanager.auth",
+  "loc": 48,
+  "classes": [
+   "SessionManager"
+  ],
+  "imports_internal": 0,
+  "imports_external": 3,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/accountmanager/gui/FlatButton.java",
+  "package": "zomrat.clientvisual.ui.accountmanager.gui",
+  "loc": 102,
+  "classes": [
+   "FlatButton"
+  ],
+  "imports_internal": 5,
+  "imports_external": 4,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/accountmanager/gui/GuiAccountManager.java",
+  "package": "zomrat.clientvisual.ui.accountmanager.gui",
+  "loc": 630,
+  "classes": [
+   "GuiAccountManager",
+   "GuiAccountList"
+  ],
+  "imports_internal": 12,
+  "imports_external": 18,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/accountmanager/gui/GuiAddToken.java",
+  "package": "zomrat.clientvisual.ui.accountmanager.gui",
+  "loc": 231,
+  "classes": [
+   "GuiAddToken"
+  ],
+  "imports_internal": 7,
+  "imports_external": 8,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/accountmanager/gui/GuiMicrosoftAuth.java",
+  "package": "zomrat.clientvisual.ui.accountmanager.gui",
+  "loc": 238,
+  "classes": [
+   "GuiMicrosoftAuth"
+  ],
+  "imports_internal": 8,
+  "imports_external": 10,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/accountmanager/gui/GuiSessionLogin.java",
+  "package": "zomrat.clientvisual.ui.accountmanager.gui",
+  "loc": 151,
+  "classes": [
+   "GuiSessionLogin"
+  ],
+  "imports_internal": 2,
+  "imports_external": 8,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/accountmanager/utils/Nan0EventRegister.java",
+  "package": "zomrat.clientvisual.ui.accountmanager.utils",
+  "loc": 63,
+  "classes": [
+   "Nan0EventRegister"
+  ],
+  "imports_internal": 0,
+  "imports_external": 11,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/accountmanager/utils/Notification.java",
+  "package": "zomrat.clientvisual.ui.accountmanager.utils",
+  "loc": 27,
+  "classes": [
+   "Notification"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/accountmanager/utils/SSLUtils.java",
+  "package": "zomrat.clientvisual.ui.accountmanager.utils",
+  "loc": 12,
+  "classes": [
+   "SSLUtils"
+  ],
+  "imports_internal": 0,
+  "imports_external": 1,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/accountmanager/utils/SystemUtils.java",
+  "package": "zomrat.clientvisual.ui.accountmanager.utils",
+  "loc": 25,
+  "classes": [
+   "SystemUtils"
+  ],
+  "imports_internal": 0,
+  "imports_external": 3,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/accountmanager/utils/TextFormatting.java",
+  "package": "zomrat.clientvisual.ui.accountmanager.utils",
+  "loc": 62,
+  "classes": [
+   "TextFormatting"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/nlmenu/BackdropBlur.java",
+  "package": "zomrat.clientvisual.ui.nlmenu",
+  "loc": 289,
+  "classes": [
+   "BackdropBlur"
+  ],
+  "imports_internal": 0,
+  "imports_external": 15,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/nlmenu/Draw.java",
+  "package": "zomrat.clientvisual.ui.nlmenu",
+  "loc": 324,
+  "classes": [
+   "Draw"
+  ],
+  "imports_internal": 0,
+  "imports_external": 5,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/nlmenu/FontAtlas.java",
+  "package": "zomrat.clientvisual.ui.nlmenu",
+  "loc": 293,
+  "classes": [
+   "FontAtlas"
+  ],
+  "imports_internal": 0,
+  "imports_external": 18,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/nlmenu/HudWatermark.java",
+  "package": "zomrat.clientvisual.ui.nlmenu",
+  "loc": 201,
+  "classes": [
+   "HudWatermark"
+  ],
+  "imports_internal": 0,
+  "imports_external": 8,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/nlmenu/MenuIcons.java",
+  "package": "zomrat.clientvisual.ui.nlmenu",
+  "loc": 91,
+  "classes": [
+   "MenuIcons"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/nlmenu/MenuSettings.java",
+  "package": "zomrat.clientvisual.ui.nlmenu",
+  "loc": 128,
+  "classes": [
+   "MenuSettings"
+  ],
+  "imports_internal": 0,
+  "imports_external": 7,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/nlmenu/MenuTextEditor.java",
+  "package": "zomrat.clientvisual.ui.nlmenu",
+  "loc": 183,
+  "classes": [
+   "MenuTextEditor"
+  ],
+  "imports_internal": 0,
+  "imports_external": 4,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/nlmenu/MenuTheme.java",
+  "package": "zomrat.clientvisual.ui.nlmenu",
+  "loc": 45,
+  "classes": [
+   "MenuTheme"
+  ],
+  "imports_internal": 0,
+  "imports_external": 0,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/nlmenu/NeverloseMenu.java",
+  "package": "zomrat.clientvisual.ui.nlmenu",
+  "loc": 1685,
+  "classes": [
+   "NeverloseMenu"
+  ],
+  "imports_internal": 12,
+  "imports_external": 16,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/nlmenu/RagePresets.java",
+  "package": "zomrat.clientvisual.ui.nlmenu",
+  "loc": 369,
+  "classes": [
+   "RagePresets",
+   "Preset"
+  ],
+  "imports_internal": 11,
+  "imports_external": 24,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/nlmenu/WatermarkRenderer.java",
+  "package": "zomrat.clientvisual.ui.nlmenu",
+  "loc": 62,
+  "classes": [
+   "WatermarkRenderer"
+  ],
+  "imports_internal": 2,
+  "imports_external": 3,
+  "event_handlers": 1,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/proxymanager/gui/GuiProxyManager.java",
+  "package": "zomrat.clientvisual.ui.proxymanager.gui",
+  "loc": 753,
+  "classes": [
+   "GuiProxyManager"
+  ],
+  "imports_internal": 13,
+  "imports_external": 13,
+  "event_handlers": 0,
+  "is_mixin": false
+ },
+ {
+  "file": "zomrat/clientvisual/ui/proxymanager/gui/GuiSetProxyToken.java",
+  "package": "zomrat.clientvisual.ui.proxymanager.gui",
+  "loc": 229,
+  "classes": [
+   "GuiSetProxyToken"
+  ],
+  "imports_internal": 10,
+  "imports_external": 10,
+  "event_handlers": 0,
+  "is_mixin": false
+ }
+]

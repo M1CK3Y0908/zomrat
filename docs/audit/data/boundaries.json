@@ -1,0 +1,239 @@
+{
+ "dev.vonrommel.org": {
+  "files": 32,
+  "loc": 3987,
+  "classes": 38,
+  "packages": [
+   "dev.vonrommel.org",
+   "dev.vonrommel.org.exception",
+   "dev.vonrommel.org.internal",
+   "dev.vonrommel.org.mod",
+   "dev.vonrommel.org.mod.config",
+   "dev.vonrommel.org.mod.service",
+   "dev.vonrommel.org.model",
+   "dev.vonrommel.org.options",
+   "dev.vonrommel.org.transport"
+  ]
+ },
+ "org.slf4j.impl": {
+  "files": 3,
+  "loc": 69,
+  "classes": 3,
+  "packages": [
+   "org.slf4j.impl"
+  ]
+ },
+ "zomrat": {
+  "files": 1,
+  "loc": 340,
+  "classes": 1,
+  "packages": [
+   "zomrat"
+  ]
+ },
+ "zomrat.clientmain.init": {
+  "files": 2,
+  "loc": 146,
+  "classes": 2,
+  "packages": [
+   "zomrat.clientmain.init"
+  ]
+ },
+ "zomrat.clientmain.mixin": {
+  "files": 39,
+  "loc": 2699,
+  "classes": 39,
+  "packages": [
+   "zomrat.clientmain.mixin"
+  ]
+ },
+ "zomrat.clientmisc.aiassistant": {
+  "files": 4,
+  "loc": 499,
+  "classes": 4,
+  "packages": [
+   "zomrat.clientmisc.aiassistant"
+  ]
+ },
+ "zomrat.clientmisc.backend": {
+  "files": 3,
+  "loc": 174,
+  "classes": 5,
+  "packages": [
+   "zomrat.clientmisc.backend"
+  ]
+ },
+ "zomrat.clientmisc.chineseinputfix": {
+  "files": 1,
+  "loc": 17,
+  "classes": 1,
+  "packages": [
+   "zomrat.clientmisc.chineseinputfix"
+  ]
+ },
+ "zomrat.clientmisc.config": {
+  "files": 3,
+  "loc": 568,
+  "classes": 3,
+  "packages": [
+   "zomrat.clientmisc.config"
+  ]
+ },
+ "zomrat.clientmisc.cosmetics": {
+  "files": 1,
+  "loc": 322,
+  "classes": 2,
+  "packages": [
+   "zomrat.clientmisc.cosmetics"
+  ]
+ },
+ "zomrat.clientmisc.data": {
+  "files": 1,
+  "loc": 9,
+  "classes": 1,
+  "packages": [
+   "zomrat.clientmisc.data"
+  ]
+ },
+ "zomrat.clientmisc.enums": {
+  "files": 4,
+  "loc": 75,
+  "classes": 4,
+  "packages": [
+   "zomrat.clientmisc.enums"
+  ]
+ },
+ "zomrat.clientmisc.event": {
+  "files": 35,
+  "loc": 1008,
+  "classes": 34,
+  "packages": [
+   "zomrat.clientmisc.event",
+   "zomrat.clientmisc.event.events",
+   "zomrat.clientmisc.event.events.callables",
+   "zomrat.clientmisc.event.impl",
+   "zomrat.clientmisc.event.types"
+  ]
+ },
+ "zomrat.clientother.component": {
+  "files": 1,
+  "loc": 51,
+  "classes": 1,
+  "packages": [
+   "zomrat.clientother.component"
+  ]
+ },
+ "zomrat.clientother.management": {
+  "files": 10,
+  "loc": 691,
+  "classes": 11,
+  "packages": [
+   "zomrat.clientother.management"
+  ]
+ },
+ "zomrat.clientother.module": {
+  "files": 42,
+  "loc": 8139,
+  "classes": 44,
+  "packages": [
+   "zomrat.clientother.module",
+   "zomrat.clientother.module.modules"
+  ]
+ },
+ "zomrat.clientother.property": {
+  "files": 10,
+  "loc": 607,
+  "classes": 10,
+  "packages": [
+   "zomrat.clientother.property",
+   "zomrat.clientother.property.properties"
+  ]
+ },
+ "zomrat.clientother.util": {
+  "files": 14,
+  "loc": 2516,
+  "classes": 16,
+  "packages": [
+   "zomrat.clientother.util",
+   "zomrat.clientother.util.network",
+   "zomrat.clientother.util.text"
+  ]
+ },
+ "zomrat.clientother.zombies": {
+  "files": 37,
+  "loc": 3468,
+  "classes": 43,
+  "packages": [
+   "zomrat.clientother.zombies.api",
+   "zomrat.clientother.zombies.data",
+   "zomrat.clientother.zombies.database",
+   "zomrat.clientother.zombies.detector",
+   "zomrat.clientother.zombies.engine",
+   "zomrat.clientother.zombies.features",
+   "zomrat.clientother.zombies.powerups",
+   "zomrat.clientother.zombies.spawntimes",
+   "zomrat.clientother.zombies.speedrun",
+   "zomrat.clientother.zombies.util"
+  ]
+ },
+ "zomrat.clientvisual.capes": {
+  "files": 14,
+  "loc": 2334,
+  "classes": 18,
+  "packages": [
+   "zomrat.clientvisual.capes",
+   "zomrat.clientvisual.capes.sim",
+   "zomrat.clientvisual.capes.util"
+  ]
+ },
+ "zomrat.clientvisual.font": {
+  "files": 5,
+  "loc": 980,
+  "classes": 6,
+  "packages": [
+   "zomrat.clientvisual.font"
+  ]
+ },
+ "zomrat.clientvisual.render": {
+  "files": 3,
+  "loc": 682,
+  "classes": 5,
+  "packages": [
+   "zomrat.clientvisual.render"
+  ]
+ },
+ "zomrat.clientvisual.shaders": {
+  "files": 9,
+  "loc": 665,
+  "classes": 9,
+  "packages": [
+   "zomrat.clientvisual.shaders"
+  ]
+ },
+ "zomrat.clientvisual.skins": {
+  "files": 11,
+  "loc": 906,
+  "classes": 14,
+  "packages": [
+   "zomrat.clientvisual.skins",
+   "zomrat.clientvisual.skins.accessor",
+   "zomrat.clientvisual.skins.opengl",
+   "zomrat.clientvisual.skins.render",
+   "zomrat.clientvisual.skins.renderlayers"
+  ]
+ },
+ "zomrat.clientvisual.ui": {
+  "files": 29,
+  "loc": 7147,
+  "classes": 32,
+  "packages": [
+   "zomrat.clientvisual.ui",
+   "zomrat.clientvisual.ui.accountmanager",
+   "zomrat.clientvisual.ui.accountmanager.auth",
+   "zomrat.clientvisual.ui.accountmanager.gui",
+   "zomrat.clientvisual.ui.accountmanager.utils",
+   "zomrat.clientvisual.ui.nlmenu",
+   "zomrat.clientvisual.ui.proxymanager.gui"
+  ]
+ }
+}

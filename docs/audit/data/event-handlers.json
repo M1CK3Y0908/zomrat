@@ -1,0 +1,522 @@
+[
+ {
+  "file": "zomrat/clientmisc/aiassistant/AiGameTracker.java",
+  "package": "zomrat.clientmisc.aiassistant",
+  "class": "AiGameTracker",
+  "method": "onPacket",
+  "event": "PacketEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/management/BlinkManager.java",
+  "package": "zomrat.clientother.management",
+  "class": "BlinkManager",
+  "method": "onPacket",
+  "event": "PacketEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/management/BlinkManager.java",
+  "package": "zomrat.clientother.management",
+  "class": "BlinkManager",
+  "method": "onTick",
+  "event": "TickEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/management/DelayManager.java",
+  "package": "zomrat.clientother.management",
+  "class": "DelayManager",
+  "method": "onPacket",
+  "event": "PacketEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/management/DelayManager.java",
+  "package": "zomrat.clientother.management",
+  "class": "DelayManager",
+  "method": "onTick",
+  "event": "TickEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/management/FloatManager.java",
+  "package": "zomrat.clientother.management",
+  "class": "FloatManager",
+  "method": "onPlayerUpdate",
+  "event": "PlayerUpdateEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/management/LagManager.java",
+  "package": "zomrat.clientother.management",
+  "class": "LagManager",
+  "method": "onTick",
+  "event": "TickEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/management/LagManager.java",
+  "package": "zomrat.clientother.management",
+  "class": "LagManager",
+  "method": "onPacket",
+  "event": "PacketEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/management/RotationManager.java",
+  "package": "zomrat.clientother.management",
+  "class": "RotationManager",
+  "method": "onTick",
+  "event": "TickEvent",
+  "priority": "HIGHEST"
+ },
+ {
+  "file": "zomrat/clientother/management/RotationManager.java",
+  "package": "zomrat.clientother.management",
+  "class": "RotationManager",
+  "method": "onRender3D",
+  "event": "Render3DEvent",
+  "priority": "HIGHEST"
+ },
+ {
+  "file": "zomrat/clientother/module/ModuleManager.java",
+  "package": "zomrat.clientother.module",
+  "class": "ModuleManager",
+  "method": "onKey",
+  "event": "KeyEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/ModuleManager.java",
+  "package": "zomrat.clientother.module",
+  "class": "ModuleManager",
+  "method": "onTick",
+  "event": "TickEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/Ambience.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "Ambience",
+  "method": "onPacket",
+  "event": "PacketEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/Ambience.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "Ambience",
+  "method": "onUpdate",
+  "event": "UpdateEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/Ambience.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "Ambience",
+  "method": "onRender3D",
+  "event": "Render3DEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/AutoRevive.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "AutoRevive",
+  "method": "onUpdate",
+  "event": "UpdateEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/BabyZombieWarning.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "BabyZombieWarning",
+  "method": "onRender3D",
+  "event": "Render3DEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/BreadCrumbs.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "BreadCrumbs",
+  "method": "onUpdate",
+  "event": "UpdateEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/BreadCrumbs.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "BreadCrumbs",
+  "method": "onRender3D",
+  "event": "Render3DEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/BulletTrails.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "BulletTrails",
+  "method": "onUpdate",
+  "event": "UpdateEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/BulletTrails.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "BulletTrails",
+  "method": "onRender3D",
+  "event": "Render3DEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/Chams.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "Chams",
+  "method": "onRenderLiving",
+  "event": "RenderLivingEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/Crosshair.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "Crosshair",
+  "method": "onAttack",
+  "event": "AttackEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/Crosshair.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "Crosshair",
+  "method": "onRender2D",
+  "event": "Render2DEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/DownedESP.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "DownedESP",
+  "method": "onRender",
+  "event": "Render3DEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/DroppedPowerUpESP.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "DroppedPowerUpESP",
+  "method": "onTick",
+  "event": "TickEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/DroppedPowerUpESP.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "DroppedPowerUpESP",
+  "method": "onPacket",
+  "event": "PacketEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/DroppedPowerUpESP.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "DroppedPowerUpESP",
+  "method": "onRender3D",
+  "event": "Render3DEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/ESP.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "ESP",
+  "method": "onResize",
+  "event": "ResizeEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/ESP.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "ESP",
+  "method": "onRender",
+  "event": "Render2DEvent",
+  "priority": "HIGH"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/ESP.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "ESP",
+  "method": "onRender",
+  "event": "Render3DEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/FlameTrail.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "FlameTrail",
+  "method": "onUpdate",
+  "event": "UpdateEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/FreeCam.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "FreeCam",
+  "method": "onLoadWorld",
+  "event": "LoadWorldEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/FreeCam.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "FreeCam",
+  "method": "onLeftClick",
+  "event": "LeftClickMouseEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/FreeCam.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "FreeCam",
+  "method": "onRightClick",
+  "event": "RightClickMouseEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/FreeCam.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "FreeCam",
+  "method": "onMoveInput",
+  "event": "MoveInputEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/FreeCam.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "FreeCam",
+  "method": "onUpdate",
+  "event": "UpdateEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/FreeCam.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "FreeCam",
+  "method": "onRender3D",
+  "event": "Render3DEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/FullBright.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "FullBright",
+  "method": "onTick",
+  "event": "TickEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/GhostTeammates.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "GhostTeammates",
+  "method": "onRenderLiving",
+  "event": "RenderLivingEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/HighLight.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "HighLight",
+  "method": "onRender3D",
+  "event": "Render3DEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/HologramFixer.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "HologramFixer",
+  "method": "onPacket",
+  "event": "PacketEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/HUD.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "HUD",
+  "method": "onPacket",
+  "event": "PacketEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/HUD.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "HUD",
+  "method": "onRender2D",
+  "event": "Render2DEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/JumpCircles.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "JumpCircles",
+  "method": "onUpdate",
+  "event": "UpdateEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/JumpCircles.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "JumpCircles",
+  "method": "onRender3D",
+  "event": "Render3DEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/KillEffect.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "KillEffect",
+  "method": "onAttack",
+  "event": "AttackEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/KillEffect.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "KillEffect",
+  "method": "onUpdate",
+  "event": "UpdateEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/LastMobWarning.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "LastMobWarning",
+  "method": "onRender3D",
+  "event": "Render3DEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/MotionCamera.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "MotionCamera",
+  "method": "onUpdate",
+  "event": "UpdateEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/NameTags.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "NameTags",
+  "method": "onTick",
+  "event": "TickEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/NameTags.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "NameTags",
+  "method": "onEntityJoinWorld",
+  "event": "EntityJoinWorldEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/NameTags.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "NameTags",
+  "method": "onPacket",
+  "event": "PacketEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/NameTags.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "NameTags",
+  "method": "onRender",
+  "event": "Render3DEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/PerspectiveFollowing.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "PerspectiveFollowing",
+  "method": "onUpdate",
+  "event": "UpdateEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/Radar.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "Radar",
+  "method": "onRender",
+  "event": "Render2DEvent",
+  "priority": "LOWEST"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/Rage.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "Rage",
+  "method": "onUpdate",
+  "event": "UpdateEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/Rage.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "Rage",
+  "method": "onMove",
+  "event": "MoveInputEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/TargetMarker.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "TargetMarker",
+  "method": "onRender3D",
+  "event": "Render3DEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/VisualAntiAim.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "VisualAntiAim",
+  "method": "onUpdate",
+  "event": "UpdateEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/module/modules/VisualAntiAim.java",
+  "package": "zomrat.clientother.module.modules",
+  "class": "VisualAntiAim",
+  "method": "onRenderLiving",
+  "event": "RenderLivingEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/zombies/engine/ZombiesDetectionEngine.java",
+  "package": "zomrat.clientother.zombies.engine",
+  "class": "ZombiesDetectionEngine",
+  "method": "onRender3D",
+  "event": "Render3DEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/zombies/engine/ZombiesDetectionEngine.java",
+  "package": "zomrat.clientother.zombies.engine",
+  "class": "ZombiesDetectionEngine",
+  "method": "onPacket",
+  "event": "PacketEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientother/zombies/engine/ZombiesDetectionEngine.java",
+  "package": "zomrat.clientother.zombies.engine",
+  "class": "ZombiesDetectionEngine",
+  "method": "onTick",
+  "event": "TickEvent",
+  "priority": "NORMAL"
+ },
+ {
+  "file": "zomrat/clientvisual/ui/nlmenu/WatermarkRenderer.java",
+  "package": "zomrat.clientvisual.ui.nlmenu",
+  "class": "WatermarkRenderer",
+  "method": "onRender2D",
+  "event": "Render2DEvent",
+  "priority": "NORMAL"
+ }
+]

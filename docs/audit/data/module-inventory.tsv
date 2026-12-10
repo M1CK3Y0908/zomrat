@@ -1,0 +1,40 @@
+class	moduleName	defaultOn	hidden	loc	props	handlers	events	scanSites	file
+AiAssistant	AiAssistant	False	False	13	1	0		0	AiAssistant.java
+Ambience	Ambience	False	False	96	3	3	PacketEvent,Render3DEvent,UpdateEvent	0	Ambience.java
+AutoRevive	AutoRevive	False	False	111	0	1	UpdateEvent	1	AutoRevive.java
+BabyZombieWarning	BabyZombieWarning	True	False	229	0	1	Render3DEvent	1	BabyZombieWarning.java
+BreadCrumbs	BreadCrumbs	False	False	113	2	2	Render3DEvent,UpdateEvent	0	BreadCrumbs.java
+BulletTrails	BulletTrails	False	False	365	3	2	Render3DEvent,UpdateEvent	0	BulletTrails.java
+Chams	Chams	False	False	175	11	1	RenderLivingEvent	0	Chams.java
+ChatBypass	ChatBypass	False	False	119	1	0		0	ChatBypass.java
+ClientTheme	ClientTheme	True	True	100	12	0		0	ClientTheme.java
+Crosshair	Crosshair	False	False	118	8	2	AttackEvent,Render2DEvent	0	Crosshair.java
+DownedESP	DownedESP	False	False	77	0	1	Render3DEvent	1	DownedESP.java
+DroppedPowerUpESP	DroppedPowerUpESP	True	False	236	2	3	PacketEvent,Render3DEvent,TickEvent	1	DroppedPowerUpESP.java
+ESP	ESP	False	False	453	2	3	Render2DEvent,Render3DEvent,ResizeEvent	2	ESP.java
+FlameTrail	FlameTrail	False	False	46	3	1	UpdateEvent	0	FlameTrail.java
+FreeCam	FreeCam	False	False	571	6	6	LeftClickMouseEvent,LoadWorldEvent,MoveInputEvent,Render3DEvent,RightClickMouseEvent,UpdateEvent	0	FreeCam.java
+FreeLook	FreeLook	False	False	59	2	0		0	FreeLook.java
+FullBright	Fullbright	True	True	135	1	1	TickEvent	0	FullBright.java
+GhostTeammates	GhostTeammates	False	False	35	1	1	RenderLivingEvent	0	GhostTeammates.java
+GuiModule	ClickGUI	False	False	49	0	0		0	GuiModule.java
+HighLight	HighLight	False	False	136	6	1	Render3DEvent	0	HighLight.java
+HologramFixer	HologramFixer	True	False	63	2	1	PacketEvent	0	HologramFixer.java
+HUD	HUD	True	True	3039	43	2	PacketEvent,Render2DEvent	0	HUD.java
+HurtColor	HurtColor	False	False	34	3	0		0	HurtColor.java
+ItemPhysics	ItemPhysics	False	False	13	1	0		0	ItemPhysics.java
+JumpCircles	JumpCircles	False	False	124	3	2	Render3DEvent,UpdateEvent	0	JumpCircles.java
+KillEffect	KillEffect	False	False	81	4	2	AttackEvent,UpdateEvent	1	KillEffect.java
+LastMobWarning	LastMobWarning	True	False	116	2	1	Render3DEvent	0	LastMobWarning.java
+MotionCamera	MotionCamera	False	False	86	2	1	UpdateEvent	0	MotionCamera.java
+NameHider	NameHider	False	False	125	2	0		0	NameHider.java
+NameTags	NameTags	False	False	915	5	4	EntityJoinWorldEvent,PacketEvent,Render3DEvent,TickEvent	0	NameTags.java
+NoHurtCam	NoHurtCam	False	True	25	1	0		0	NoHurtCam.java
+PerspectiveFollowing	PerspectiveFollowing	False	False	47	1	1	UpdateEvent	0	PerspectiveFollowing.java
+Radar	Radar	False	False	485	14	1	Render2DEvent	0	Radar.java
+Rage	Rage	False	False	1906	86	2	MoveInputEvent,UpdateEvent	1	Rage.java
+SkinLayers3D	SkinLayers3D	True	False	60	10	0		1	SkinLayers3D.java
+TargetMarker	TargetMarker	False	False	114	4	1	Render3DEvent	0	TargetMarker.java
+ViewClip	ViewClip	False	False	53	0	0		0	ViewClip.java
+ViewModel	ViewModel	False	False	25	10	0		0	ViewModel.java
+VisualAntiAim	VisualAntiAim	False	False	166	7	2	RenderLivingEvent,UpdateEvent	0	VisualAntiAim.java

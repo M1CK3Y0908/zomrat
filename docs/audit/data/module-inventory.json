@@ -1,0 +1,2096 @@
+[
+ {
+  "class": "AiAssistant",
+  "file": "AiAssistant.java",
+  "loc": 13,
+  "module_name": "AiAssistant",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 1,
+  "properties": [
+   {
+    "field": "gameContext",
+    "type": "BooleanProperty",
+    "key": "GameContext"
+   }
+  ],
+  "handlers": [],
+  "scan_sites": 0
+ },
+ {
+  "class": "Ambience",
+  "file": "Ambience.java",
+  "loc": 96,
+  "module_name": "Ambience",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 3,
+  "properties": [
+   {
+    "field": "timeMode",
+    "type": "ModeProperty",
+    "key": "Time"
+   },
+   {
+    "field": "customTime",
+    "type": "IntProperty",
+    "key": "CustomTime"
+   },
+   {
+    "field": "weather",
+    "type": "ModeProperty",
+    "key": "Weather"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onPacket",
+    "event": "PacketEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onUpdate",
+    "event": "UpdateEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onRender3D",
+    "event": "Render3DEvent"
+   }
+  ],
+  "scan_sites": 0
+ },
+ {
+  "class": "AutoRevive",
+  "file": "AutoRevive.java",
+  "loc": 111,
+  "module_name": "AutoRevive",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 0,
+  "properties": [],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onUpdate",
+    "event": "UpdateEvent"
+   }
+  ],
+  "scan_sites": 1
+ },
+ {
+  "class": "BabyZombieWarning",
+  "file": "BabyZombieWarning.java",
+  "loc": 229,
+  "module_name": "BabyZombieWarning",
+  "default_enabled": true,
+  "default_hidden": false,
+  "property_count": 0,
+  "properties": [],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onRender3D",
+    "event": "Render3DEvent"
+   }
+  ],
+  "scan_sites": 1
+ },
+ {
+  "class": "BreadCrumbs",
+  "file": "BreadCrumbs.java",
+  "loc": 113,
+  "module_name": "BreadCrumbs",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 2,
+  "properties": [
+   {
+    "field": "fadeTime",
+    "type": "FloatProperty",
+    "key": "FadeTime"
+   },
+   {
+    "field": "lineWidth",
+    "type": "FloatProperty",
+    "key": "Thickness"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onUpdate",
+    "event": "UpdateEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onRender3D",
+    "event": "Render3DEvent"
+   }
+  ],
+  "scan_sites": 0
+ },
+ {
+  "class": "BulletTrails",
+  "file": "BulletTrails.java",
+  "loc": 365,
+  "module_name": "BulletTrails",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 3,
+  "properties": [
+   {
+    "field": "fadeTime",
+    "type": "FloatProperty",
+    "key": "FadeTime(s)"
+   },
+   {
+    "field": "thickness",
+    "type": "FloatProperty",
+    "key": "Thickness"
+   },
+   {
+    "field": "glow",
+    "type": "BooleanProperty",
+    "key": "Glow"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onUpdate",
+    "event": "UpdateEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onRender3D",
+    "event": "Render3DEvent"
+   }
+  ],
+  "scan_sites": 0
+ },
+ {
+  "class": "Chams",
+  "file": "Chams.java",
+  "loc": 175,
+  "module_name": "Chams",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 11,
+  "properties": [
+   {
+    "field": "players",
+    "type": "BooleanProperty",
+    "key": "players"
+   },
+   {
+    "field": "friends",
+    "type": "BooleanProperty",
+    "key": "friends"
+   },
+   {
+    "field": "enemiess",
+    "type": "BooleanProperty",
+    "key": "enemies"
+   },
+   {
+    "field": "bosses",
+    "type": "BooleanProperty",
+    "key": "bosses"
+   },
+   {
+    "field": "mobs",
+    "type": "BooleanProperty",
+    "key": "mobs"
+   },
+   {
+    "field": "creepers",
+    "type": "BooleanProperty",
+    "key": "creepers"
+   },
+   {
+    "field": "enderman",
+    "type": "BooleanProperty",
+    "key": "endermen"
+   },
+   {
+    "field": "blaze",
+    "type": "BooleanProperty",
+    "key": "blazes"
+   },
+   {
+    "field": "animals",
+    "type": "BooleanProperty",
+    "key": "animals"
+   },
+   {
+    "field": "self",
+    "type": "BooleanProperty",
+    "key": "self"
+   },
+   {
+    "field": "bots",
+    "type": "BooleanProperty",
+    "key": "bots"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onRenderLiving",
+    "event": "RenderLivingEvent"
+   }
+  ],
+  "scan_sites": 0
+ },
+ {
+  "class": "ChatBypass",
+  "file": "ChatBypass.java",
+  "loc": 119,
+  "module_name": "ChatBypass",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 1,
+  "properties": [
+   {
+    "field": "filterKnownWords",
+    "type": "BooleanProperty",
+    "key": "Only Known Words"
+   }
+  ],
+  "handlers": [],
+  "scan_sites": 0
+ },
+ {
+  "class": "ClientTheme",
+  "file": "ClientTheme.java",
+  "loc": 100,
+  "module_name": "ClientTheme",
+  "default_enabled": true,
+  "default_hidden": true,
+  "property_count": 12,
+  "properties": [
+   {
+    "field": "colorMode",
+    "type": "ModeProperty",
+    "key": "Color Mode"
+   },
+   {
+    "field": "fontMode",
+    "type": "ModeProperty",
+    "key": "Font"
+   },
+   {
+    "field": "languageMode",
+    "type": "ModeProperty",
+    "key": "Language"
+   },
+   {
+    "field": "colorSpeed",
+    "type": "FloatProperty",
+    "key": "Color Speed"
+   },
+   {
+    "field": "colorSaturation",
+    "type": "PercentProperty",
+    "key": "Color Saturation"
+   },
+   {
+    "field": "colorBrightness",
+    "type": "PercentProperty",
+    "key": "Color Brightness"
+   },
+   {
+    "field": "color",
+    "type": "ColorProperty",
+    "key": "Single Color"
+   },
+   {
+    "field": "custom1",
+    "type": "ColorProperty",
+    "key": "Custom Color 1"
+   },
+   {
+    "field": "custom2",
+    "type": "ColorProperty",
+    "key": "Custom Color 2"
+   },
+   {
+    "field": "custom3",
+    "type": "ColorProperty",
+    "key": "Custom Color 3"
+   },
+   {
+    "field": "showAnnouncement",
+    "type": "BooleanProperty",
+    "key": "Show Announcement"
+   },
+   {
+    "field": "showTooltips",
+    "type": "BooleanProperty",
+    "key": "Show Tooltips"
+   }
+  ],
+  "handlers": [],
+  "scan_sites": 0
+ },
+ {
+  "class": "Crosshair",
+  "file": "Crosshair.java",
+  "loc": 118,
+  "module_name": "Crosshair",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 8,
+  "properties": [
+   {
+    "field": "length",
+    "type": "FloatProperty",
+    "key": "Length"
+   },
+   {
+    "field": "thickness",
+    "type": "FloatProperty",
+    "key": "Thickness"
+   },
+   {
+    "field": "gap",
+    "type": "FloatProperty",
+    "key": "Gap"
+   },
+   {
+    "field": "centerDot",
+    "type": "BooleanProperty",
+    "key": "CenterDot"
+   },
+   {
+    "field": "dynamicSpread",
+    "type": "BooleanProperty",
+    "key": "DynamicSpread"
+   },
+   {
+    "field": "hitMarker",
+    "type": "BooleanProperty",
+    "key": "HitMarker"
+   },
+   {
+    "field": "useTheme",
+    "type": "BooleanProperty",
+    "key": "UseTheme"
+   },
+   {
+    "field": "color",
+    "type": "ColorProperty",
+    "key": "Color"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onAttack",
+    "event": "AttackEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onRender2D",
+    "event": "Render2DEvent"
+   }
+  ],
+  "scan_sites": 0
+ },
+ {
+  "class": "DownedESP",
+  "file": "DownedESP.java",
+  "loc": 77,
+  "module_name": "DownedESP",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 0,
+  "properties": [],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onRender",
+    "event": "Render3DEvent"
+   }
+  ],
+  "scan_sites": 1
+ },
+ {
+  "class": "DroppedPowerUpESP",
+  "file": "DroppedPowerUpESP.java",
+  "loc": 236,
+  "module_name": "DroppedPowerUpESP",
+  "default_enabled": true,
+  "default_hidden": false,
+  "property_count": 2,
+  "properties": [
+   {
+    "field": "throughWalls",
+    "type": "BooleanProperty",
+    "key": "Through Walls"
+   },
+   {
+    "field": "scale",
+    "type": "FloatProperty",
+    "key": "Scale"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onTick",
+    "event": "TickEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onPacket",
+    "event": "PacketEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onRender3D",
+    "event": "Render3DEvent"
+   }
+  ],
+  "scan_sites": 1
+ },
+ {
+  "class": "ESP",
+  "file": "ESP.java",
+  "loc": 453,
+  "module_name": "ESP",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 2,
+  "properties": [
+   {
+    "field": "mode",
+    "type": "ModeProperty",
+    "key": "mode"
+   },
+   {
+    "field": "healthBar",
+    "type": "ModeProperty",
+    "key": "health-bar"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onResize",
+    "event": "ResizeEvent"
+   },
+   {
+    "prio": "HIGH",
+    "method": "onRender",
+    "event": "Render2DEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onRender",
+    "event": "Render3DEvent"
+   }
+  ],
+  "scan_sites": 2
+ },
+ {
+  "class": "FlameTrail",
+  "file": "FlameTrail.java",
+  "loc": 46,
+  "module_name": "FlameTrail",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 3,
+  "properties": [
+   {
+    "field": "distance",
+    "type": "FloatProperty",
+    "key": "distance"
+   },
+   {
+    "field": "amount",
+    "type": "FloatProperty",
+    "key": "amount"
+   },
+   {
+    "field": "movingOnly",
+    "type": "BooleanProperty",
+    "key": "moving-only"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onUpdate",
+    "event": "UpdateEvent"
+   }
+  ],
+  "scan_sites": 0
+ },
+ {
+  "class": "FreeCam",
+  "file": "FreeCam.java",
+  "loc": 571,
+  "module_name": "FreeCam",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 6,
+  "properties": [
+   {
+    "field": "speed",
+    "type": "FloatProperty",
+    "key": "Speed"
+   },
+   {
+    "field": "fastMultiplier",
+    "type": "FloatProperty",
+    "key": "Fast Multiplier"
+   },
+   {
+    "field": "smoothInertia",
+    "type": "BooleanProperty",
+    "key": "Smooth Inertia"
+   },
+   {
+    "field": "flight3D",
+    "type": "BooleanProperty",
+    "key": "3D Flight"
+   },
+   {
+    "field": "showTracer",
+    "type": "BooleanProperty",
+    "key": "Show Tracer"
+   },
+   {
+    "field": "showBodyOutline",
+    "type": "BooleanProperty",
+    "key": "Body Outline"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onLoadWorld",
+    "event": "LoadWorldEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onLeftClick",
+    "event": "LeftClickMouseEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onRightClick",
+    "event": "RightClickMouseEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onMoveInput",
+    "event": "MoveInputEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onUpdate",
+    "event": "UpdateEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onRender3D",
+    "event": "Render3DEvent"
+   }
+  ],
+  "scan_sites": 0
+ },
+ {
+  "class": "FreeLook",
+  "file": "FreeLook.java",
+  "loc": 59,
+  "module_name": "FreeLook",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 2,
+  "properties": [
+   {
+    "field": "autoF5",
+    "type": "BooleanProperty",
+    "key": "AutoF5"
+   },
+   {
+    "field": "invert",
+    "type": "BooleanProperty",
+    "key": "Invert"
+   }
+  ],
+  "handlers": [],
+  "scan_sites": 0
+ },
+ {
+  "class": "FullBright",
+  "file": "FullBright.java",
+  "loc": 135,
+  "module_name": "Fullbright",
+  "default_enabled": true,
+  "default_hidden": true,
+  "property_count": 1,
+  "properties": [
+   {
+    "field": "mode",
+    "type": "ModeProperty",
+    "key": "mode"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onTick",
+    "event": "TickEvent"
+   }
+  ],
+  "scan_sites": 0
+ },
+ {
+  "class": "GhostTeammates",
+  "file": "GhostTeammates.java",
+  "loc": 35,
+  "module_name": "GhostTeammates",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 1,
+  "properties": [
+   {
+    "field": "distance",
+    "type": "FloatProperty",
+    "key": "Distance"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onRenderLiving",
+    "event": "RenderLivingEvent"
+   }
+  ],
+  "scan_sites": 0
+ },
+ {
+  "class": "GuiModule",
+  "file": "GuiModule.java",
+  "loc": 49,
+  "module_name": "ClickGUI",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 0,
+  "properties": [],
+  "handlers": [],
+  "scan_sites": 0
+ },
+ {
+  "class": "HUD",
+  "file": "HUD.java",
+  "loc": 3039,
+  "module_name": "HUD",
+  "default_enabled": true,
+  "default_hidden": true,
+  "property_count": 43,
+  "properties": [
+   {
+    "field": "hudAnimations",
+    "type": "BooleanProperty",
+    "key": "Animations"
+   },
+   {
+    "field": "showRage",
+    "type": "BooleanProperty",
+    "key": "Rage Indicator"
+   },
+   {
+    "field": "goldShowText",
+    "type": "BooleanProperty",
+    "key": "Gold Show Text"
+   },
+   {
+    "field": "rbShowSwap",
+    "type": "BooleanProperty",
+    "key": "Rage Swap"
+   },
+   {
+    "field": "rbShowSilentAim",
+    "type": "BooleanProperty",
+    "key": "Rage SilentAim"
+   },
+   {
+    "field": "ziShowRound",
+    "type": "BooleanProperty",
+    "key": "Show Round"
+   },
+   {
+    "field": "ziShowZombiesLeft",
+    "type": "BooleanProperty",
+    "key": "Show Zombies Left"
+   },
+   {
+    "field": "ziShowDifficulty",
+    "type": "BooleanProperty",
+    "key": "Show Difficulty"
+   },
+   {
+    "field": "ziShowArea",
+    "type": "BooleanProperty",
+    "key": "Show Area"
+   },
+   {
+    "field": "thShowName",
+    "type": "BooleanProperty",
+    "key": "TargetHUD Name"
+   },
+   {
+    "field": "thShowHPText",
+    "type": "BooleanProperty",
+    "key": "TargetHUD HP Text"
+   },
+   {
+    "field": "thShowHPBar",
+    "type": "BooleanProperty",
+    "key": "TargetHUD HP Bar"
+   },
+   {
+    "field": "puShowName",
+    "type": "BooleanProperty",
+    "key": "Power-Up Name"
+   },
+   {
+    "field": "puShowTime",
+    "type": "BooleanProperty",
+    "key": "Power-Up Time"
+   },
+   {
+    "field": "showGold",
+    "type": "BooleanProperty",
+    "key": "Gold Indicator"
+   },
+   {
+    "field": "showZombiesInfo",
+    "type": "BooleanProperty",
+    "key": "Zombies Info"
+   },
+   {
+    "field": "showSpawnTimes",
+    "type": "BooleanProperty",
+    "key": "Spawn Times"
+   },
+   {
+    "field": "showAlienSpawnOrder",
+    "type": "BooleanProperty",
+    "key": "Alien Spawn Order"
+   },
+   {
+    "field": "showSpeedrunTimer",
+    "type": "BooleanProperty",
+    "key": "Speedrun Timer"
+   },
+   {
+    "field": "showDPS",
+    "type": "BooleanProperty",
+    "key": "DPS Counter"
+   },
+   {
+    "field": "showTargetHUD",
+    "type": "BooleanProperty",
+    "key": "TargetHUD"
+   },
+   {
+    "field": "showWatermark",
+    "type": "BooleanProperty",
+    "key": "Watermark"
+   },
+   {
+    "field": "showPowerUp",
+    "type": "BooleanProperty",
+    "key": "Power-Up Indicator"
+   },
+   {
+    "field": "rageX",
+    "type": "IntProperty",
+    "key": "Rage X"
+   },
+   {
+    "field": "rageY",
+    "type": "IntProperty",
+    "key": "Rage Y"
+   },
+   {
+    "field": "goldX",
+    "type": "IntProperty",
+    "key": "Gold X"
+   },
+   {
+    "field": "goldY",
+    "type": "IntProperty",
+    "key": "Gold Y"
+   },
+   {
+    "field": "zombiesInfoX",
+    "type": "IntProperty",
+    "key": "Zombies Info X"
+   },
+   {
+    "field": "zombiesInfoY",
+    "type": "IntProperty",
+    "key": "Zombies Info Y"
+   },
+   {
+    "field": "spawnTimesX",
+    "type": "IntProperty",
+    "key": "Spawn Times X"
+   },
+   {
+    "field": "spawnTimesY",
+    "type": "IntProperty",
+    "key": "Spawn Times Y"
+   },
+   {
+    "field": "alienSpawnOrderX",
+    "type": "IntProperty",
+    "key": "Alien Spawn Order X"
+   },
+   {
+    "field": "alienSpawnOrderY",
+    "type": "IntProperty",
+    "key": "Alien Spawn Order Y"
+   },
+   {
+    "field": "speedrunTimerX",
+    "type": "IntProperty",
+    "key": "Speedrun Timer X"
+   },
+   {
+    "field": "speedrunTimerY",
+    "type": "IntProperty",
+    "key": "Speedrun Timer Y"
+   },
+   {
+    "field": "dpsX",
+    "type": "IntProperty",
+    "key": "DPS X"
+   },
+   {
+    "field": "dpsY",
+    "type": "IntProperty",
+    "key": "DPS Y"
+   },
+   {
+    "field": "targetHUDX",
+    "type": "IntProperty",
+    "key": "TargetHUD X"
+   },
+   {
+    "field": "targetHUDY",
+    "type": "IntProperty",
+    "key": "TargetHUD Y"
+   },
+   {
+    "field": "watermarkX",
+    "type": "IntProperty",
+    "key": "Watermark X"
+   },
+   {
+    "field": "watermarkY",
+    "type": "IntProperty",
+    "key": "Watermark Y"
+   },
+   {
+    "field": "powerUpX",
+    "type": "IntProperty",
+    "key": "Power-Up X"
+   },
+   {
+    "field": "powerUpY",
+    "type": "IntProperty",
+    "key": "Power-Up Y"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onPacket",
+    "event": "PacketEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onRender2D",
+    "event": "Render2DEvent"
+   }
+  ],
+  "scan_sites": 0
+ },
+ {
+  "class": "HighLight",
+  "file": "HighLight.java",
+  "loc": 136,
+  "module_name": "HighLight",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 6,
+  "properties": [
+   {
+    "field": "depth",
+    "type": "BooleanProperty",
+    "key": "Depth"
+   },
+   {
+    "field": "fill",
+    "type": "BooleanProperty",
+    "key": "Fill"
+   },
+   {
+    "field": "outline",
+    "type": "BooleanProperty",
+    "key": "Outline"
+   },
+   {
+    "field": "fillAlpha",
+    "type": "PercentProperty",
+    "key": "FillAlpha"
+   },
+   {
+    "field": "useTheme",
+    "type": "BooleanProperty",
+    "key": "UseTheme"
+   },
+   {
+    "field": "customColor",
+    "type": "ColorProperty",
+    "key": "Color"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onRender3D",
+    "event": "Render3DEvent"
+   }
+  ],
+  "scan_sites": 0
+ },
+ {
+  "class": "HologramFixer",
+  "file": "HologramFixer.java",
+  "loc": 63,
+  "module_name": "HologramFixer",
+  "default_enabled": true,
+  "default_hidden": false,
+  "property_count": 2,
+  "properties": [
+   {
+    "field": "onlyInZombies",
+    "type": "BooleanProperty",
+    "key": "Only in Zombies"
+   },
+   {
+    "field": "excludeSword",
+    "type": "BooleanProperty",
+    "key": "Exclude Sword"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onPacket",
+    "event": "PacketEvent"
+   }
+  ],
+  "scan_sites": 0
+ },
+ {
+  "class": "HurtColor",
+  "file": "HurtColor.java",
+  "loc": 34,
+  "module_name": "HurtColor",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 3,
+  "properties": [
+   {
+    "field": "useTheme",
+    "type": "BooleanProperty",
+    "key": "UseThemeColor"
+   },
+   {
+    "field": "customColor",
+    "type": "ColorProperty",
+    "key": "CustomColor"
+   },
+   {
+    "field": "alpha",
+    "type": "PercentProperty",
+    "key": "Alpha"
+   }
+  ],
+  "handlers": [],
+  "scan_sites": 0
+ },
+ {
+  "class": "ItemPhysics",
+  "file": "ItemPhysics.java",
+  "loc": 13,
+  "module_name": "ItemPhysics",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 1,
+  "properties": [
+   {
+    "field": "rotateSpeed",
+    "type": "FloatProperty",
+    "key": "RotateSpeed"
+   }
+  ],
+  "handlers": [],
+  "scan_sites": 0
+ },
+ {
+  "class": "JumpCircles",
+  "file": "JumpCircles.java",
+  "loc": 124,
+  "module_name": "JumpCircles",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 3,
+  "properties": [
+   {
+    "field": "maxRadius",
+    "type": "FloatProperty",
+    "key": "MaxRadius"
+   },
+   {
+    "field": "speed",
+    "type": "FloatProperty",
+    "key": "Speed"
+   },
+   {
+    "field": "lineWidth",
+    "type": "FloatProperty",
+    "key": "LineWidth"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onUpdate",
+    "event": "UpdateEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onRender3D",
+    "event": "Render3DEvent"
+   }
+  ],
+  "scan_sites": 0
+ },
+ {
+  "class": "KillEffect",
+  "file": "KillEffect.java",
+  "loc": 81,
+  "module_name": "KillEffect",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 4,
+  "properties": [
+   {
+    "field": "lightning",
+    "type": "BooleanProperty",
+    "key": "Lightning"
+   },
+   {
+    "field": "explosion",
+    "type": "BooleanProperty",
+    "key": "Explosion"
+   },
+   {
+    "field": "blood",
+    "type": "BooleanProperty",
+    "key": "Blood"
+   },
+   {
+    "field": "sound",
+    "type": "BooleanProperty",
+    "key": "Sound"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onAttack",
+    "event": "AttackEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onUpdate",
+    "event": "UpdateEvent"
+   }
+  ],
+  "scan_sites": 1
+ },
+ {
+  "class": "LastMobWarning",
+  "file": "LastMobWarning.java",
+  "loc": 116,
+  "module_name": "LastMobWarning",
+  "default_enabled": true,
+  "default_hidden": false,
+  "property_count": 2,
+  "properties": [
+   {
+    "field": "throughWalls",
+    "type": "BooleanProperty",
+    "key": "Through Walls"
+   },
+   {
+    "field": "scale",
+    "type": "FloatProperty",
+    "key": "Scale"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onRender3D",
+    "event": "Render3DEvent"
+   }
+  ],
+  "scan_sites": 0
+ },
+ {
+  "class": "MotionCamera",
+  "file": "MotionCamera.java",
+  "loc": 86,
+  "module_name": "MotionCamera",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 2,
+  "properties": [
+   {
+    "field": "inertiaSpeed",
+    "type": "FloatProperty",
+    "key": "InertiaSpeed"
+   },
+   {
+    "field": "tiltFactor",
+    "type": "FloatProperty",
+    "key": "TiltFactor"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onUpdate",
+    "event": "UpdateEvent"
+   }
+  ],
+  "scan_sites": 0
+ },
+ {
+  "class": "NameHider",
+  "file": "NameHider.java",
+  "loc": 125,
+  "module_name": "NameHider",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 2,
+  "properties": [
+   {
+    "field": "fakeName",
+    "type": "TextProperty",
+    "key": "Fake Name"
+   },
+   {
+    "field": "hideAllNames",
+    "type": "BooleanProperty",
+    "key": "Hide All Names"
+   }
+  ],
+  "handlers": [],
+  "scan_sites": 0
+ },
+ {
+  "class": "NameTags",
+  "file": "NameTags.java",
+  "loc": 915,
+  "module_name": "NameTags",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 5,
+  "properties": [
+   {
+    "field": "scale",
+    "type": "FloatProperty",
+    "key": "Scale"
+   },
+   {
+    "field": "throughWalls",
+    "type": "BooleanProperty",
+    "key": "Through Walls"
+   },
+   {
+    "field": "powerupMob",
+    "type": "BooleanProperty",
+    "key": "Powerup Mob"
+   },
+   {
+    "field": "armor",
+    "type": "BooleanProperty",
+    "key": "Armor"
+   },
+   {
+    "field": "effects",
+    "type": "BooleanProperty",
+    "key": "Effects"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onTick",
+    "event": "TickEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onEntityJoinWorld",
+    "event": "EntityJoinWorldEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onPacket",
+    "event": "PacketEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onRender",
+    "event": "Render3DEvent"
+   }
+  ],
+  "scan_sites": 0
+ },
+ {
+  "class": "NoHurtCam",
+  "file": "NoHurtCam.java",
+  "loc": 25,
+  "module_name": "NoHurtCam",
+  "default_enabled": false,
+  "default_hidden": true,
+  "property_count": 1,
+  "properties": [
+   {
+    "field": "multiplier",
+    "type": "PercentProperty",
+    "key": "multiplier"
+   }
+  ],
+  "handlers": [],
+  "scan_sites": 0
+ },
+ {
+  "class": "PerspectiveFollowing",
+  "file": "PerspectiveFollowing.java",
+  "loc": 47,
+  "module_name": "PerspectiveFollowing",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 1,
+  "properties": [
+   {
+    "field": "level",
+    "type": "FloatProperty",
+    "key": "multiplier"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onUpdate",
+    "event": "UpdateEvent"
+   }
+  ],
+  "scan_sites": 0
+ },
+ {
+  "class": "Radar",
+  "file": "Radar.java",
+  "loc": 485,
+  "module_name": "Radar",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 14,
+  "properties": [
+   {
+    "field": "colorMode",
+    "type": "ModeProperty",
+    "key": "color"
+   },
+   {
+    "field": "position",
+    "type": "IntProperty",
+    "key": "position"
+   },
+   {
+    "field": "offsetX",
+    "type": "IntProperty",
+    "key": "offset-x"
+   },
+   {
+    "field": "offsetY",
+    "type": "IntProperty",
+    "key": "offset-y"
+   },
+   {
+    "field": "radarRadius",
+    "type": "IntProperty",
+    "key": "radar-radius"
+   },
+   {
+    "field": "dotRadius",
+    "type": "FloatProperty",
+    "key": "dot-radius"
+   },
+   {
+    "field": "showPlayers",
+    "type": "BooleanProperty",
+    "key": "players"
+   },
+   {
+    "field": "showFriends",
+    "type": "BooleanProperty",
+    "key": "friends"
+   },
+   {
+    "field": "showEnemies",
+    "type": "BooleanProperty",
+    "key": "enemies"
+   },
+   {
+    "field": "showBots",
+    "type": "BooleanProperty",
+    "key": "bots"
+   },
+   {
+    "field": "showPVP",
+    "type": "BooleanProperty",
+    "key": "show-pvp"
+   },
+   {
+    "field": "fillColor",
+    "type": "ColorProperty",
+    "key": "fill-color"
+   },
+   {
+    "field": "outlineColor",
+    "type": "ColorProperty",
+    "key": "outline-color"
+   },
+   {
+    "field": "crossColor",
+    "type": "ColorProperty",
+    "key": "cross-color"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "LOWEST",
+    "method": "onRender",
+    "event": "Render2DEvent"
+   }
+  ],
+  "scan_sites": 0
+ },
+ {
+  "class": "Rage",
+  "file": "Rage.java",
+  "loc": 1906,
+  "module_name": "Rage",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 86,
+  "properties": [
+   {
+    "field": "silentAim",
+    "type": "BooleanProperty",
+    "key": "SilentAim"
+   },
+   {
+    "field": "autoFire",
+    "type": "BooleanProperty",
+    "key": "AutoFire"
+   },
+   {
+    "field": "forceFire",
+    "type": "BooleanProperty",
+    "key": "ForceFire"
+   },
+   {
+    "field": "fireDelay",
+    "type": "FloatProperty",
+    "key": "FireDelay(ms)"
+   },
+   {
+    "field": "swap",
+    "type": "BooleanProperty",
+    "key": "Swap"
+   },
+   {
+    "field": "predict",
+    "type": "BooleanProperty",
+    "key": "Prediction"
+   },
+   {
+    "field": "predictDelay",
+    "type": "FloatProperty",
+    "key": "PredictDelay(ms)"
+   },
+   {
+    "field": "saveOne",
+    "type": "BooleanProperty",
+    "key": "SaveOne"
+   },
+   {
+    "field": "wallCheck",
+    "type": "BooleanProperty",
+    "key": "WallCheck"
+   },
+   {
+    "field": "movementFix",
+    "type": "BooleanProperty",
+    "key": "MovementFix"
+   },
+   {
+    "field": "quadraticRandom",
+    "type": "BooleanProperty",
+    "key": "QuadraticRandom"
+   },
+   {
+    "field": "fov",
+    "type": "FloatProperty",
+    "key": "FOV"
+   },
+   {
+    "field": "priorityMode",
+    "type": "zomrat.clientother.property.properties.ModeProperty",
+    "key": "Priority"
+   },
+   {
+    "field": "aimJitter",
+    "type": "FloatProperty",
+    "key": "AimJitter"
+   },
+   {
+    "field": "humanized",
+    "type": "BooleanProperty",
+    "key": "Humanized"
+   },
+   {
+    "field": "swapSpeed",
+    "type": "FloatProperty",
+    "key": "SwapDelay(ms)"
+   },
+   {
+    "field": "defaultRange",
+    "type": "FloatProperty",
+    "key": "globalRange"
+   },
+   {
+    "field": "defaultSmooth",
+    "type": "FloatProperty",
+    "key": "globalSmooth"
+   },
+   {
+    "field": "defaultDelay",
+    "type": "FloatProperty",
+    "key": "globalDelay"
+   },
+   {
+    "field": "defaultAimPos",
+    "type": "zomrat.clientother.property.properties.ModeProperty",
+    "key": "globalHitbox"
+   },
+   {
+    "field": "defaultPredict",
+    "type": "BooleanProperty",
+    "key": "globalPrediction"
+   },
+   {
+    "field": "pistolRange",
+    "type": "FloatProperty",
+    "key": "pistolRange"
+   },
+   {
+    "field": "pistolSmooth",
+    "type": "FloatProperty",
+    "key": "pistolSmooth"
+   },
+   {
+    "field": "pistolDelay",
+    "type": "FloatProperty",
+    "key": "pistolDelay"
+   },
+   {
+    "field": "pistolAimPos",
+    "type": "zomrat.clientother.property.properties.ModeProperty",
+    "key": "pistolHitbox"
+   },
+   {
+    "field": "pistolPredict",
+    "type": "BooleanProperty",
+    "key": "pistolPrediction"
+   },
+   {
+    "field": "rifleRange",
+    "type": "FloatProperty",
+    "key": "rifleRange"
+   },
+   {
+    "field": "rifleSmooth",
+    "type": "FloatProperty",
+    "key": "rifleSmooth"
+   },
+   {
+    "field": "rifleDelay",
+    "type": "FloatProperty",
+    "key": "rifleDelay"
+   },
+   {
+    "field": "rifleAimPos",
+    "type": "zomrat.clientother.property.properties.ModeProperty",
+    "key": "rifleHitbox"
+   },
+   {
+    "field": "riflePredict",
+    "type": "BooleanProperty",
+    "key": "riflePrediction"
+   },
+   {
+    "field": "shotgunRange",
+    "type": "FloatProperty",
+    "key": "shotgunRange"
+   },
+   {
+    "field": "shotgunSmooth",
+    "type": "FloatProperty",
+    "key": "shotgunSmooth"
+   },
+   {
+    "field": "shotgunDelay",
+    "type": "FloatProperty",
+    "key": "shotgunDelay"
+   },
+   {
+    "field": "shotgunAimPos",
+    "type": "zomrat.clientother.property.properties.ModeProperty",
+    "key": "shotgunHitbox"
+   },
+   {
+    "field": "shotgunPredict",
+    "type": "BooleanProperty",
+    "key": "shotgunPrediction"
+   },
+   {
+    "field": "flameRange",
+    "type": "FloatProperty",
+    "key": "flameRange"
+   },
+   {
+    "field": "flameSmooth",
+    "type": "FloatProperty",
+    "key": "flameSmooth"
+   },
+   {
+    "field": "flameDelay",
+    "type": "FloatProperty",
+    "key": "flameDelay"
+   },
+   {
+    "field": "flameAimPos",
+    "type": "zomrat.clientother.property.properties.ModeProperty",
+    "key": "flameHitbox"
+   },
+   {
+    "field": "flamePredict",
+    "type": "BooleanProperty",
+    "key": "flamePrediction"
+   },
+   {
+    "field": "soakerRange",
+    "type": "FloatProperty",
+    "key": "soakerRange"
+   },
+   {
+    "field": "soakerSmooth",
+    "type": "FloatProperty",
+    "key": "soakerSmooth"
+   },
+   {
+    "field": "soakerDelay",
+    "type": "FloatProperty",
+    "key": "soakerDelay"
+   },
+   {
+    "field": "soakerAimPos",
+    "type": "zomrat.clientother.property.properties.ModeProperty",
+    "key": "soakerHitbox"
+   },
+   {
+    "field": "soakerPredict",
+    "type": "BooleanProperty",
+    "key": "soakerPrediction"
+   },
+   {
+    "field": "sniperRange",
+    "type": "FloatProperty",
+    "key": "sniperRange"
+   },
+   {
+    "field": "sniperSmooth",
+    "type": "FloatProperty",
+    "key": "sniperSmooth"
+   },
+   {
+    "field": "sniperDelay",
+    "type": "FloatProperty",
+    "key": "sniperDelay"
+   },
+   {
+    "field": "sniperAimPos",
+    "type": "zomrat.clientother.property.properties.ModeProperty",
+    "key": "sniperHitbox"
+   },
+   {
+    "field": "sniperPredict",
+    "type": "BooleanProperty",
+    "key": "sniperPrediction"
+   },
+   {
+    "field": "rocketRange",
+    "type": "FloatProperty",
+    "key": "rocketRange"
+   },
+   {
+    "field": "rocketSmooth",
+    "type": "FloatProperty",
+    "key": "rocketSmooth"
+   },
+   {
+    "field": "rocketDelay",
+    "type": "FloatProperty",
+    "key": "rocketDelay"
+   },
+   {
+    "field": "rocketAimPos",
+    "type": "zomrat.clientother.property.properties.ModeProperty",
+    "key": "rocketHitbox"
+   },
+   {
+    "field": "rocketPredict",
+    "type": "BooleanProperty",
+    "key": "rocketPrediction"
+   },
+   {
+    "field": "dartRange",
+    "type": "FloatProperty",
+    "key": "dartRange"
+   },
+   {
+    "field": "dartSmooth",
+    "type": "FloatProperty",
+    "key": "dartSmooth"
+   },
+   {
+    "field": "dartDelay",
+    "type": "FloatProperty",
+    "key": "dartDelay"
+   },
+   {
+    "field": "dartAimPos",
+    "type": "zomrat.clientother.property.properties.ModeProperty",
+    "key": "dartHitbox"
+   },
+   {
+    "field": "dartPredict",
+    "type": "BooleanProperty",
+    "key": "dartPrediction"
+   },
+   {
+    "field": "rainbowRange",
+    "type": "FloatProperty",
+    "key": "rainbowRange"
+   },
+   {
+    "field": "rainbowSmooth",
+    "type": "FloatProperty",
+    "key": "rainbowSmooth"
+   },
+   {
+    "field": "rainbowDelay",
+    "type": "FloatProperty",
+    "key": "rainbowDelay"
+   },
+   {
+    "field": "rainbowAimPos",
+    "type": "zomrat.clientother.property.properties.ModeProperty",
+    "key": "rainbowHitbox"
+   },
+   {
+    "field": "rainbowPredict",
+    "type": "BooleanProperty",
+    "key": "rainbowPrediction"
+   },
+   {
+    "field": "goldDiggerRange",
+    "type": "FloatProperty",
+    "key": "goldDiggerRange"
+   },
+   {
+    "field": "goldDiggerSmooth",
+    "type": "FloatProperty",
+    "key": "goldDiggerSmooth"
+   },
+   {
+    "field": "goldDiggerDelay",
+    "type": "FloatProperty",
+    "key": "goldDiggerDelay"
+   },
+   {
+    "field": "goldDiggerAimPos",
+    "type": "zomrat.clientother.property.properties.ModeProperty",
+    "key": "goldDiggerHitbox"
+   },
+   {
+    "field": "goldDiggerPredict",
+    "type": "BooleanProperty",
+    "key": "goldDiggerPrediction"
+   },
+   {
+    "field": "zapperRange",
+    "type": "FloatProperty",
+    "key": "zapperRange"
+   },
+   {
+    "field": "zapperSmooth",
+    "type": "FloatProperty",
+    "key": "zapperSmooth"
+   },
+   {
+    "field": "zapperDelay",
+    "type": "FloatProperty",
+    "key": "zapperDelay"
+   },
+   {
+    "field": "zapperAimPos",
+    "type": "zomrat.clientother.property.properties.ModeProperty",
+    "key": "zapperHitbox"
+   },
+   {
+    "field": "zapperPredict",
+    "type": "BooleanProperty",
+    "key": "zapperPrediction"
+   },
+   {
+    "field": "elderRange",
+    "type": "FloatProperty",
+    "key": "elderRange"
+   },
+   {
+    "field": "elderSmooth",
+    "type": "FloatProperty",
+    "key": "elderSmooth"
+   },
+   {
+    "field": "elderDelay",
+    "type": "FloatProperty",
+    "key": "elderDelay"
+   },
+   {
+    "field": "elderAimPos",
+    "type": "zomrat.clientother.property.properties.ModeProperty",
+    "key": "elderHitbox"
+   },
+   {
+    "field": "elderPredict",
+    "type": "BooleanProperty",
+    "key": "elderPrediction"
+   },
+   {
+    "field": "dbarrelRange",
+    "type": "FloatProperty",
+    "key": "dbarrelRange"
+   },
+   {
+    "field": "dbarrelSmooth",
+    "type": "FloatProperty",
+    "key": "dbarrelSmooth"
+   },
+   {
+    "field": "dbarrelDelay",
+    "type": "FloatProperty",
+    "key": "dbarrelDelay"
+   },
+   {
+    "field": "dbarrelAimPos",
+    "type": "zomrat.clientother.property.properties.ModeProperty",
+    "key": "dbarrelHitbox"
+   },
+   {
+    "field": "dbarrelPredict",
+    "type": "BooleanProperty",
+    "key": "dbarrelPrediction"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onUpdate",
+    "event": "UpdateEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onMove",
+    "event": "MoveInputEvent"
+   }
+  ],
+  "scan_sites": 1
+ },
+ {
+  "class": "SkinLayers3D",
+  "file": "SkinLayers3D.java",
+  "loc": 60,
+  "module_name": "SkinLayers3D",
+  "default_enabled": true,
+  "default_hidden": false,
+  "property_count": 10,
+  "properties": [
+   {
+    "field": "enableHat",
+    "type": "BooleanProperty",
+    "key": "Hat"
+   },
+   {
+    "field": "enableJacket",
+    "type": "BooleanProperty",
+    "key": "Jacket"
+   },
+   {
+    "field": "enableLeftSleeve",
+    "type": "BooleanProperty",
+    "key": "Left Sleeve"
+   },
+   {
+    "field": "enableRightSleeve",
+    "type": "BooleanProperty",
+    "key": "Right Sleeve"
+   },
+   {
+    "field": "enableLeftPants",
+    "type": "BooleanProperty",
+    "key": "Left Pants"
+   },
+   {
+    "field": "enableRightPants",
+    "type": "BooleanProperty",
+    "key": "Right Pants"
+   },
+   {
+    "field": "baseVoxelSize",
+    "type": "FloatProperty",
+    "key": "Voxel Size"
+   },
+   {
+    "field": "headVoxelSize",
+    "type": "FloatProperty",
+    "key": "Head Voxel"
+   },
+   {
+    "field": "bodyVoxelWidth",
+    "type": "FloatProperty",
+    "key": "Body Width"
+   },
+   {
+    "field": "renderDistanceLOD",
+    "type": "FloatProperty",
+    "key": "LOD Distance"
+   }
+  ],
+  "handlers": [],
+  "scan_sites": 1
+ },
+ {
+  "class": "TargetMarker",
+  "file": "TargetMarker.java",
+  "loc": 114,
+  "module_name": "TargetMarker",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 4,
+  "properties": [
+   {
+    "field": "radius",
+    "type": "FloatProperty",
+    "key": "Radius"
+   },
+   {
+    "field": "pillar",
+    "type": "BooleanProperty",
+    "key": "Pillar"
+   },
+   {
+    "field": "pillarHeight",
+    "type": "FloatProperty",
+    "key": "PillarHeight"
+   },
+   {
+    "field": "spinSpeed",
+    "type": "FloatProperty",
+    "key": "SpinSpeed"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onRender3D",
+    "event": "Render3DEvent"
+   }
+  ],
+  "scan_sites": 0
+ },
+ {
+  "class": "ViewClip",
+  "file": "ViewClip.java",
+  "loc": 53,
+  "module_name": "ViewClip",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 0,
+  "properties": [],
+  "handlers": [],
+  "scan_sites": 0
+ },
+ {
+  "class": "ViewModel",
+  "file": "ViewModel.java",
+  "loc": 25,
+  "module_name": "ViewModel",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 10,
+  "properties": [
+   {
+    "field": "posX",
+    "type": "FloatProperty",
+    "key": "PosX"
+   },
+   {
+    "field": "posY",
+    "type": "FloatProperty",
+    "key": "PosY"
+   },
+   {
+    "field": "posZ",
+    "type": "FloatProperty",
+    "key": "PosZ"
+   },
+   {
+    "field": "scaleX",
+    "type": "FloatProperty",
+    "key": "ScaleX"
+   },
+   {
+    "field": "scaleY",
+    "type": "FloatProperty",
+    "key": "ScaleY"
+   },
+   {
+    "field": "scaleZ",
+    "type": "FloatProperty",
+    "key": "ScaleZ"
+   },
+   {
+    "field": "rotX",
+    "type": "FloatProperty",
+    "key": "RotX"
+   },
+   {
+    "field": "rotY",
+    "type": "FloatProperty",
+    "key": "RotY"
+   },
+   {
+    "field": "rotZ",
+    "type": "FloatProperty",
+    "key": "RotZ"
+   },
+   {
+    "field": "swingSpeed",
+    "type": "FloatProperty",
+    "key": "SwingSpeed"
+   }
+  ],
+  "handlers": [],
+  "scan_sites": 0
+ },
+ {
+  "class": "VisualAntiAim",
+  "file": "VisualAntiAim.java",
+  "loc": 166,
+  "module_name": "VisualAntiAim",
+  "default_enabled": false,
+  "default_hidden": false,
+  "property_count": 7,
+  "properties": [
+   {
+    "field": "yawMode",
+    "type": "ModeProperty",
+    "key": "Yaw Mode"
+   },
+   {
+    "field": "pitchMode",
+    "type": "ModeProperty",
+    "key": "Pitch Mode"
+   },
+   {
+    "field": "spinSpeed",
+    "type": "FloatProperty",
+    "key": "Spin Speed"
+   },
+   {
+    "field": "jitterRange",
+    "type": "FloatProperty",
+    "key": "Jitter Range"
+   },
+   {
+    "field": "bodySync",
+    "type": "BooleanProperty",
+    "key": "Body Sync"
+   },
+   {
+    "field": "onlyThirdPerson",
+    "type": "BooleanProperty",
+    "key": "Only Third Person"
+   },
+   {
+    "field": "resetOnAttack",
+    "type": "BooleanProperty",
+    "key": "Reset On Attack"
+   }
+  ],
+  "handlers": [
+   {
+    "prio": "NORMAL",
+    "method": "onUpdate",
+    "event": "UpdateEvent"
+   },
+   {
+    "prio": "NORMAL",
+    "method": "onRenderLiving",
+    "event": "RenderLivingEvent"
+   }
+  ],
+  "scan_sites": 0
+ }
+]

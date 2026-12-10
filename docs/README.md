@@ -1,0 +1,60 @@
+# M1CK3Y Zombies
+
+Independent Minecraft Forge 1.8.9 client for Hypixel Zombies, derived from the existing
+Zomrat source tree (`F:\Projects\OpenArcadium`).
+
+## Status
+
+| Phase | State | Deliverable |
+|---|---|---|
+| 0 — Audit | **complete** | `docs/audit/` (13 documents + machine-generated data) |
+| 1 — Framework foundation | not started | — |
+| 2 — Event system | not started | — |
+| 3 — Game data pipeline | not started | — |
+| 4 — Rendering engine | not started | — |
+| 5 — Module migration | not started | — |
+| 6 — UI / HUD | not started | — |
+| 7 — Final decoupling | not started | — |
+| 8 — Final optimisation | not started | — |
+
+**No source file has been modified.** Phase 0 is read-only by design (spec §18). The source
+under audit is `F:\Projects\OpenArcadium`; this directory is the migration target.
+
+## Read in this order
+
+1. [`audit/00-executive-summary.md`](audit/00-executive-summary.md) — verdict, top findings, what in the brief is wrong.
+2. [`audit/12-migration-roadmap.md`](audit/12-migration-roadmap.md) — phases, dependencies, checkpoints.
+3. [`audit/13-findings.csv`](audit/13-findings.csv) — every finding, machine-readable.
+4. Then the subsystem deep-dives (`01`…`11`) as needed.
+
+## Documents
+
+| File | Contents |
+|---|---|
+| `audit/00-executive-summary.md` | Verdict, 12 headline findings, corrections to the brief, risk register |
+| `audit/01-source-inventory.md` | File/package/LOC inventory, module and mixin census |
+| `audit/02-package-dependencies.md` | Dependency edges, 5 cycles, layering violations, target layering |
+| `audit/03-build-and-environment.md` | Loom/Gradle/JDK facts, offline build proof, mixin plugin, NativeGuard anomaly |
+| `audit/04-event-system.md` | EventManager audit, dispatch cost model, new EventBus design, benchmark protocol |
+| `audit/05-module-framework.md` | Module/Property/ModuleManager/Config audit, 39-module inventory, migration classification |
+| `audit/06-mixin-layer.md` | 39-mixin table, invalid injectors, thread contexts, config mismatch |
+| `audit/07-render-pipeline.md` | Projection, frustum, ESP, framebuffers, blur, shaders |
+| `audit/08-zombies-engine.md` | Scheduling, detectors, preserved rule tables, confirmed defects |
+| `audit/09-thread-safety.md` | Netty boundary, data races, queue design, invariants |
+| `audit/10-external-integrations.md` | FisProxy, cosmetics, accounts, NativeGuard / auth |
+| `audit/11-performance-baseline.md` | Instrumentation design, benchmark scenarios, what could and could not be measured |
+| `audit/12-migration-roadmap.md` | Phased plan with dependencies and validation checkpoints |
+| `audit/13-findings.csv` | Structured findings register |
+| `CHANGELOG.md` | Migration changelog (spec §17.17) |
+| `audit/data/` | Raw scan output: package/boundary rollups, dependency edges, handler tables |
+
+## Reproducing the audit data
+
+```powershell
+$py = 'C:\Users\bilim\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe'
+& $py docs\tools\audit_scan.py      # inventory, package graph, external imports
+& $py docs\tools\event_scan.py      # 65 event handlers -> class/method/event/priority
+& $py docs\tools\module_scan.py     # 39 modules -> settings, handlers, scan sites
+```
+
+The scanners are read-only and resolve the source root as a constant at the top of each file.

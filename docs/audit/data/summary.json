@@ -1,0 +1,10 @@
+{
+ "source_root": "F:\\Projects\\OpenArcadium\\src\\main\\java",
+ "java_files": 314,
+ "total_loc": 38099,
+ "packages": 62,
+ "mixin_classes": 39,
+ "event_handler_methods": 65,
+ "event_handler_classes": 36,
+ "modules": 39
+}
