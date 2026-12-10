@@ -18,8 +18,8 @@ Zomrat source tree (`F:\Projects\OpenArcadium`).
 | 8 — Final optimisation | **tooling ready (profiler artifacts); benchmarks need in-game runs** | `docs/phase-8a-report.md` |
 
 Phase 0 was read-only. Phase 1 created the target project here and added
-`dev.m1ckey.zombies.**` (77 files) without changing legacy behaviour; the audited source remains
-untouched at `F:\Projects\OpenArcadium` as the permanent rollback baseline.
+`dev.m1ckey.zombies.**` — 73 framework files plus 17 headless suites — without changing legacy behaviour;
+the audited source remains untouched at `F:\Projects\OpenArcadium` as the permanent rollback baseline.
 
 ## Verification
 
