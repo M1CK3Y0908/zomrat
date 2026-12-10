@@ -9,7 +9,7 @@ Zomrat source tree (`F:\Projects\OpenArcadium`).
 |---|---|---|
 | 0 — Audit | **complete** | `docs/audit/` (13 documents + machine-generated data) |
 | 1 — Framework foundation | **complete (in-game check pending)** | `docs/phase-1-report.md` |
-| 2 — Event system | not started | — |
+| 2 — Event system | **complete (in-game check pending)** | `docs/phase-2-report.md` |
 | 3 — Game data pipeline | not started | — |
 | 4 — Rendering engine | not started | — |
 | 5 — Module migration | not started | — |

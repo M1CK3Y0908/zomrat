@@ -105,23 +105,17 @@ public abstract class Module {
 
 
     public void setEnabled(boolean enabled) {
-
         if (this.enabled != enabled) {
-
             this.enabled = enabled;
-
             if (enabled) {
-
+                // Phase 2: enabled modules are subscribed, disabled ones are not (audit finding M-1).
+                zomrat.clientmisc.event.EventManager.register(this);
                 this.onEnabled();
-
             } else {
-
+                zomrat.clientmisc.event.EventManager.unregister(this);
                 this.onDisabled();
-
             }
-
         }
-
     }
 
 

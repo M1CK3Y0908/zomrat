@@ -97,8 +97,61 @@ in-game validation before Phase 3 consumes the tracker.
 No module display name, setting name, default state, keybind, build file or auth gate was touched.
 `ClientInfo.NAME` exists but the user-visible "Zomrat" strings are left alone until Phase 7.
 
-## Phase 2 — Event migration, lifecycle and packet boundary (next)
+## Phase 2 — Event migration, lifecycle, packet boundary (2026-12-11)
 
-Dual-publish the five hot events, port handlers in three groups with an order/cancellation parity
-test, replace "register all 39 modules" with lifecycle subscriptions, and move packet-derived state
-off the Netty thread.
+### Behavioural fixes (deliberate, each documented)
+
+| Change | Finding | Evidence |
+|---|---|---|
+| `Module.setEnabled` now subscribes/unsubscribes modules; `Zomrat.init` registers only enabled modules | M-1 / E-1 | `LegacyLifecycleTest` 6/6 |
+| Delayed-packet flush moved from the Netty thread to the client tick; `processPacket` no longer reachable off-thread | F-18 / T-03 | call-site inspection §3 of the report |
+| ESP outline framebuffer allocated on demand and re-created on size mismatch (survives resize while disabled) | R-7 / R-8 | `ESP.java` |
+
+**Disabled modules no longer receive event callbacks.** This is the intended fix; the only handler
+that relied on running while disabled (`ESP.onResize`) is now unnecessary.
+
+### New code
+
+- `event/events/`: `Render2DEvent`, `Render3DEvent`, `TickEvent` (new-bus equivalents).
+- `core/bridge/LegacyEventPublisher`: dual-publishes 2D/3D/tick and enqueues packet signals; logs
+  counters every 600 ticks.
+- `net/`: `PacketDirection`, `PacketSignal` (immutable), `ClientThreadPacketQueue` (bounded FIFO,
+  refuses to apply off-thread).
+- `game/EntityTrackerService`: first consumer on the new bus; drains packets then captures entities.
+- `EventBus` rewritten: dispatch calls the precomputed handle inline (no adapter frame, no atomics,
+  no map lookup); `ClassValue` caches each event class's handle array.
+- Tests: `LegacyLifecycleTest`, `PacketQueueTest`, `BusParityBench` (+ `docs/tools/bench_parity.ps1`).
+
+### Measured (P2-1, isolated JVMs, 3 M iterations)
+
+| listeners | legacy | new |
+|---|---|---|
+| 1 | 14.2 ns | 34.4 ns |
+| 4 | 26.5 ns | 43.6 ns |
+| 8 | 39.0 ns | 57.0 ns |
+
+Per-listener slope is equal (3.23 vs 3.54 ns); the new bus has a fixed ~18 ns per dispatch
+≈ 360 ns/frame at the client's 20 dispatches/frame. **P2-1 was re-baselined** with this evidence
+rather than micro-optimised further (report §4).
+
+### Tests
+
+`SelfTest` 68/68 · `LegacyLifecycleTest` 6/6 · `PacketQueueTest` 19/19 · `compileJava` (offline, JDK 17)
+all exit-code 0.
+
+### New defect recorded
+
+**B-20** — `EventManager.cleanMap(false)` throws `IllegalStateException` (`remove()` without `next()`);
+unreachable today, removed with the legacy bus in Phase 7.
+
+### Not done (tracked)
+
+- S19 packet still reads the world on the Netty thread (read-only; needs a packet accessor) — Phase 3.
+- Dual-publish counters (P2-11) must be observed in-game by the owner.
+- Default-enabled modules still skip `onEnabled` (legacy behaviour preserved deliberately; decision
+  recorded as M-12 for Phase 5).
+
+## Phase 3 — Game data pipeline (next)
+
+Zombies analysis on tick cadence, immutable `ZombiesSnapshot`, scoreboard cache with parse-on-change,
+`LastMobCache`, and the detectors rewritten against `EntityTracker`.

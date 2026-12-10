@@ -246,7 +246,12 @@ public class Zomrat {
 
             propertyManager.properties.put(module.getClass(), properties);
 
-            EventManager.register(module);
+            // Phase 2: only enabled modules subscribe; setEnabled() maintains the subscription from now on.
+            if (module.isEnabled()) {
+
+                EventManager.register(module);
+
+            }
 
         }
 

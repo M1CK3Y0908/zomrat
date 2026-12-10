@@ -4,6 +4,7 @@ import dev.m1ckey.zombies.core.profile.Profiler;
 import dev.m1ckey.zombies.event.EventBus;
 import dev.m1ckey.zombies.game.EntityTracker;
 import dev.m1ckey.zombies.module.ModuleManager;
+import dev.m1ckey.zombies.net.ClientThreadPacketQueue;
 
 /**
  * Owns the client's services and exposes them explicitly.
@@ -22,6 +23,7 @@ public final class ClientContext {
     private final ServiceManager services = new ServiceManager();
     private final ModuleManager modules = new ModuleManager(this.eventBus);
     private final EntityTracker entityTracker = new EntityTracker();
+    private final ClientThreadPacketQueue packetQueue = new ClientThreadPacketQueue();
 
     private ClientContext() {
     }
@@ -94,5 +96,10 @@ public final class ClientContext {
 
     public EntityTracker entityTracker() {
         return this.entityTracker;
+    }
+
+    /** Network-thread boundary: producers enqueue, the client thread drains once per tick. */
+    public ClientThreadPacketQueue packetQueue() {
+        return this.packetQueue;
     }
 }

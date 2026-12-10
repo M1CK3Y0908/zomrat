@@ -216,10 +216,13 @@ public class ESP extends Module {
 
                     GlStateManager.pushAttrib();
 
-                    if (this.framebuffer == null) {
-
+                    if (this.framebuffer == null
+                            || this.framebuffer.framebufferWidth != mc.displayWidth
+                            || this.framebuffer.framebufferHeight != mc.displayHeight) {
+                        if (this.framebuffer != null) {
+                            this.framebuffer.deleteFramebuffer();
+                        }
                         this.framebuffer = new Framebuffer(mc.displayWidth, mc.displayHeight, false);
-
                     }
 
                     this.framebuffer.bindFramebuffer(false);

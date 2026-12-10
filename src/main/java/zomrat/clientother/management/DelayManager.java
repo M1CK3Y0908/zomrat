@@ -54,6 +54,9 @@ public class DelayManager {
 
     public long delay = 0L;
 
+    // Phase 2 (F-18): set from the network thread, consumed on the next client tick.
+    private volatile boolean flushRequested;
+
     public Deque<Packet<INetHandlerPlayClient>> delayedPacket = new ConcurrentLinkedDeque<>();
 
 
@@ -90,7 +93,9 @@ public class DelayManager {
 
         } else {
 
-            this.setDelayState(false, this.delayModule);
+            // Phase 2 (F-18): never process packets on the Netty thread. Request a client-thread
+            // flush instead; the join/respawn packet itself still passes through undelayed.
+            this.flushRequested = true;
 
             return false;
 
@@ -193,6 +198,14 @@ public class DelayManager {
     public void onTick(TickEvent event) {
 
         if (event.getType() == EventType.POST) {
+
+            if (this.flushRequested) {
+
+                this.flushRequested = false;
+
+                this.setDelayState(false, this.delayModule);
+
+            }
 
             if (mc.thePlayer.isDead) {
 

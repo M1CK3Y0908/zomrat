@@ -25,8 +25,11 @@ public final class Bootstrap {
         long start = System.nanoTime();
         try {
             ClientContext context = ClientContext.create();
+            // Services must be registered before the context starts.
+            context.services().register(new dev.m1ckey.zombies.game.EntityTrackerService(
+                    context.eventBus(), context.entityTracker(), context.packetQueue()));
             context.start();
-            dev.m1ckey.zombies.core.bridge.LegacyTickBridge.install(context);
+            dev.m1ckey.zombies.core.bridge.LegacyEventPublisher.install(context);
         } catch (Throwable problem) {
             System.err.println("[m1ckey] framework bootstrap failed (client continues): " + problem);
             problem.printStackTrace();

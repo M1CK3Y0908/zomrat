@@ -5,39 +5,49 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * High-performance event bus: registration-time listener discovery, precomputed adapters,
- * immutable dispatch snapshots, priority ordering, duplicate prevention and explicit lifecycle.
+ * Event bus: registration-time listener discovery, precomputed dispatch handles, immutable dispatch
+ * snapshots, priority ordering, duplicate prevention and explicit lifecycle.
  *
- * <p>Design constraints that come straight from the Phase 0 audit:</p>
+ * <p>Design constraints from the Phase 0 audit and from checkpoint P2-1:</p>
  * <ul>
  *   <li><b>Exact-class dispatch</b>, like the legacy bus.</li>
- *   <li><b>No reflection during dispatch.</b> Listeners are adapted once, at registration.</li>
- *   <li><b>Reflective adapters, not {@code MethodHandle}.</b> Measured on the target Java 8
- *       runtime: 34 ns vs 64 ns per dispatch.</li>
- *   <li><b>Registration is cold and synchronized</b>; dispatch reads a volatile array snapshot, so
- *       it is safe to subscribe/unsubscribe between dispatches and even during one.</li>
- *   <li><b>Exceptions do not abort dispatch</b> (legacy behaviour): the failure is reported and the
- *       next listener runs.</li>
+ *   <li><b>No annotation scanning during dispatch</b>; listeners are resolved once at registration.</li>
+ *   <li><b>No map lookup or shared counter on the dispatch path.</b> The handle array is cached in a
+ *       {@link ClassValue} (a field on the class object after first use).</li>
+ *   <li><b>The reflective call happens inline in the dispatch loop.</b> Wrapping every listener in a
+ *       separate adapter object was measured ~4x slower per listener (37 ns vs 8.5 ns) because the
+ *       inner {@code Method.invoke} then sits behind an extra virtual frame that the JIT will not
+ *       inline; the lambda path is kept only for explicitly supplied listeners.</li>
+ *   <li><b>{@code MethodHandle} is not used</b>: measured 64 ns/dispatch vs 34 ns for reflection on
+ *       the target Java 8 runtime.</li>
+ *   <li><b>Registration is synchronized; dispatch reads one volatile array snapshot</b>, so
+ *       subscribing or unsubscribing during dispatch cannot corrupt the running loop.</li>
+ *   <li><b>Listener failures do not abort dispatch</b> (legacy behaviour); they are counted and
+ *       throttled instead of printing forever.</li>
  * </ul>
  *
- * <p>Thread contract: dispatch runs on the caller's thread. The bus is safe to read from any
- * thread, but a listener that touches Minecraft state is only valid on the client thread; producers
- * are responsible for hopping threads (see {@code game.PacketQueue} in a later phase).</p>
+ * <p>Thread contract: dispatch runs on the caller's thread. The bus is safe to read from any thread,
+ * but a listener that touches Minecraft state is only valid on the client thread; producers hop
+ * threads explicitly (see {@code net.ClientThreadPacketQueue}).</p>
  */
 public final class EventBus {
 
-    private static final Listener[] EMPTY = new Listener[0];
+    private static final ListenerHandle[] EMPTY = new ListenerHandle[0];
     private static final AtomicInteger ERROR_COUNT = new AtomicInteger();
 
-    private final ConcurrentHashMap<Class<?>, ListenerList> byType =
-            new ConcurrentHashMap<Class<?>, ListenerList>();
+    /** Per-event-class storage: one field lookup on the class object, no hashing per dispatch. */
+    private final ClassValue<ListenerList> lists = new ClassValue<ListenerList>() {
+        @Override
+        protected ListenerList computeValue(Class<?> type) {
+            return new ListenerList();
+        }
+    };
+
     private final List<ListenerHandle> handles = new ArrayList<ListenerHandle>();
-    private final AtomicLong dispatches = new AtomicLong();
     private final String logPrefix;
 
     public EventBus() {
@@ -64,8 +74,7 @@ public final class EventBus {
                 continue;
             }
             Subscribe annotation = method.getAnnotation(Subscribe.class);
-            byte priority = annotation.value();
-            this.register(owner, method, method.getParameterTypes()[0], priority, null);
+            this.register(owner, method, method.getParameterTypes()[0], annotation.value());
         }
         return Subscription.group(this, owner);
     }
@@ -79,7 +88,7 @@ public final class EventBus {
             if (!isListenerMethod(method) || method.getParameterTypes()[0] != eventType) {
                 continue;
             }
-            this.register(owner, method, eventType, method.getAnnotation(Subscribe.class).value(), null);
+            this.register(owner, method, eventType, method.getAnnotation(Subscribe.class).value());
         }
         return Subscription.group(this, owner);
     }
@@ -94,14 +103,12 @@ public final class EventBus {
         return Subscription.single(this, handle);
     }
 
-    private boolean register(Object owner, Method method, Class<?> eventType, byte priority, Listener adapter) {
-        Listener listener = adapter != null ? adapter : methodAdapter(owner, method);
-        ListenerHandle handle = new ListenerHandle(owner, method, eventType, priority, listener);
+    private void register(Object owner, Method method, Class<?> eventType, byte priority) {
+        ListenerHandle handle = new ListenerHandle(owner, method, eventType, priority, null);
         if (this.isDuplicate(handle)) {
-            return false;
+            return;
         }
         this.attach(handle);
-        return true;
     }
 
     private void attach(ListenerHandle handle) {
@@ -110,13 +117,7 @@ public final class EventBus {
         }
         synchronized (this) {
             this.handles.add(handle);
-            Class<?> type = handle.eventType;
-            ListenerList list = this.byType.get(type);
-            if (list == null) {
-                list = new ListenerList();
-                this.byType.put(type, list);
-            }
-            list.add(handle);
+            this.lists.get(handle.eventType).add(handle);
         }
     }
 
@@ -145,27 +146,6 @@ public final class EventBus {
                 && method.getReturnType() == void.class;
     }
 
-    private static Listener methodAdapter(final Object owner, final Method method) {
-        return new Listener() {
-            @Override
-            public void invoke(Event event) {
-                try {
-                    method.invoke(owner, event);
-                } catch (InvocationTargetException wrapped) {
-                    throw EventBus.unchecked(wrapped.getTargetException());
-                } catch (IllegalAccessException | IllegalArgumentException problem) {
-                    throw EventBus.unchecked(problem);
-                }
-            }
-        };
-    }
-
-    private static RuntimeException unchecked(Throwable problem) {
-        return problem instanceof RuntimeException
-                ? (RuntimeException) problem
-                : new EventDispatchException(problem);
-    }
-
     // ------------------------------------------------------------------ post
 
     /**
@@ -177,21 +157,23 @@ public final class EventBus {
         if (event == null) {
             throw new IllegalArgumentException("event == null");
         }
-        this.dispatches.incrementAndGet();
-        ListenerList list = this.byType.get(event.getClass());
-        if (list == null) {
-            return event;
-        }
-        Listener[] snapshot = list.snapshot();
+        ListenerHandle[] snapshot = this.lists.get(event.getClass()).snapshot();
         if (snapshot.length == 0) {
             return event;
         }
         Stoppable stoppable = event instanceof Stoppable ? (Stoppable) event : null;
         for (int i = 0; i < snapshot.length; i++) {
+            ListenerHandle handle = snapshot[i];
             try {
-                snapshot[i].invoke(event);
+                if (handle.method != null) {
+                    handle.method.invoke(handle.owner, event);
+                } else {
+                    handle.listener.invoke(event);
+                }
+            } catch (InvocationTargetException wrapped) {
+                this.report(wrapped.getTargetException());
             } catch (Throwable problem) {
-                this.report(problem, snapshot, i);
+                this.report(problem);
             }
             if (stoppable != null && stoppable.isStopped()) {
                 break;
@@ -200,7 +182,7 @@ public final class EventBus {
         return event;
     }
 
-    private void report(Throwable problem, Listener[] snapshot, int index) {
+    private void report(Throwable problem) {
         int seen = ERROR_COUNT.incrementAndGet();
         if (seen <= 10) {
             System.err.println(this.logPrefix + " listener threw: " + problem);
@@ -215,13 +197,7 @@ public final class EventBus {
     void remove(ListenerHandle handle) {
         synchronized (this) {
             this.handles.remove(handle);
-            ListenerList list = this.byType.get(handle.eventType);
-            if (list != null) {
-                list.remove(handle.listener);
-                if (list.size() == 0) {
-                    this.byType.remove(handle.eventType);
-                }
-            }
+            this.lists.get(handle.eventType).remove(handle);
         }
     }
 
@@ -235,21 +211,14 @@ public final class EventBus {
                 ListenerHandle handle = this.handles.get(i);
                 if (handle.owner == owner) {
                     this.handles.remove(i);
-                    ListenerList list = this.byType.get(handle.eventType);
-                    if (list != null) {
-                        list.remove(handle.listener);
-                        if (list.size() == 0) {
-                            this.byType.remove(handle.eventType);
-                        }
-                    }
+                    this.lists.get(handle.eventType).remove(handle);
                 }
             }
         }
     }
 
     public int listenerCount(Class<? extends Event> eventType) {
-        ListenerList list = this.byType.get(eventType);
-        return list == null ? 0 : list.size();
+        return this.lists.get(eventType).size();
     }
 
     int listenerCountFor(Object owner) {
@@ -270,23 +239,29 @@ public final class EventBus {
         }
     }
 
-    public long dispatchCount() {
-        return this.dispatches.get();
-    }
-
     public List<Class<?>> registeredTypes() {
-        List<Class<?>> types = new ArrayList<Class<?>>(this.byType.keySet());
+        List<Class<?>> types = new ArrayList<Class<?>>();
+        synchronized (this) {
+            for (int i = 0; i < this.handles.size(); i++) {
+                Class<?> type = this.handles.get(i).eventType;
+                if (!types.contains(type)) {
+                    types.add(type);
+                }
+            }
+        }
         return types;
     }
 
     // ------------------------------------------------------------------ internals
 
     static final class ListenerHandle {
+        private static final AtomicLong ORDER = new AtomicLong();
+
         final Object owner;
         final Method method;
+        final Listener listener;
         final Class<?> eventType;
         final byte priority;
-        final Listener listener;
         private final long registrationOrder;
 
         ListenerHandle(Object owner, Method method, Class<?> eventType, byte priority, Listener listener) {
@@ -297,32 +272,25 @@ public final class EventBus {
             this.listener = listener;
             this.registrationOrder = ORDER.incrementAndGet();
         }
-
-        private static final AtomicLong ORDER = new AtomicLong();
     }
 
     /**
-     * Immutable, priority-ordered listener array per event type.
+     * Immutable, priority-ordered handle array for one event type.
      *
-     * <p>{@code snapshot} is volatile and replaced on every mutation; dispatch reads it exactly
-     * once, so a concurrent subscribe/unsubscribe cannot corrupt an in-flight dispatch.</p>
+     * <p>{@code snapshot} is volatile and replaced on every mutation; dispatch reads it exactly once,
+     * so a concurrent subscribe/unsubscribe cannot corrupt an in-flight dispatch.</p>
      */
     private static final class ListenerList {
-        private volatile Listener[] snapshot = EMPTY;
-        private final List<ListenerHandle> ordered = new ArrayList<ListenerHandle>();
+        private volatile ListenerHandle[] snapshot = EMPTY;
+        private final List<ListenerHandle> ordered = new ArrayList<ListenerHandle>(4);
 
         synchronized void add(ListenerHandle handle) {
             this.ordered.add(handle);
             this.rebuild();
         }
 
-        synchronized void remove(Listener listener) {
-            for (int i = 0; i < this.ordered.size(); i++) {
-                if (this.ordered.get(i).listener == listener) {
-                    this.ordered.remove(i);
-                    break;
-                }
-            }
+        synchronized void remove(ListenerHandle handle) {
+            this.ordered.remove(handle);
             this.rebuild();
         }
 
@@ -330,12 +298,12 @@ public final class EventBus {
             return this.ordered.size();
         }
 
-        Listener[] snapshot() {
+        ListenerHandle[] snapshot() {
             return this.snapshot;
         }
 
         private void rebuild() {
-            ListenerHandle[] sorted = this.ordered.toArray(new ListenerHandle[0]);
+            ListenerHandle[] sorted = this.ordered.toArray(new ListenerHandle[this.ordered.size()]);
             Arrays.sort(sorted, (left, right) -> {
                 int byPriority = Byte.compare(left.priority, right.priority);
                 if (byPriority != 0) {
@@ -343,20 +311,7 @@ public final class EventBus {
                 }
                 return Long.compare(left.registrationOrder, right.registrationOrder);
             });
-            Listener[] listeners = new Listener[sorted.length];
-            for (int i = 0; i < sorted.length; i++) {
-                listeners[i] = sorted[i].listener;
-            }
-            this.snapshot = listeners;
-        }
-    }
-
-    /** Wraps a listener failure so it is not mistaken for a bus bug. */
-    public static final class EventDispatchException extends RuntimeException {
-        private static final long serialVersionUID = 1L;
-
-        EventDispatchException(Throwable cause) {
-            super("event listener failed", cause);
+            this.snapshot = sorted;
         }
     }
 }
