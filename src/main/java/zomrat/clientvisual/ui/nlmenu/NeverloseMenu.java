@@ -220,7 +220,10 @@ public final class NeverloseMenu extends GuiScreen {
         try {
         if (mc.theWorld == null) drawDefaultBackground();
         glassReady = SETTINGS.blur && reveal > 0
-                && BackdropBlur.prepare(mc.displayWidth, mc.displayHeight, (int) guiDisplayScale(), pixelScale);
+                && BackdropBlur.prepare(mc.displayWidth, mc.displayHeight, (int) guiDisplayScale(),
+                        pixelScale,
+                        dev.m1ckey.zombies.render.BlurQuality
+                                .fromStored(SETTINGS.blurQuality).pyramidLevels());
         Draw.invalidateState();
         Draw.beginFrame();
         alpha = reveal * SETTINGS.opacity;

@@ -68,11 +68,44 @@ enable/disable through the catalog reflecting into the legacy module, all three 
 values/prompts/bounds, visibility suppliers, mode set-by-name with rejection of unknown modes, garbage and
 out-of-range numeric input rejected without throwing, and cached list identity.
 
-## 6. What remains for 6b
+## 7. Part 2 — Configurable blur quality (added in the same phase)
 
-- **Switch the UI onto the catalog.** `NeverloseMenu` still reads `Zomrat.moduleManager` directly and
-  hardcodes its 34 entries; that is the next change, and it is visual — it needs the owner's screenshot
-  pass, but the catalog side is now ready and unit-tested.
-- Blur quality setting and the scissored MASK clear (F-13) are independent and still open.
-- Then Phase 5 can start replacing modules group by group; the catalog is the seam that makes it possible
-  without touching the UI again.
+The menu glass runs a full-scene copy plus a downsample/upsample pyramid every menu frame. The pyramid
+**depth** is the cheapest knob: it changes the number of full-screen passes without touching shaders or
+looks-per-pass.
+
+| Piece | Detail |
+|---|---|
+| `render/BlurQuality` | `LOW` 1 level, `MEDIUM` 2, `HIGH` 3 (the original behaviour) |
+| `MenuSettings.blurQuality` | persisted as `blurQuality` in `config/Zomrat/nl_hud.txt`, default `2` = HIGH |
+| `BackdropBlur.prepare(..., int levels)` | level-aware loops, clamped to the allocated targets; the 4-arg entry point still exists and means "3 levels" |
+| `NeverloseMenu` | passes the configured quality |
+
+**Default is a no-op by construction.** With 3 levels the generated sequence is exactly the old one:
+copy → downsample 0,1,2 → upsample 1,0 → final upsample into `SCENE` (7 passes). `LOW` produces
+copy → downsample 0 → final upsample (3 passes), `MEDIUM` 5. Unknown or out-of-range stored values fall
+back to `HIGH`.
+
+**Known limitation (stated):** the knob is read from the settings file only — there is no menu row for it
+yet. The row is a visual change and belongs with the UI switch-over; until then the value can be set by
+editing `nl_hud.txt`.
+
+### Bug caught by the new fixtures
+
+`BlurQuality.displayName(null)` threw `NullPointerException` (a `switch` on a null enum). The fixture
+called it with `null` and the suite failed; the method now returns `"High"`. Small, but it is exactly the
+kind of call a UI does when a config value is missing.
+
+### Evidence
+
+```
+blur quality: passed 14, failed 0
+fifteen suites: 512 assertions, exit 0
+```
+
+## 8. Still open in 6b
+
+- **Switch the UI onto `ModuleCatalog`** (the part-1 abstraction): `NeverloseMenu` still reads
+  `Zomrat.moduleManager` directly with 34 hardcoded entries.
+- Scissored MASK clear for the glass surfaces (F-13 remainder), and a menu row for the blur quality.
+

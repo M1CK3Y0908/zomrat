@@ -33,6 +33,16 @@ final class BackdropBlur {
 
     /** Called in the untransformed GUI projection, before the menu, its shadows or its editable HUD. */
     static boolean prepare(int width, int height, int guiScale, float menuScale) {
+        // Backwards-compatible entry point: three levels, exactly the old behaviour.
+        return prepare(width, height, guiScale, menuScale, PYRAMID.length);
+    }
+
+    /**
+     * @param requestedLevels pyramid depth, clamped to the number of allocated targets
+     *                        (3 = the original pass sequence)
+     */
+    static boolean prepare(int width, int height, int guiScale, float menuScale,
+                           int requestedLevels) {
         if (width < 2 || height < 2 || !OpenGlHelper.framebufferSupported
                 || !GLContext.getCapabilities().OpenGL21 || (width == failedWidth && height == failedHeight)) return false;
         State saved = new State();
@@ -45,15 +55,16 @@ final class BackdropBlur {
 
             float guiWidth = width / (float) guiScale, guiHeight = height / (float) guiScale;
             Target input = SCENE;
+            int levels = Math.max(1, Math.min(PYRAMID.length, requestedLevels));
             GL20.glUseProgram(downProgram);
-            for (Target level : PYRAMID) {
-                filter(input, level, downStep, 1.35f * menuScale, guiWidth, guiHeight);
-                input = level;
+            for (int level = 0; level < levels; level++) {
+                filter(input, PYRAMID[level], downStep, 1.35f * menuScale, guiWidth, guiHeight);
+                input = PYRAMID[level];
             }
             GL20.glUseProgram(upProgram);
-            for (int i = PYRAMID.length - 2; i >= 0; i--) {
-                filter(input, PYRAMID[i], upStep, 2.25f * menuScale, guiWidth, guiHeight);
-                input = PYRAMID[i];
+            for (int level = levels - 2; level >= 0; level--) {
+                filter(input, PYRAMID[level], upStep, 2.25f * menuScale, guiWidth, guiHeight);
+                input = PYRAMID[level];
             }
             // The original capture is no longer sampled. Reuse its full-resolution target for the last upsample.
             filter(input, SCENE, upStep, 2.25f * menuScale, guiWidth, guiHeight);

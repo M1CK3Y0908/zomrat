@@ -20,6 +20,9 @@ final class MenuSettings {
     float opacity = 1.0f;
     boolean motion = true;
     boolean blur = true;
+
+    /** 0 = low, 1 = medium, 2 = high (default; the original behaviour). */
+    int blurQuality = 2;
     String profileName = "Local profile";
     int style = 1;
     int page = 0;
@@ -49,6 +52,7 @@ final class MenuSettings {
         opacity = decimal(properties, "opacity", opacity);
         motion = bool(properties, "motion", motion);
         blur = bool(properties, "blur", blur);
+        blurQuality = integer(properties, "blurQuality", blurQuality);
         style = integer(properties, "density", style);
         rageWeapon = integer(properties, "rage.weapon", rageWeapon);
         profileName = properties.getProperty("profileName", profileName);
@@ -78,6 +82,7 @@ final class MenuSettings {
         properties.setProperty("opacity", Float.toString(opacity));
         properties.setProperty("motion", Boolean.toString(motion));
         properties.setProperty("blur", Boolean.toString(blur));
+        properties.setProperty("blurQuality", Integer.toString(blurQuality));
         properties.setProperty("density", Integer.toString(style));
         properties.setProperty("rage.weapon", Integer.toString(rageWeapon));
         properties.setProperty("profileName", profileName == null ? "" : profileName);

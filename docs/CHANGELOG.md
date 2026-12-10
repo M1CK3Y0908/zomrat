@@ -457,7 +457,22 @@ Two bugs caught by the fixtures: legacy values use `&`-codes (added `Text.stripD
 Fourteen suites: **498 assertions, exit 0**. The UI has not been switched yet — that is the next step and
 it is visual.
 
-## Next — switch the UI onto the catalog
+## Phase 6b (part 2) — Configurable blur quality (2026-12-11)
+
+- `render/BlurQuality` (LOW 1 / MEDIUM 2 / HIGH 3 pyramid levels) and `BlurQualityTest` (14 fixtures).
+- `MenuSettings.blurQuality` persisted as `blurQuality` in `config/Zomrat/nl_hud.txt`, default HIGH.
+- `BackdropBlur.prepare(..., levels)` with clamping and a backwards-compatible 4-arg entry point;
+  `NeverloseMenu` passes the configured quality.
+- **Default is a no-op by construction:** three levels generate the identical pass sequence
+  (copy → down 0,1,2 → up 1,0 → final), 7 passes; LOW = 3 passes, MEDIUM = 5.
+- Bug caught by the fixtures: `BlurQuality.displayName(null)` threw NPE (switch on null); now returns
+  "High".
+- Limitation recorded: the knob is read from the settings file only; the menu row is visual work pending
+  the UI switch-over.
+
+Fifteen suites: **512 assertions, exit 0**.
+
+## Next — UI switch to ModuleCatalog, then Phase 5
 
 `NeverloseMenu` still reads `Zomrat.moduleManager` directly and hardcodes 34 entries; repoint it at
-`ModuleCatalog`, then blur quality + scissored MASK clear (F-13), then Phase 5 group by group.
+`ModuleCatalog`, add the blur-quality row, then start module replacement group by group.
