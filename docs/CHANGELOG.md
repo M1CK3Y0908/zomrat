@@ -396,7 +396,28 @@ failure, unfreed display-sized framebuffers). Unused shader *resources* (`blur.f
 `ZombiesPipelineTest` — 25-assertion end-to-end fixture of the new data pipeline over a scripted
 timeline (boss lifetime, kill window, health percent, room override, latched round, world reset).
 
-## Phase 6b — Blur quality and config de-duplication (next)
+## Phase 5a — Configuration persistence layer (2026-12-11)
 
-Configurable blur quality, scissored MASK clear, and the duplicate HUD position persistence
-(`gui.arc` vs config).
+New `config` package filling a Phase 1 gap: settings and the module registry existed, but nothing
+loaded or saved them.
+
+- `ConfigDocument` — module-display-name → block document, parse/serialise, block lookup/creation.
+- `ConfigStore` — document ↔ `ModuleManager` and ↔ file; safe load (never throws), `lastError()`,
+  save with parent-directory creation.
+- Compatibility pinned by 33 fixtures: display-name keys, setting-name keys, `toggled/key/hidden/hold`,
+  partial files never reset omitted values, enabling goes through the lifecycle, mode settings
+  round-trip as strings, corrupt/missing files are safe.
+- **Improvement over the legacy writer:** unknown module blocks and unknown keys inside known blocks are
+  preserved instead of being deleted on save.
+
+Two issues found and fixed during the round:
+1. Minecraft 1.8.9 ships **Gson 2.2.4**, whose `JsonObject` has no `keySet()`/`size()`; switched to
+   `entrySet()` (would have compiled against a modern Gson — a real trap).
+2. My fixtures shared one registry, so assertions were order-dependent; each case now gets a fresh one.
+
+All twelve suites: **441 assertions, exit 0**.
+
+## Phase 5b — First module group (next)
+
+Port the 19 `KEEP` modules onto the new base with identical display/setting names, then verify with a
+golden config round-trip.
