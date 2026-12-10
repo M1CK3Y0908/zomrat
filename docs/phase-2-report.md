@@ -22,7 +22,7 @@ committed in Phase 1). No module name, setting name, default state, keybind or a
 unregisters it when disabled; `Zomrat.init` registers only modules that start enabled, and
 `Config.load` drives the rest through `setEnabled`.
 
-Runtime evidence — [`LegacyLifecycleTest`](../../src/main/java/dev/m1ckey/zombies/test/LegacyLifecycleTest.java),
+Runtime evidence — [`LegacyLifecycleTest`](../src/main/java/dev/m1ckey/zombies/test/LegacyLifecycleTest.java),
 which uses the real `EventManager` and the real legacy `Module`:
 
 ```
@@ -56,7 +56,7 @@ legacy PacketEvent(RECEIVE)
                                             EntityTracker.capture()
 ```
 
-Properties enforced and tested ([`PacketQueueTest`](../../src/main/java/dev/m1ckey/zombies/test/PacketQueueTest.java), 19/19):
+Properties enforced and tested ([`PacketQueueTest`](../src/main/java/dev/m1ckey/zombies/test/PacketQueueTest.java), 19/19):
 
 | Property | Test |
 |---|---|
@@ -82,8 +82,8 @@ getter); that belongs with the Phase 3 packet interpretation work.
 
 Method: one case per JVM (cross-case JIT state made in-process numbers unreliable), 2 M warm-up +
 3 M measured, best of two runs, Temurin `1.8.0_502`, `-XX:+UseSerialGC`. Harness:
-[`BusParityBench`](../../src/main/java/dev/m1ckey/zombies/test/BusParityBench.java) +
-[`bench_parity.ps1`](../tools/bench_parity.ps1).
+[`BusParityBench`](../src/main/java/dev/m1ckey/zombies/test/BusParityBench.java) +
+[`bench_parity.ps1`](tools/bench_parity.ps1).
 
 | listeners | legacy `EventManager.call` | new `EventBus.post` | delta |
 |---|---|---|---|
