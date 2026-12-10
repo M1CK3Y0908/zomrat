@@ -11,7 +11,7 @@ Zomrat source tree (`F:\Projects\OpenArcadium`).
 | 1 — Framework foundation | **complete (in-game check pending)** | `docs/phase-1-report.md` |
 | 2 — Event system | **complete (in-game check pending)** | `docs/phase-2-report.md` |
 | 3 — Game data pipeline | **3a/3b/3c complete (observation); switchover gated on in-game parity** | `docs/phase-3a-report.md`, `docs/phase-3b-report.md`, `docs/phase-3c-report.md` |
-| 4 — Rendering engine | **4a complete (math core); 4b ESP migration next** | `docs/phase-4a-report.md` |
+| 4 — Rendering engine | **4a math core + 4b ESP projection complete; 4c outline state next** | `docs/phase-4a-report.md`, `docs/phase-4b-report.md` |
 | 5 — Module migration | not started | — |
 | 6 — UI / HUD | not started | — |
 | 7 — Final decoupling | not started | — |

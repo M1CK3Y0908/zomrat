@@ -104,6 +104,18 @@ public class ESP extends Module {
 
     private Framebuffer framebuffer = null;
 
+    // Phase 4b: matrices are captured once per render pass; projecting N entities allocates nothing.
+    private final dev.m1ckey.zombies.render.ProjectionManager projection =
+            new dev.m1ckey.zombies.render.ProjectionManager(
+                    new dev.m1ckey.zombies.render.GlMatrixSource());
+
+    private final dev.m1ckey.zombies.render.ScreenBounds screenBounds =
+            new dev.m1ckey.zombies.render.ScreenBounds();
+
+    private final float[] screenRect = new float[4];
+
+    private int passEpoch;
+
     private boolean outline = true;
 
     private boolean glow = true;
@@ -297,23 +309,27 @@ public class ESP extends Module {
 
                     GlStateManager.scale(scale, scale, scale);
 
-                    for (EntityLivingBase entity : renderedEntities) {
+                    // Phase 4b (F-02/F-03): one camera transform and one matrix capture per pass, not per entity.
+        ((IAccessorEntityRenderer) mc.entityRenderer).callSetupCameraTransform(event.getPartialTicks(), 0);
 
-                        ((IAccessorEntityRenderer) mc.entityRenderer).callSetupCameraTransform(event.getPartialTicks(), 0);
+        this.projection.beginPass(++this.passEpoch,
+                ((IAccessorRenderManager) mc.getRenderManager()).getRenderPosX(),
+                ((IAccessorRenderManager) mc.getRenderManager()).getRenderPosY(),
+                ((IAccessorRenderManager) mc.getRenderManager()).getRenderPosZ());
 
-                        Vector4d screenPosition = RenderUtil.projectToScreen(entity, scaleFactor);
+        mc.entityRenderer.setupOverlayRendering();
 
-                        mc.entityRenderer.setupOverlayRendering();
+        for (EntityLivingBase entity : renderedEntities) {
 
-                        if (screenPosition != null) {
+            if (this.projectEntity(entity, event.getPartialTicks(), scaleFactor)) {
 
-                            float x = (float) screenPosition.x;
+                float x = this.screenRect[0];
 
-                            float y = (float) screenPosition.y;
+                float y = this.screenRect[1];
 
-                            float z = (float) screenPosition.z;
+                float z = this.screenRect[2];
 
-                            float w = (float) screenPosition.w;
+                float w = this.screenRect[3];
 
                             if (this.mode.getValue() == 1) {
 
@@ -359,6 +375,32 @@ public class ESP extends Module {
 
 
 
+    /**
+     * Projects the entity's interpolated bounding box once and converts it to the same GUI-space
+     * rectangle the legacy code produced ({@code win / scaleFactor}, Y flipped).
+     *
+     * @return false when no corner is inside the depth range
+     */
+    private boolean projectEntity(EntityLivingBase entity, float partialTicks, double scaleFactor) {
+        double posX = RenderUtil.lerpDouble(entity.posX, entity.lastTickPosX, partialTicks);
+        double posY = RenderUtil.lerpDouble(entity.posY, entity.lastTickPosY, partialTicks);
+        double posZ = RenderUtil.lerpDouble(entity.posZ, entity.lastTickPosZ, partialTicks);
+        net.minecraft.util.AxisAlignedBB box = entity.getEntityBoundingBox()
+                .expand(0.1F, 0.1F, 0.1F)
+                .offset(posX - entity.posX, posY - entity.posY, posZ - entity.posZ);
+        this.projection.projectBounds(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ,
+                this.screenBounds);
+        if (!this.screenBounds.isVisible()) {
+            return false;
+        }
+        double displayHeight = org.lwjgl.opengl.Display.getHeight();
+        this.screenRect[0] = (float) (this.screenBounds.minX() / scaleFactor);
+        this.screenRect[1] = (float) ((displayHeight - this.screenBounds.maxY()) / scaleFactor);
+        this.screenRect[2] = (float) (this.screenBounds.maxX() / scaleFactor);
+        this.screenRect[3] = (float) ((displayHeight - this.screenBounds.minY()) / scaleFactor);
+        return true;
+    }
+
     @EventTarget
 
     public void onRender(Render3DEvent event) {
@@ -375,7 +417,9 @@ public class ESP extends Module {
 
                 .forEach(entity -> {
 
-                if (entity.ignoreFrustumCheck || RenderUtil.isInViewFrustum(entity.getEntityBoundingBox(), 0.1F)) {
+                {
+
+                    // Phase 4b (F-01/F-04): shouldRenderEntity() already applied exactly this test.
 
                     if (this.mode.getValue() == 2) {
 

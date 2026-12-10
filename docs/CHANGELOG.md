@@ -270,7 +270,34 @@ the implementation.
 ESP still uses the legacy `RenderUtil`; the migration is Phase 4b and requires in-game screenshot
 parity, which this environment cannot produce.
 
-## Phase 4b — ESP migration (next)
+## Phase 4b — ESP projection migration (2026-12-11)
 
-Hoist the per-entity camera/overlay transform, project through `ProjectionManager`, guard the
-outline/3D paths with `RenderStateManager`, and add the in-game screenshot gate.
+### Behaviour-preserving changes in `ESP.java`
+
+- Camera transform, matrix capture and overlay switch hoisted out of the 2D entity loop: **1 per pass**
+  instead of **N**, and `24·N` GL queries reduced to **3**.
+- Screen rectangles now come from a reused `ScreenBounds` + `float[4]` (zero allocation per entity)
+  instead of a `Vector4d` plus ~20 intermediates.
+- The redundant inline frustum test in the 3D path is removed; visibility is decided once per entity in
+  `shouldRenderEntity`.
+
+The window→GUI conversion, the `0.1` box expansion, partial-tick interpolation, the `0 <= z < 1` clip
+rule and the legacy matrix scale quirk are all unchanged.
+
+### Evidence
+
+`EspProjectionParityTest` 22/22 (independent double-precision reference, five box placements).
+All nine suites: **372 assertions, exit 0**. `compileJava --offline` BUILD SUCCESSFUL.
+
+Tolerance was widened from absolute 1e-3 px to "1e-3 px + 1e-6 relative" after the first run failed at
+~12k/41k px by 0.0015/0.005 px — float-vs-double precision, documented rather than hidden.
+
+### Still open
+
+In-game screenshot parity (P4-4) cannot be produced here. ESP's outline path still restores state by
+hand and its FBO lifecycle is unchanged (Phase 4c).
+
+## Phase 4c — ESP outline state + FBO lifecycle (next)
+
+`FlagGuard` wiring for shadows/visibility, FBO allocated only while enabled and cleared before use,
+then `FrustumPlanes` for visibility.
