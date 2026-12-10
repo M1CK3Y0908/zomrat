@@ -28,6 +28,8 @@ public final class Bootstrap {
             // Services must be registered before the context starts.
             context.services().register(new dev.m1ckey.zombies.game.EntityTrackerService(
                     context.eventBus(), context.entityTracker(), context.packetQueue()));
+            context.services().register(new dev.m1ckey.zombies.game.zombies.ZombiesStateService(
+                    context.eventBus(), context.entityTracker()));
             context.start();
             dev.m1ckey.zombies.core.bridge.LegacyEventPublisher.install(context);
         } catch (Throwable problem) {

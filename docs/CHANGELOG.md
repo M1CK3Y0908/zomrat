@@ -184,7 +184,31 @@ The running client still parses the scoreboard 4×/frame and rebuilds boss state
 adds the live scoreboard cache, the tick-cadence state service and the parity observation that must
 pass before the legacy calls are removed.
 
-## Phase 3b — Wiring and parity (next)
+## Phase 3b — Wiring and parity observation (2026-12-11)
 
-Scoreboard cache with change detection, `ZombiesStateService` publishing a snapshot per tick,
-parity logging against `ZombiesHudData`, then removal of the per-frame parses and scans.
+### New code
+
+- `ScoreboardLines` — sidebar collection with reusable buffers (team colour slot → slot 1, last 15).
+- `ScoreboardCache` — **parse-on-change**: line hash, equality confirmation, polls/parses/changes
+  counters.
+- `ZombiesStateTracker` — pure state machine preserving the legacy decision order (block signature →
+  sidebar info → **room override** → round fallback → latched stale values).
+- `ZombiesStateService` — new-bus service on tick, publishes an immutable `ZombiesSnapshot`, logs a
+  parity line every 600 ticks against the legacy `ZombiesHudData`.
+- `test/ZombiesStateTest` — 37 fixtures, including a 3,600-frame simulation.
+
+### Evidence
+
+`ZombiesStateTest`: **37/37, exit 0**. Simulation: 3,600 polls → **12 parses**; the legacy
+4-parses-per-frame path would perform 14,400 (audit F-06). This is an operation count, not a
+frame-time claim, and it applies only once the render side is switched over.
+
+### Explicitly not changed
+
+The service is **observation-only**; the legacy engine still parses per frame and drives the HUD.
+The switchover is gated on in-game parity (`parity=…/0` in the log), which requires a client run.
+
+## Phase 3c — Persistent boss/threat state (next)
+
+Boss and threat instances keyed by entity id with spawn tick and health history (fixes B-02, Z-1),
+published inside the snapshot so indicators are not rebuilt per frame.
