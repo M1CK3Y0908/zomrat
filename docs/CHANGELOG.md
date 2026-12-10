@@ -297,7 +297,33 @@ Tolerance was widened from absolute 1e-3 px to "1e-3 px + 1e-6 relative" after t
 In-game screenshot parity (P4-4) cannot be produced here. ESP's outline path still restores state by
 hand and its FBO lifecycle is unchanged (Phase 4c).
 
-## Phase 4c — ESP outline state + FBO lifecycle (next)
+## Phase 4c — ESP outline state + FBO lifecycle (2026-12-11)
 
-`FlagGuard` wiring for shadows/visibility, FBO allocated only while enabled and cleared before use,
-then `FrustumPlanes` for visibility.
+### Fixes in `ESP.java` (outline mode)
+
+- Shadows and per-entity visibility are now restored by `FlagGuard`, including on exceptions (B-15).
+- `outline`/`glow` flags and the GL attribute/matrix stacks are restored in a `finally` block.
+- The outline framebuffer is **cleared before** use instead of after (R-7: the first frame after
+  creation sampled undefined content).
+- The framebuffer is **freed in `onDisabled()`** instead of living for the process lifetime (R-8).
+
+### Bug found and fixed within the round
+
+The first version cleared *after* binding. `Framebuffer.framebufferClear()` binds, clears and then
+unbinds to the main framebuffer, so the entity pass would have drawn to the screen. Fixed by clearing
+first and re-binding. Recorded because no headless test can catch GL binding order.
+
+### Evidence
+
+`compileJava --offline` BUILD SUCCESSFUL; nine suites **372 assertions, exit 0** (unchanged — this is
+GL plumbing, covered by the `FlagGuard` mechanism fixtures from Phase 4a).
+
+### Still open
+
+In-game confirmation of P4-4 (screenshots) and P4-6 (FBO lifecycle). ESP visibility still uses the
+legacy frustum helper (one AABB per test) until the filter restructure lands.
+
+## Phase 4d — Frustum-based ESP filtering (next)
+
+Capture the pass before filtering so `FrustumPlanes` can replace the legacy frustum test, removing the
+last per-test AABB allocation in the ESP path.

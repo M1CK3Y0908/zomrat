@@ -170,6 +170,22 @@ public class ESP extends Module {
 
     }
 
+    /** Phase 4c (R-8): the outline target is released on disable instead of living forever. */
+    @Override
+    public void onDisabled() {
+
+        super.onDisabled();
+
+        if (this.framebuffer != null) {
+
+            this.framebuffer.deleteFramebuffer();
+
+            this.framebuffer = null;
+
+        }
+
+    }
+
 
 
     public boolean isOutlineEnabled() {
@@ -228,72 +244,90 @@ public class ESP extends Module {
 
                     GlStateManager.pushAttrib();
 
-                    if (this.framebuffer == null
-                            || this.framebuffer.framebufferWidth != mc.displayWidth
-                            || this.framebuffer.framebufferHeight != mc.displayHeight) {
-                        if (this.framebuffer != null) {
-                            this.framebuffer.deleteFramebuffer();
+                    final boolean previousOutline = this.outline;
+
+                    final boolean previousGlow = this.glow;
+
+                    try {
+
+                        if (this.framebuffer == null
+                                || this.framebuffer.framebufferWidth != mc.displayWidth
+                                || this.framebuffer.framebufferHeight != mc.displayHeight) {
+                            if (this.framebuffer != null) {
+                                this.framebuffer.deleteFramebuffer();
+                            }
+                            this.framebuffer = new Framebuffer(mc.displayWidth, mc.displayHeight, false);
                         }
-                        this.framebuffer = new Framebuffer(mc.displayWidth, mc.displayHeight, false);
+
+                        // Phase 4c (R-7): clear before use. framebufferClear() binds the target,
+                        // clears it and then unbinds to the main framebuffer, so the draw pass must
+                        // re-bind afterwards. The legacy code cleared *after* drawing, which meant the
+                        // first frame after creation/resize sampled undefined texture content.
+                        this.framebuffer.framebufferClear();
+
+                        this.framebuffer.bindFramebuffer(false);
+
+                        ((IAccessorEntityRenderer) mc.entityRenderer)
+                                .callSetupCameraTransform(event.getPartialTicks(), 0);
+
+                        this.outline = false;
+
+                        this.glow = false;
+
+                        this.glowShader.use();
+
+                        // Phase 4c (B-15): these flags cannot be restored by a GL attribute stack, so
+                        // they are guarded explicitly; the guard restores even on an exception.
+                        try (dev.m1ckey.zombies.render.FlagGuard shadows =
+                                     dev.m1ckey.zombies.render.RenderStateManager.shadowsOff(mc)) {
+
+                            for (EntityLivingBase entity : renderedEntities) {
+
+                                Color entityColor = this.getEntityColor(entity);
+
+                                this.glowShader.W(entityColor);
+
+                                try (dev.m1ckey.zombies.render.FlagGuard visible =
+                                             dev.m1ckey.zombies.render.RenderStateManager.visible(entity)) {
+
+                                    mc.getRenderManager().renderEntityStatic(
+                                            entity, event.getPartialTicks(), true);
+
+                                }
+
+                            }
+
+                        } finally {
+
+                            this.glowShader.stop();
+
+                        }
+
+                        mc.entityRenderer.disableLightmap();
+
+                        mc.entityRenderer.setupOverlayRendering();
+
+                        mc.getFramebuffer().bindFramebuffer(false);
+
+                        this.outlineRenderer.use();
+
+                        RenderUtil.drawFramebuffer(this.framebuffer);
+
+                        this.outlineRenderer.stop();
+
+                        mc.getFramebuffer().bindFramebuffer(false);
+
+                    } finally {
+
+                        this.outline = previousOutline;
+
+                        this.glow = previousGlow;
+
+                        GlStateManager.popAttrib();
+
+                        GlStateManager.popMatrix();
+
                     }
-
-                    this.framebuffer.bindFramebuffer(false);
-
-                    ((IAccessorEntityRenderer) mc.entityRenderer).callSetupCameraTransform(event.getPartialTicks(), 0);
-
-                    boolean shadow = mc.gameSettings.entityShadows;
-
-                    mc.gameSettings.entityShadows = false;
-
-                    this.outline = false;
-
-                    this.glow = false;
-
-                    this.glowShader.use();
-
-                    for (EntityLivingBase entity : renderedEntities) {
-
-                        Color entityColor = this.getEntityColor(entity);
-
-                        this.glowShader.W(entityColor);
-
-                        boolean invisible = entity.isInvisible();
-
-                        entity.setInvisible(false);
-
-                        mc.getRenderManager().renderEntityStatic(entity, event.getPartialTicks(), true);
-
-                        entity.setInvisible(invisible);
-
-                    }
-
-                    this.glowShader.stop();
-
-                    this.glow = true;
-
-                    this.outline = true;
-
-                    mc.gameSettings.entityShadows = shadow;
-
-                    mc.entityRenderer.disableLightmap();
-
-                    mc.entityRenderer.setupOverlayRendering();
-
-                    mc.getFramebuffer().bindFramebuffer(false);
-
-                    this.outlineRenderer.use();
-
-                    RenderUtil.drawFramebuffer(this.framebuffer);
-
-                    this.outlineRenderer.stop();
-
-                    this.framebuffer.framebufferClear();
-
-                    mc.getFramebuffer().bindFramebuffer(false);
-
-                    GlStateManager.popAttrib();
-
-                    GlStateManager.popMatrix();
 
                 }
 
