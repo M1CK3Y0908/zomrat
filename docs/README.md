@@ -13,7 +13,7 @@ Zomrat source tree (`F:\Projects\OpenArcadium`).
 | 3 — Game data pipeline | **3a/3b/3c complete (observation); switchover gated on in-game parity** | `docs/phase-3a-report.md`, `docs/phase-3b-report.md`, `docs/phase-3c-report.md` |
 | 4 — Rendering engine | **4a/4b/4c/4d complete (matrices, ESP projection, outline state, frustum filtering)** | `docs/phase-4a-report.md` … `docs/phase-4d-report.md` |
 | 5 — Module migration | **5a config layer + 5b analyzer done; replacement blocked on 6b (UI/config source)** | `docs/phase-5a-report.md`, `docs/phase-5b-report.md` |
-| 6 — UI / HUD | **6a complete (per-frame account I/O removed)** | `docs/phase-6a-report.md` |
+| 6 — UI / HUD | **6a complete; 6b part 1 complete (ModuleCatalog + adapter)** | `docs/phase-6a-report.md`, `docs/phase-6b-report.md` |
 | 7 — Final decoupling | **7a early (dead shader stack removed); full decoupling pending** | `docs/phase-7a-report.md` |
 | 7 — Final decoupling | not started | — |
 | 8 — Final optimisation | not started | — |

@@ -437,8 +437,27 @@ defaults, so a real legacy file can be checked rather than assumed. Gson 2.2.4 a
 
 Thirteen suites: **459 assertions, exit 0**.
 
-## Phase 6b — ModuleCatalog + UI adapter (next)
+## Phase 6b (part 1) — ModuleCatalog + legacy adapter (2026-12-11)
 
-`ModuleCatalog` interface and a legacy-module adapter so the UI can be migrated page by page while modules
-are still legacy — the missing piece that unblocks Phase 5. Then blur quality and the scissored MASK
-clear.
+The UI-side abstraction that unblocks Phase 5, with an adapter so the existing modules can be presented
+through it unchanged:
+
+- `ModuleCatalog` / `CatalogModule` / `CatalogSetting` / `SettingKind` — live views (no per-frame
+  snapshots), lists materialised once.
+- `LegacyModuleCatalog` — adapter over legacy modules + `PropertyManager`; `toggle()` delegates to the
+  legacy toggle so sound and validation keep their behaviour; every legacy format/description/prompt call
+  is guarded so the adapter cannot break rendering headlessly or before start-up.
+- `LegacyCategories` — provisional display-name → category map (38 names, unknown → `MISC`) so no module
+  can be unreachable again; becomes redundant once modules declare categories.
+- `test/ModuleCatalogTest` — 39 fixtures.
+
+Two bugs caught by the fixtures: legacy values use `&`-codes (added `Text.stripDisplay`, kept
+`stripFormatting` for entity names), and `settings()` allocated a wrapper per call (now cached).
+
+Fourteen suites: **498 assertions, exit 0**. The UI has not been switched yet — that is the next step and
+it is visual.
+
+## Next — switch the UI onto the catalog
+
+`NeverloseMenu` still reads `Zomrat.moduleManager` directly and hardcodes 34 entries; repoint it at
+`ModuleCatalog`, then blur quality + scissored MASK clear (F-13), then Phase 5 group by group.
