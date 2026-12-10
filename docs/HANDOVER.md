@@ -38,6 +38,22 @@ Verified result: `BUILD SUCCESSFUL`, output `build/libs/Zomrat-073026.jar` (58 M
 
 ## 3. In-game checklist
 
+**Read this first.** At start-up the client prints one block; everything else below is confirmation:
+
+```
+[m1ckey] diagnostics - M1CK3Y Zombies <version>
+  services    : 2 started
+  modules     : new=0 legacy=39
+  config      : config/zomrat/default.json: 39 blocks
+  - new registry is empty: the legacy modules still drive the UI and rendering
+```
+
+| Line | Normal on this build | If it differs |
+|---|---|---|
+| `services` | `2 started` | 0 means the framework did not start (see checkpoint 1) |
+| `modules` | `new=0 legacy=39` | `legacy=unknown` means start-up order changed; a lower `legacy=` means modules failed to register |
+| `config` | `…: N blocks` | `missing` on a first launch is expected; **on a later launch it is not**; `unreadable` means the file will be ignored and defaults used |
+
 | # | Checkpoint | How to run | Pass looks like | Failure means |
 |---|---|---|---|---|
 | 1 | **P1-4 boot** | launch the jar, reach the main menu | log has `[m1ckey] bootstrap finished in … us` and `[m1ckey] dual-publish bridge installed (2D/3D/tick/packet)`; no `[m1ckey] framework bootstrap failed` | bootstrap threw; the client continues on legacy paths, so it can look fine while the new framework is dead |

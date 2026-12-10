@@ -33,12 +33,39 @@ public final class Bootstrap {
             context.start();
             installProfilerDump();
             dev.m1ckey.zombies.core.bridge.LegacyEventPublisher.install(context);
+            printDiagnostics(context);
         } catch (Throwable problem) {
             System.err.println("[m1ckey] framework bootstrap failed (client continues): " + problem);
             problem.printStackTrace();
         } finally {
             long elapsedMicros = (System.nanoTime() - start) / 1000L;
             System.out.println("[m1ckey] bootstrap finished in " + elapsedMicros + " us");
+        }
+    }
+
+    /**
+     * Prints the one-block start-up report described in {@code docs/HANDOVER.md}.
+     *
+     * <p>Every fact is read here, at the composition root, and handed to the pure formatter. The legacy
+     * registry may not exist yet depending on start-up order, in which case its count is reported as
+     * "unknown" rather than guessed. The report must never be able to break start-up.</p>
+     */
+    private static void printDiagnostics(ClientContext context) {
+        try {
+            int legacyModules = -1;
+            try {
+                legacyModules = zomrat.Zomrat.moduleManager.modules.size();
+            } catch (Throwable notReady) {
+                // Documented as "unknown" below.
+            }
+            String report = dev.m1ckey.zombies.core.diagnostics.Diagnostics
+                    .collect(ClientInfo.NAME, ClientInfo.VERSION,
+                            context.services().services().size(), 0, legacyModules,
+                            new java.io.File("config/zomrat/default.json"))
+                    .render();
+            System.out.println(report);
+        } catch (Throwable problem) {
+            System.err.println("[m1ckey] diagnostics unavailable: " + problem);
         }
     }
 

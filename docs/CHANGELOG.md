@@ -499,6 +499,28 @@ benchmark runs can be compared.
 
 Seventeen suites: **596 assertions, exit 0**.
 
+## Phase 8b — Start-up diagnostics block (2026-12-11)
+
+One block at start-up replaces log archaeology for the in-game checklist:
+
+```
+[m1ckey] diagnostics - M1CK3Y Zombies <version>
+  services    : 2 started
+  modules     : new=0 legacy=39
+  config      : config/zomrat/default.json: 39 blocks
+  - new registry is empty: the legacy modules still drive the UI and rendering
+```
+
+- `core/diagnostics/DiagnosticsReport` — pure, deterministic formatter (aligns keys, marks notes).
+- `core/diagnostics/Diagnostics` — takes every fact as a parameter, so it stays Minecraft-free; reports the
+  config file state as present (`N blocks`), `missing` (with the note that a first launch explains it) or
+  `unreadable`, and `legacy=unknown` when the legacy registry is not available yet rather than guessing.
+- `Bootstrap` prints it after the context starts, wrapped so diagnostics can never break start-up.
+- `test/DiagnosticsTest` — 16 fixtures (both config states, shape, alignment, null handling).
+- `docs/HANDOVER.md` now tells the owner to read this block first, with a table of what each line means.
+
+Eighteen suites: **612 assertions, exit 0**.
+
 ## Next — visual UI switch, then Phase 5
 
 `NeverloseMenu` still reads `Zomrat.moduleManager` directly with 34 hardcoded entries; switching it to the
