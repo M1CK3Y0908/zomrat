@@ -14,13 +14,31 @@ Zomrat source tree (`F:\Projects\OpenArcadium`).
 | 4 — Rendering engine | **4a/4b/4c/4d complete (matrices, ESP projection, outline state, frustum filtering)** | `docs/phase-4a-report.md` … `docs/phase-4d-report.md` |
 | 5 — Module migration | **5a config layer + 5b analyzer done; replacement blocked on 6b (UI/config source)** | `docs/phase-5a-report.md`, `docs/phase-5b-report.md` |
 | 6 — UI / HUD | **6a complete; 6b parts 1–2 complete (catalog + blur quality)** | `docs/phase-6a-report.md`, `docs/phase-6b-report.md` |
-| 7 — Final decoupling | **7a early (dead shader stack removed); full decoupling pending** | `docs/phase-7a-report.md` |
-| 7 — Final decoupling | not started | — |
+| 7 — Final decoupling | **7a early (dead shader stack + dead projection path removed); framework removal pending** | `docs/phase-7a-report.md` |
 | 8 — Final optimisation | **tooling ready (profiler artifacts); benchmarks need in-game runs** | `docs/phase-8a-report.md` |
 
 Phase 0 was read-only. Phase 1 created the target project here and added
-`dev.m1ckey.zombies.**` (17 files) without changing legacy behaviour; the audited source remains
+`dev.m1ckey.zombies.**` (77 files) without changing legacy behaviour; the audited source remains
 untouched at `F:\Projects\OpenArcadium` as the permanent rollback baseline.
+
+## Verification
+
+Headless, after `gradlew compileJava --offline` (JDK 17 daemon, Java 8 toolchain):
+
+```powershell
+# 16 suites, 518 assertions, all exit 0 (run from the project root; gson comes from the gradle cache)
+$java = 'C:\Program Files\Eclipse Adoptium\jdk-8.0.502.7-hotspot\bin\java.exe'
+$gson = (Get-ChildItem "$env:USERPROFILE\.gradle\caches" -Recurse -Filter 'gson-*.jar' |
+         Where-Object { $_.Name -notmatch 'sources|javadoc' } | Select-Object -First 1).FullName
+foreach ($t in 'SelfTest','LegacyLifecycleTest','PacketQueueTest','ZombiesRulesTest','ZombiesStateTest',
+               'ZombieTrackerTest','ZombiesPipelineTest','ConfigStoreTest','ConfigMigrationTest',
+               'ModuleCatalogTest','BlurQualityTest','ProfilerDumpTest','RenderMathTest','RenderStateTest',
+               'EspProjectionParityTest','SourceHygieneTest') {
+    & $java -cp "build\classes\java\main;$gson" "dev.m1ckey.zombies.test.$t"
+}
+```
+
+What still needs a running client is listed in [`HANDOVER.md`](HANDOVER.md).
 
 ## Read in this order
 
