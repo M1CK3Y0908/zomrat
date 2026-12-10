@@ -16,7 +16,7 @@ Zomrat source tree (`F:\Projects\OpenArcadium`).
 | 6 — UI / HUD | **6a complete; 6b parts 1–2 complete (catalog + blur quality)** | `docs/phase-6a-report.md`, `docs/phase-6b-report.md` |
 | 7 — Final decoupling | **7a early (dead shader stack removed); full decoupling pending** | `docs/phase-7a-report.md` |
 | 7 — Final decoupling | not started | — |
-| 8 — Final optimisation | not started | — |
+| 8 — Final optimisation | **tooling ready (profiler artifacts); benchmarks need in-game runs** | `docs/phase-8a-report.md` |
 
 Phase 0 was read-only. Phase 1 created the target project here and added
 `dev.m1ckey.zombies.**` (17 files) without changing legacy behaviour; the audited source remains
