@@ -240,7 +240,37 @@ a Bad Blood mini-boss. The fixture was wrong, not the corpus; both behaviours ar
 The HUD keeps reading legacy `ZombiesHudData`; switching it to the snapshot + threat list remains
 gated on the in-game parity line.
 
-## Phase 4 — Rendering engine (next)
+## Phase 4a — Rendering math core (2026-12-11)
 
-`ProjectionManager` (matrices captured once per pass), `FrustumManager` (primitive bounds, one test per
-entity per pass), `RenderStateManager` (save/restore incl. Java-side flags), then the ESP migration.
+### New code (`dev.m1ckey.zombies.render`)
+
+- `ProjectionContext` / `ProjectionMath` — per-pass matrices plus allocation-free `gluProject` math.
+- `FrustumPlanes` — Gribb-Hartmann extraction with primitive-bounds tests in camera space.
+- `ScreenBounds` — reusable projection result; reproduces the legacy `0 <= z < 1` clip rule.
+- `ProjectionManager` — **one GL capture per pass**, injectable `MatrixSource`, `projectBounds`,
+  `isVisible`, `captureCount()` for the P4-2 counter.
+- `GlMatrixSource` — GL capture through preallocated direct buffers.
+- `BooleanFlag` / `FlagGuard` / `RenderStateManager` — exception-safe restore of Java-side render
+  flags (entity shadows, visibility) plus GL attrib push/pop.
+- `test/RenderMathTest` (50), `test/RenderStateTest` (11).
+
+### Evidence
+
+`RenderMathTest` 50/50, `RenderStateTest` 11/11, `compileJava --offline` BUILD SUCCESSFUL.
+All eight suites: **350 assertions, exit 0**.
+
+### Bugs found in my own implementation (recorded)
+
+Plane-extraction row/column swap (caught by 4 failing frustum fixtures) and an uninitialised
+final field (compile error). Fixed before commit; the fixtures were written from the maths, not from
+the implementation.
+
+### Not wired
+
+ESP still uses the legacy `RenderUtil`; the migration is Phase 4b and requires in-game screenshot
+parity, which this environment cannot produce.
+
+## Phase 4b — ESP migration (next)
+
+Hoist the per-entity camera/overlay transform, project through `ProjectionManager`, guard the
+outline/3D paths with `RenderStateManager`, and add the in-game screenshot gate.
