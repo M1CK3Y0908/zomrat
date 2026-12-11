@@ -933,6 +933,14 @@ public final class NeverloseMenu extends GuiScreen {
         }, false);
     }
 
+    /** Unit shown next to a numeric value; hidden while the field is being edited. */
+    private static String unitFor(String name) {
+        if (name == null) return "";
+        String lower = name.toLowerCase(Locale.ROOT);
+        if (lower.contains("delay") || lower.contains("(ms)")) return "ms";
+        if ("fov".equalsIgnoreCase(name)) return "°";
+        return "";
+    }
     private void commitSliderValue(String text, int minimum, int maximum, boolean degrees, Consumer<Float> change) {
         try {
             double typed = Double.parseDouble(text.replace(',', '.'));
@@ -1242,7 +1250,7 @@ public final class NeverloseMenu extends GuiScreen {
             float amount = max > min ? Math.max(0, Math.min(1, (value - min) / (max - min))) : 0;
             float range = Math.max(0.0001f, max - min);
             int decimals = range < 5 ? 2 : range < 50 ? 1 : 0;
-            sliderF(p.row(name), amount, min, max, "", decimals,
+            sliderF(p.row(name), amount, min, max, unitFor(name), decimals,
                     n -> floatProperty.setValue(min + n * (max - min)));
         } else if (property instanceof IntProperty) {
             IntProperty intProperty = (IntProperty) property;
@@ -1250,7 +1258,7 @@ public final class NeverloseMenu extends GuiScreen {
             int max = intProperty.getMaximum();
             int value = intProperty.getValue();
             float amount = max > min ? Math.max(0, Math.min(1, (value - min) / (float) (max - min))) : 0;
-            slider(p.row(name), amount, min, max, "", n -> intProperty.setValue(Math.round(min + n * (max - min))));
+            slider(p.row(name), amount, min, max, unitFor(name), n -> intProperty.setValue(Math.round(min + n * (max - min))));
         } else if (property instanceof PercentProperty) {
             PercentProperty percentProperty = (PercentProperty) property;
             int min = percentProperty.getMinimum();
@@ -1273,10 +1281,10 @@ public final class NeverloseMenu extends GuiScreen {
             float minimum = bounds.getMinimum();
             float maximum = bounds.getMaximum();
             float value = (bounds.getMin() - minimum) / Math.max(0.0001f, maximum - minimum);
-            sliderF(p.row(name + " Min"), value, minimum, maximum, "", 1,
+            sliderF(p.row(name + " Min"), value, minimum, maximum, unitFor(name), 1,
                     n -> bounds.setMin(minimum + n * (maximum - minimum)));
             float valueMax = (bounds.getMax() - minimum) / Math.max(0.0001f, maximum - minimum);
-            sliderF(p.row(name + " Max"), valueMax, minimum, maximum, "", 1,
+            sliderF(p.row(name + " Max"), valueMax, minimum, maximum, unitFor(name), 1,
                     n -> bounds.setMax(minimum + n * (maximum - minimum)));
         }
     }
