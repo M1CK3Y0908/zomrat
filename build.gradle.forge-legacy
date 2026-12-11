@@ -1,0 +1,76 @@
+buildscript {
+    repositories {
+        mavenCentral()
+        maven { name = 'forge'; url = 'https://maven.minecraftforge.net/' }
+        maven { name = 'sponge'; url = 'https://repo.spongepowered.org/maven/' }
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.1-SNAPSHOT'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle.forge'
+
+
+repositories {
+    mavenCentral()
+    maven { name = 'sponge'; url = 'https://repo.spongepowered.org/maven/' }
+}
+version = '1.0.0'
+group = 'cn.zomrat'
+archivesBaseName = 'ZomRat'
+
+sourceCompatibility = targetCompatibility = '1.8'
+compileJava.options.encoding = 'UTF-8'
+compileJava.options.compilerArgs += ['-proc:none']
+
+minecraft {
+    version = '1.8.9-11.15.1.2318-1.8.9'
+    runDir = 'run'
+    mappings = 'stable_22'
+    makeObfSourceJar = false
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'mcversion', project.minecraft.version
+
+    from(sourceSets.main.resources.srcDirs) {
+        include 'mcmod.info'
+        expand 'version': project.version, 'mcversion': project.minecraft.version
+    }
+    from(sourceSets.main.resources.srcDirs) {
+        exclude 'mcmod.info'
+    }
+}
+
+dependencies {
+    compile('org.spongepowered:mixin:0.7.11-SNAPSHOT') { exclude module: 'launchwrapper' }
+    compile('org.java-websocket:Java-WebSocket:1.5.3')
+    compile('org.luaj:luaj-jse:3.0.1')
+}
+
+
+
+
+
+
+
+jar {
+    manifest {
+        attributes(
+            'MixinConfigs': 'mixins.arcadium.json',
+            'TweakClass': 'org.spongepowered.asm.launch.MixinTweaker',
+            'ForceLoadAsMod': 'true'
+        )
+    }
+}
+
+jar {
+    from {
+        configurations.compile.filter { file ->
+            file.name.contains('Java-WebSocket') || file.name.contains('luaj') || file.name.contains('slf4j')
+        }.collect { zipTree(it) }
+    }
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
+}
