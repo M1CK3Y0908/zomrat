@@ -267,3 +267,28 @@ tasks.shadowJar {
 
 tasks.assemble.get().dependsOn(tasks.remapJar)
 
+
+// Local deployment: copy the remapped mod jar into the PrismLauncher ZomRat instance.
+val prismModsDir = file("D:/Minecraft/PrismLauncher/instances/ZomRat/minecraft/mods")
+
+if (prismModsDir.isDirectory) {
+
+    val deployToMods = tasks.register<Copy>("deployToMods") {
+
+        group = "build"
+
+        description = "Copies the remapped jar into the PrismLauncher ZomRat mods folder"
+
+        from(tasks.named("remapJar"))
+
+        into(prismModsDir)
+
+    }
+
+    tasks.named("build") {
+
+        finalizedBy(deployToMods)
+
+    }
+
+}
