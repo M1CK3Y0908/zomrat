@@ -575,16 +575,35 @@ public final class NeverloseMenu extends GuiScreen {
         click(r.x + 5, r.y + 2, r.w - 84, 32, change);
     }
 
+    /** Neverlose-style "more options" popup: header, flat 34px rows, right-aligned line controls. */
     private void swapSettingsPopup() {
         Rage rage = (Rage) rageModule;
-        float x = 250, y = 200, w = 300, h = 118;
+        float w = 300, h = 76;
+        float x = 167 + (W - 24 - 167 - w) * .5f;
+        float y = 84 + (H - 84 - h) * .5f;
         showPopup(x, y, w, h, () -> {
-            Draw.text("Auto Swap", x + 13, y + 10, FONT_BODY, c(TEXT));
-            Draw.text(fit("Delay between switching to the target weapon and shooting.",
-                    FONT_SMALL, w - 26), x + 13, y + 27, FONT_SMALL, c(MUTED));
-            Panel p = new Panel(x + 8, y + 48, w - 16);
-            propertyRow(p, rage.swapSpeed, "Swap Delay");
+            Draw.text("Auto Swap", x + 13, y + 8, FONT_BODY, c(TEXT));
+            float minimum = rage.swapSpeed.getMinimum(), maximum = rage.swapSpeed.getMaximum();
+            popupSlider(x + 13, y + 34, w - 26, "Swap Delay", minimum, maximum,
+                    rage.swapSpeed.getValue(), n -> rage.swapSpeed.setValue(minimum + n * (maximum - minimum)));
         });
+    }
+
+    private void popupSlider(float x, float y, float w, String label, float minimum, float maximum,
+                             float value, Consumer<Float> change) {
+        Draw.textCenteredY(label, x, y, 34, FONT_BODY, c(ITEM_TEXT));
+        float track = 110, tx = x + w - track, ty = y + 15;
+        float amount = maximum > minimum ? clamp((value - minimum) / (maximum - minimum)) : 0;
+        float t = animate("popup:slider:" + label + '@' + tx + '/' + ty, amount, 90);
+        Draw.round(tx, ty, track, 4, 2, c(SLIDER_TRACK));
+        if (t > .002f) {
+            Draw.round(tx, ty, track * t, 4, 2, c(accent()));
+        }
+        Draw.round(tx + track * t - 4, ty - 3, 8, 8, 4, c(TEXT));
+        register(tx - 6, y, track + 12, 34, (px, py) -> {
+            change.accept(clamp((px - tx) / track));
+            changed();
+        }, true);
     }
     private String currentWeaponKey() {
         RagePresets.Preset preset = RagePresets.get().selected();
