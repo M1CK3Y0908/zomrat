@@ -1049,12 +1049,13 @@ public final class NeverloseMenu extends GuiScreen {
                 float top = y + 4 + i * rowHeight;
                 boolean on = selected[0] == i;
                 float hover = hover("combo:" + r.name + ':' + i, x + 4, top, controlWidth - 8, rowHeight);
+                float highlightTop = top + 2.5f, highlightHeight = rowHeight - 5;
                 if (on) {
-                    Draw.round(x + 4, top, controlWidth - 8, rowHeight, 10,
+                    Draw.round(x + 4, highlightTop, controlWidth - 8, highlightHeight, 10,
                             c(Draw.alpha(0xFFFFFFFF, .05f)));
                 }
                 if (hover > .01f) {
-                    Draw.round(x + 4, top, controlWidth - 8, rowHeight, 10,
+                    Draw.round(x + 4, highlightTop, controlWidth - 8, highlightHeight, 10,
                             c(Draw.alpha(0xFFFFFFFF, .06f * hover)));
                 }
                 Draw.textCenteredY(fit(values[i], FONT_CONTROL, controlWidth - 24), x + 12, top, rowHeight,
