@@ -30,7 +30,6 @@ public class ClientTheme extends Module {
     public final ColorProperty custom3 = new ColorProperty("Custom Color 3", Color.WHITE.getRGB(), () -> this.colorMode.getValue() == 6);
     
     public final BooleanProperty showAnnouncement = new BooleanProperty("Show Announcement", true);
-    public final BooleanProperty showTooltips = new BooleanProperty("Show Tooltips", true);
 
     private static ClientTheme instance;
 

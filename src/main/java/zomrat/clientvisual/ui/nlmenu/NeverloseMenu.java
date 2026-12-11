@@ -121,7 +121,6 @@ public final class NeverloseMenu extends GuiScreen {
     private float alpha = 1, reveal = 1, closingFrom = 1, delta = 1f / 60;
     private float pageScroll, pageScrollTarget, pageMaxScroll;
     private float hue, saturation, value, colorAlpha;
-    private String tip;
     private int selectedConfig = -1;
     private float hitOffsetY = 0;
     private boolean glassReady;
@@ -214,7 +213,6 @@ public final class NeverloseMenu extends GuiScreen {
         pointerX = Mouse.isCreated() ? pixelToMenuX(Mouse.getX() + .5f) : logicalX(mouseX);
         pointerY = Mouse.isCreated() ? pixelToMenuY(mc.displayHeight - Mouse.getY() - .5f) : logicalY(mouseY);
         hits.clear();
-        tip = null;
         pageScroll += (pageScrollTarget - pageScroll) * (SETTINGS.motion ? Math.min(1, delta * 16) : 1);
 
         try {
@@ -255,7 +253,6 @@ public final class NeverloseMenu extends GuiScreen {
                 hits.clear();
                 drawPopup(now, popup);
             }
-            if (tip != null && popup == null) drawTooltip();
         } finally {
             GL11.glPopMatrix();
         }
@@ -381,14 +378,13 @@ public final class NeverloseMenu extends GuiScreen {
             MenuIcons.chevron(395, 28, 3.5f, false, c(MUTED));
             click(327, 13, 84, 30, this::scalePopup);
         }
-        iconButton(MenuIcons.SEARCH, W - 40, 14, "Find a page", this::navigationPopup);
+        iconButton(MenuIcons.SEARCH, W - 40, 14, this::navigationPopup);
     }
 
-    private void iconButton(int symbol, float x, float y, String label, Runnable callback) {
+    private void iconButton(int symbol, float x, float y, Runnable callback) {
         Draw.round(x, y, 32, 20, 5, c(ACTION));
         Draw.outline(x, y, 32, 20, 5, .8f, c(SHEET_BORDER));
         MenuIcons.draw(symbol, x + 10, y + 3, 14, c(ITEM_TEXT));
-        if (popup == null && hovered(x, y, 32, 20)) tip = label;
         click(x, y, 32, 20, callback);
     }
 
@@ -927,7 +923,6 @@ public final class NeverloseMenu extends GuiScreen {
             String label = number + suffix;
             float left = x + (SLIDER_VALUE_WIDTH - Draw.width(label, FONT_CONTROL)) / 2;
             Draw.textCenteredY(label, left, y, SLIDER_VALUE_HEIGHT, FONT_CONTROL, c(ITEM_TEXT));
-            if (popup == null && hovered(x, y, SLIDER_VALUE_WIDTH, SLIDER_VALUE_HEIGHT)) tip = "Click to enter a value";
         }
         register(x, y, SLIDER_VALUE_WIDTH, SLIDER_VALUE_HEIGHT, (px, py) -> {
             fieldX = x;
@@ -991,7 +986,6 @@ public final class NeverloseMenu extends GuiScreen {
             String label = number + suffix;
             float left = x + (SLIDER_VALUE_WIDTH - Draw.width(label, FONT_CONTROL)) / 2;
             Draw.textCenteredY(label, left, y, SLIDER_VALUE_HEIGHT, FONT_CONTROL, c(ITEM_TEXT));
-            if (popup == null && hovered(x, y, SLIDER_VALUE_WIDTH, SLIDER_VALUE_HEIGHT)) tip = "Click to enter a value";
         }
         register(x, y, SLIDER_VALUE_WIDTH, SLIDER_VALUE_HEIGHT, (px, py) -> {
             fieldX = x;
@@ -1303,7 +1297,7 @@ public final class NeverloseMenu extends GuiScreen {
         popupMaxScroll = Math.max(0, contentHeight - (h - 36));
         showPopup(x, y, w, h, () -> {
             Draw.text(fit(module.getName(), FONT_BODY, w - 90), x + 13, y + 8, FONT_BODY, c(TEXT));
-            iconButton(MenuIcons.CLOSE, x + w - 37, y + 6, "Close", () -> popup = null);
+            iconButton(MenuIcons.CLOSE, x + w - 37, y + 6, () -> popup = null);
             clipMenu(x + 6, y + 30, w - 12, h - 34);
             GL11.glPushMatrix();
             GL11.glTranslatef(0, -popupScroll, 0);
@@ -1432,16 +1426,6 @@ public final class NeverloseMenu extends GuiScreen {
             pointerY = oldY;
         }
     }
-
-    private void drawTooltip() {
-        float w = Draw.width(tip, FONT_SMALL) + 18;
-        float x = Math.max(0, Math.min(W - w, pointerX - w * .5f));
-        float y = pointerY > H - 42 ? pointerY - 25 : pointerY + 16;
-        Draw.shadowOutside(x, y, w, 22, ITEM_RADIUS, 8, c(0xcc000000));
-        sheet(x, y, w, 22, ITEM_RADIUS, reveal);
-        Draw.textCenteredY(tip, x + 9, y, 22, FONT_SMALL, c(ITEM_TEXT));
-    }
-
     private void sheet(float x, float y, float w, float h, float radius, float visibility) {
         if (glassReady) {
             BackdropBlur.surface(x, y, w, h, radius, visibility, true);

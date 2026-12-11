@@ -125,7 +125,6 @@ public class I18n {
 
         addProperty("ClientTheme", "Show Announcement", "Show Announcement", "显示公告", "Display server announcement in ClickGUI.", "在 ClickGUI 界面中显示服务器最新公告。");
 
-        addProperty("ClientTheme", "Show Tooltips", "Show Tooltips", "显示提示框", "Display helpful tooltips when hovering options.", "鼠标悬停在模块或属性上时显示详细的说明提示框。");
 
         addProperty("ClientTheme", "ClickGui Scale", "ClickGui Scale", "GUI 缩放比例", "Scale sizing for ClickGUI window.", "调整 ClickGUI 界面整体的缩放大小。");
         addProperty("ClientTheme", "ClickGui Style", "ClickGui Style", "ClickGUI 样式", "Classic square menu or the Neverlose V4 menu.", "经典方形界面或 Neverlose V4 风格界面。");
