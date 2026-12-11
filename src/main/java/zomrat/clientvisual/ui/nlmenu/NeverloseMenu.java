@@ -916,8 +916,8 @@ public final class NeverloseMenu extends GuiScreen {
                              Consumer<Float> change) {
         boolean active = editor.editingNumber() && x == fieldX && y == fieldY;
         float over = hover("value:" + x + '/' + y, x, y, SLIDER_VALUE_WIDTH, SLIDER_VALUE_HEIGHT);
-        int outline = fieldBorder(over);
-        glass(x, y, SLIDER_VALUE_WIDTH, SLIDER_VALUE_HEIGHT, ITEM_RADIUS, FIELD, active ? accent() : outline);
+        glass(x, y, SLIDER_VALUE_WIDTH, SLIDER_VALUE_HEIGHT, ITEM_RADIUS,
+                Draw.mix(FIELD, FIELD_HOVERED, over * .6f), active ? accent() : SHEET_BORDER);
         float value = minimum + amount * (maximum - minimum);
         boolean degrees = "°".equals(suffix);
         String number = degrees ? Float.toString(Math.round(value * 10) / 10f) : Integer.toString(Math.round(value));
@@ -926,7 +926,7 @@ public final class NeverloseMenu extends GuiScreen {
         } else {
             String label = number + suffix;
             float left = x + (SLIDER_VALUE_WIDTH - Draw.width(label, FONT_CONTROL)) / 2;
-            Draw.textCenteredY(label, left, y, SLIDER_VALUE_HEIGHT, FONT_CONTROL, c(Draw.mix(ITEM_TEXT, TEXT, over)));
+            Draw.textCenteredY(label, left, y, SLIDER_VALUE_HEIGHT, FONT_CONTROL, c(ITEM_TEXT));
             if (popup == null && hovered(x, y, SLIDER_VALUE_WIDTH, SLIDER_VALUE_HEIGHT)) tip = "Click to enter a value";
         }
         register(x, y, SLIDER_VALUE_WIDTH, SLIDER_VALUE_HEIGHT, (px, py) -> {
@@ -981,7 +981,8 @@ public final class NeverloseMenu extends GuiScreen {
                               int decimals, Consumer<Float> change) {
         boolean active = editor.editingNumber() && x == fieldX && y == fieldY;
         float over = hover("value:" + x + '/' + y, x, y, SLIDER_VALUE_WIDTH, SLIDER_VALUE_HEIGHT);
-        glass(x, y, SLIDER_VALUE_WIDTH, SLIDER_VALUE_HEIGHT, ITEM_RADIUS, FIELD, active ? accent() : fieldBorder(over));
+        glass(x, y, SLIDER_VALUE_WIDTH, SLIDER_VALUE_HEIGHT, ITEM_RADIUS,
+                Draw.mix(FIELD, FIELD_HOVERED, over * .6f), active ? accent() : SHEET_BORDER);
         float value = minimum + amount * (maximum - minimum);
         String number = String.format(Locale.ROOT, "%." + decimals + "f", value);
         if (active) {
@@ -989,7 +990,7 @@ public final class NeverloseMenu extends GuiScreen {
         } else {
             String label = number + suffix;
             float left = x + (SLIDER_VALUE_WIDTH - Draw.width(label, FONT_CONTROL)) / 2;
-            Draw.textCenteredY(label, left, y, SLIDER_VALUE_HEIGHT, FONT_CONTROL, c(Draw.mix(ITEM_TEXT, TEXT, over)));
+            Draw.textCenteredY(label, left, y, SLIDER_VALUE_HEIGHT, FONT_CONTROL, c(ITEM_TEXT));
             if (popup == null && hovered(x, y, SLIDER_VALUE_WIDTH, SLIDER_VALUE_HEIGHT)) tip = "Click to enter a value";
         }
         register(x, y, SLIDER_VALUE_WIDTH, SLIDER_VALUE_HEIGHT, (px, py) -> {
