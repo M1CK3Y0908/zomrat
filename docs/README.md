@@ -79,6 +79,7 @@ What still needs a running client is listed in [`HANDOVER.md`](HANDOVER.md).
 | `audit/12-migration-roadmap.md` | Phased plan with dependencies and validation checkpoints |
 | `audit/13-findings.csv` | Structured findings register |
 | `findings-status.md` | Every finding with its status; `fixed` rows are machine-verified |
+| `MCP-WORKSPACE.md` | The decompiled MCP 1.8.9 sources in `minecraft-src/` and how to use them |
 | `dead-code-inventory.md` | Generated Phase 7 input: classes with no textual reference |
 | `MIGRATION-REPORT.md` | Single-document summary: delivered, measured, remaining |
 | `HANDOVER.md` | What to verify in game, and what remains |
