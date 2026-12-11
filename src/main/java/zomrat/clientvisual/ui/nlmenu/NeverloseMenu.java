@@ -39,7 +39,7 @@ import static zomrat.clientvisual.ui.nlmenu.MenuTheme.*;
 public final class NeverloseMenu extends GuiScreen {
     private static final float W = 800, H = 600;
     private static final float RAIL_WIDTH = 158, CORNER = 15;
-    private static final float PANEL_RADIUS = 10, POPUP_RADIUS = 12;
+    private static final float PANEL_RADIUS = 10, POPUP_RADIUS = 16;
     private static final String[] MENU_SCALE_LABELS = menuScaleLabels();
     private static final String[] DENSITY = {"Compact", "Default", "Spacious"};
     private static final String[] WEAPONS = {"Global", "Pistols", "Rifles", "Shotguns", "Flamethrowers",
@@ -515,7 +515,7 @@ public final class NeverloseMenu extends GuiScreen {
                 float rowX = x + 5, rowY = y + 30 + i * 29, rowW = w - 10;
                 boolean active = preset == selected;
                 float over = hover("preset:" + preset.name, rowX, rowY, rowW, 28);
-                float rowRadius = POPUP_RADIUS - 5;
+                float rowRadius = 10;
                 if (active) Draw.round(rowX, rowY, rowW, 28, rowRadius, c(CARD));
                 else if (over > .01f) Draw.round(rowX, rowY, rowW, 28, rowRadius, c(Draw.alpha(HOVER, .85f * over)));
                 MenuIcons.draw(MenuIcons.CROSSHAIRS, rowX + 7, rowY + 9, 10, c(active ? accent() : ITEM_TEXT));
@@ -1050,15 +1050,14 @@ public final class NeverloseMenu extends GuiScreen {
                 float top = y + 4 + i * rowHeight;
                 boolean on = selected[0] == i;
                 float hover = hover("combo:" + r.name + ':' + i, x + 4, top, controlWidth - 8, rowHeight);
-                // Keep the option corners concentric with the popup sheet: same 4px inset,
-                // inner radius = sheet radius - inset.
-                float inset = 4, highlightRadius = POPUP_RADIUS - inset;
+                // Neverlose popup metrics: 16px sheet radius, 10px option radius, 4px gap.
+                float insetX = 4, insetY = 2, highlightRadius = 10;
                 if (on) {
-                    Draw.round(x + inset, top + inset, controlWidth - inset * 2, rowHeight - inset * 2,
+                    Draw.round(x + insetX, top + insetY, controlWidth - insetX * 2, rowHeight - insetY * 2,
                             highlightRadius, c(Draw.alpha(0xFFFFFFFF, .05f)));
                 }
                 if (hover > .01f) {
-                    Draw.round(x + inset, top + inset, controlWidth - inset * 2, rowHeight - inset * 2,
+                    Draw.round(x + insetX, top + insetY, controlWidth - insetX * 2, rowHeight - insetY * 2,
                             highlightRadius, c(Draw.alpha(0xFFFFFFFF, .06f * hover)));
                 }
                 Draw.textCenteredY(fit(values[i], FONT_CONTROL, controlWidth - 24), x + 12, top, rowHeight,
