@@ -23,7 +23,16 @@ Standing rule for this repository (requested by the owner on 2026-12-11):
 3. **Commit** — one commit per phase part, message in the repository's existing style
    (`feat(phaseNb): …`, `fix(phaseNb): …`, `docs: …`, `refactor(phaseNb): …`).
 
-4. **Push** — `git push origin master`.
+4. **Push** — `git push origin master:main`.
+
+5. **Copy the artifact** — overwrite the instance's mod jar:
+
+   ```powershell
+   Copy-Item F:\Projects\zomrat\build\libs\Zomrat-073026.jar `
+             'D:\Minecraft\PrismLauncher\instances\ZomRat\minecraft\mods\Zomrat-073026.jar' -Force
+   ```
+
+   Verify with `Get-FileHash` on both sides before reporting success.
 
 ## Artifacts policy
 
@@ -36,8 +45,11 @@ Standing rule for this repository (requested by the owner on 2026-12-11):
 
 | Item | Value |
 |---|---|
-| Branch | `master` |
-| Remote | `origin` (configured by the owner) |
+| Remote | `https://github.com/M1CK3Y0908/zomrat` (`origin`), default branch **`main`** |
+| Local branch | `master`, tracking `origin/main`; push with `git push origin master:main` |
+| History | the migration branch and the repository's original history are joined by a merge commit; **never force-push** |
+| Wrapper | `gradle/wrapper/gradle-wrapper.jar` must stay tracked (a `*.jar` ignore rule once excluded it and made fresh clones unbuildable) |
+| Artifact target | `D:\Minecraft\PrismLauncher\instances\ZomRat\minecraft\mods\Zomrat-073026.jar` |
 | Build tool | Gradle wrapper 7.6.4, gg.essential.loom 0.10.0.5 (not ForgeGradle) |
 | JDK | Gradle on JDK 17; compile target Java 8 |
 | MC / Forge | 1.8.9 |

@@ -553,6 +553,20 @@ correct but the legacy one is still dispatching — the matrix is meant to be un
 
 Eighteen suites: **612 assertions, exit 0**.
 
+## Repository and publishing (2026-12-11)
+
+- Connected `origin` → `https://github.com/M1CK3Y0908/zomrat`; `master` tracks `origin/main` and is pushed
+  as `git push origin master:main`.
+- The repository already had its own history (`main` at `7f115ce`, "remove the legacy ClickGui"). The source
+  tree at that tip is **identical** to this migration's baseline (35 differences: 34 audit documents added,
+  1 file the ignore rules had dropped — see below), so the two histories were **joined with a merge commit**
+  whose tree is the refactored one. The push was a fast-forward; nothing was rewritten.
+- Fixed a buildability bug the ignore rules had caused: `*.jar` also excluded
+  `gradle/wrapper/gradle-wrapper.jar`, so a fresh clone could not run `.\gradlew` at all. The wrapper is now
+  tracked explicitly (`!gradle/wrapper/gradle-wrapper.jar`).
+- Added `docs/WORKFLOW.md`: every session builds, runs the 18 suites, commits, pushes and copies the jar to
+  the Prism instance's `mods` folder.
+
 ## Current state and what remains (2026-12-11)
 
 Phases 1–4 are complete and headlessly verified. Phases 5–8 are partially done by construction: the
