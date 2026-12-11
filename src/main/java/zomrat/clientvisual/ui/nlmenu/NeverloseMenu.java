@@ -335,7 +335,7 @@ public final class NeverloseMenu extends GuiScreen {
     private void nav(String label, int symbol, float y, boolean active, boolean nested, Runnable callback) {
         float x = nested ? 21 : 8;
         float w = 150 - x;
-        float fade = animate("nav:" + label, active ? 1 : hovered(x, y, w, 30) ? .55f : 0);
+        float fade = animate("nav:" + label, active ? 1 : HOVER_EFFECTS && hovered(x, y, w, 30) ? .55f : 0);
         Draw.round(x, y, w, 30, ITEM_RADIUS, c(Draw.alpha(HOVER, fade)));
         MenuIcons.draw(symbol, x + 9, y + 9f, 12, c(active ? accent() : ITEM_TEXT));
         if (active) Draw.textCenteredY(label, x + 31, y, 30, FONT_BODY, c(TEXT));
@@ -690,6 +690,7 @@ public final class NeverloseMenu extends GuiScreen {
     // panels and rows
     // ------------------------------------------------------------------
     private static final float COLUMN_GAP = 10, PANEL_GAP = 34;
+    private static final boolean HOVER_EFFECTS = false;
 
     /** Row-major responsive grid: columns widen/narrow with the content area and the next row starts below the tallest panel. */
     private final class Grid {
@@ -1095,7 +1096,7 @@ public final class NeverloseMenu extends GuiScreen {
             Draw.round(x + 74, y + 19, 16, 16, 6, c(pickerColor()));
             Draw.textCenteredY("Primary", x + 97, y + 12, 30, FONT_CONTROL, c(TEXT));
             Draw.round(x + 160, y + 19, 16, 16, 6, c(resetColor));
-            if (hovered(x + 153, y + 12, 30, 30)) Draw.outline(x + 154, y + 13, 28, 28, 8, 1, c(MUTED));
+            if (HOVER_EFFECTS && hovered(x + 153, y + 12, 30, 30)) Draw.outline(x + 154, y + 13, 28, 28, 8, 1, c(MUTED));
             click(x + 153, y + 12, 30, 30, () -> {
                 setPickerColor(resetColor);
                 reset.run();
@@ -1578,7 +1579,7 @@ public final class NeverloseMenu extends GuiScreen {
     }
 
     private float hover(String id, float x, float y, float w, float h) {
-        return animate(id, hovered(x, y, w, h) ? 1 : 0);
+        return HOVER_EFFECTS ? animate(id, hovered(x, y, w, h) ? 1 : 0) : 0;
     }
 
     private boolean hovered(float x, float y, float w, float h) {
