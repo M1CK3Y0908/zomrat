@@ -18,7 +18,6 @@ import zomrat.clientother.module.modules.HUD;
 
 import zomrat.clientother.util.text.ChatUtil;
 
-import zomrat.clientother.util.SoundUtil;
 
 import zomrat.clientother.util.KeyBindUtil;
 
@@ -29,8 +28,6 @@ import java.util.LinkedHashMap;
 
 
 public class ModuleManager {
-
-    private boolean sound = false;
 
     public final LinkedHashMap<Class<?>, Module> modules = new LinkedHashMap<>();
 
@@ -49,17 +46,6 @@ public class ModuleManager {
         return this.modules.get(clazz);
 
     }
-
-
-
-    public void playSound() {
-
-        this.sound = true;
-
-    }
-
-
-
     @EventTarget
 
     public void onKey(KeyEvent event) {
@@ -77,8 +63,6 @@ public class ModuleManager {
                 if (!module.isEnabled()) {
 
                     module.setEnabled(true);
-
-                    playSound();
 
                 }
 
@@ -99,14 +83,6 @@ public class ModuleManager {
     public void onTick(TickEvent event) {
 
         if (event.getType() == EventType.PRE) {
-
-            if (this.sound) {
-
-                this.sound = false;
-
-                SoundUtil.playSound("random.click");
-
-            }
 
 
 

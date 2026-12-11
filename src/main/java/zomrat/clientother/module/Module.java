@@ -135,9 +135,6 @@ public abstract class Module {
         this.setEnabled(enabled);
 
         if (this.enabled == enabled) {
-
-            Zomrat.moduleManager.playSound();
-
             return true;
 
         } else {

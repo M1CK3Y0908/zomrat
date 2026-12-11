@@ -611,6 +611,20 @@ its glyphs. Adding one CJK face back costs roughly 8 MB; say the word if that is
 Size: 23.8 MB → **2.43 MB** (1,253 entries, three `.ttf` files). Verified: clean build, refmap present,
 18 suites / **612 assertions** passing.
 
+## Remove the module toggle sound (2026-12-12)
+
+Toggling a module played a `random.click` sound on the next tick. The whole path is gone:
+
+- `Module.toggle()` no longer notifies the manager (`Zomrat.moduleManager.playSound()` removed).
+- `ModuleManager`: the `sound` flag, the `playSound()` method, the `onKey` hold-branch call and the
+  `SoundUtil.playSound("random.click")` dispatch in `onTick` are removed; the now-unused `SoundUtil` import
+  went with them.
+
+`SoundUtil` itself is kept: `KillEffect` still uses it for the thunder and explosion effects, which are
+unrelated to module switching.
+
+Verified: clean build, 18 suites / **612 assertions** passing, jar unchanged at 2.43 MB.
+
 ## Current state and what remains (2026-12-11)
 
 Phases 1–4 are complete and headlessly verified. Phases 5–8 are partially done by construction: the
