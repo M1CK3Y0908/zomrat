@@ -80,12 +80,12 @@ public final class NeverloseMenu extends GuiScreen {
     }
 
     private final class Popup {
-        final float x, y, w, h;
+        final float x, y, w, h, radius;
         final PopupContent content;
         final long started = System.nanoTime();
 
-        Popup(float x, float y, float w, float h, PopupContent content) {
-            this.x = x; this.y = y; this.w = w; this.h = h; this.content = content;
+        Popup(float x, float y, float w, float h, float radius, PopupContent content) {
+            this.x = x; this.y = y; this.w = w; this.h = h; this.radius = radius; this.content = content;
         }
     }
 
@@ -601,7 +601,7 @@ public final class NeverloseMenu extends GuiScreen {
         if (anchorX + w > W - 12) anchorX = settingsAnchorX - 24 - 8 - w;
         final float x = anchorX;
         final float y = Math.max(60, Math.min(H - h - 10, settingsAnchorY - h * .5f));
-        showPopup(x, y, w, h, () -> {
+        showPopup(x, y, w, h, 20, () -> {
             float frameX = x + 13, frameY = y + 30, frameW = w - 26, frameH = 42;
             float rowX = frameX + 4, rowY = frameY + 4, rowW = frameW - 8;
             Draw.text(fit("Auto Swap", FONT_BODY, rowW - 20), rowX + 10, y + 9, FONT_BODY, c(TEXT));
@@ -1460,12 +1460,16 @@ public final class NeverloseMenu extends GuiScreen {
     private void popupDivider(float x, float y, float w) { Draw.rect(x + 1, y, w - 2, 1, c(CARD_LINE)); }
 
     private void showPopup(float x, float y, float w, float h, PopupContent content) {
+        showPopup(x, y, w, h, POPUP_RADIUS, content);
+    }
+
+    private void showPopup(float x, float y, float w, float h, float radius, PopupContent content) {
         editor.blur();
         capturingKey = false;
         popupScale = 1;
         popupShift = 0;
         popupScroll = 0;
-        popup = new Popup(x, y, w, h, content);
+        popup = new Popup(x, y, w, h, radius, content);
     }
 
     private void drawPopup(long now, Popup p) {
@@ -1478,8 +1482,8 @@ public final class NeverloseMenu extends GuiScreen {
         pointerY = popupY(oldY);
         hoverPop = true;
         try {
-            Draw.shadowOutside(p.x, p.y, p.w, p.h, POPUP_RADIUS, 12, c(0xba000000));
-            sheet(p.x, p.y, p.w, p.h, POPUP_RADIUS, reveal * progress);
+            Draw.shadowOutside(p.x, p.y, p.w, p.h, p.radius, 12, c(0xba000000));
+            sheet(p.x, p.y, p.w, p.h, p.radius, reveal * progress);
             p.content.draw();
         } finally {
             hoverPop = false;
