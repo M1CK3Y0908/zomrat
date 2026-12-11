@@ -385,11 +385,11 @@ public final class NeverloseMenu extends GuiScreen {
     }
 
     private void iconButton(int symbol, float x, float y, String label, Runnable callback) {
-        float hover = hover("icon:" + label, x, y, 26, 27);
-        Draw.round(x, y, 26, 27, ITEM_RADIUS, c(Draw.alpha(HOVER, hover)));
-        MenuIcons.draw(symbol, x + 6, y + 7, 14, c(Draw.mix(ITEM_TEXT, TEXT, hover)));
-        if (popup == null && hovered(x, y, 26, 27)) tip = label;
-        click(x, y, 26, 27, callback);
+        Draw.round(x, y, 32, 20, 5, c(ACTION));
+        Draw.outline(x, y, 32, 20, 5, .8f, c(SHEET_BORDER));
+        MenuIcons.draw(symbol, x + 10, y + 3, 14, c(ITEM_TEXT));
+        if (popup == null && hovered(x, y, 32, 20)) tip = label;
+        click(x, y, 32, 20, callback);
     }
 
     private void scalePopup() {
@@ -570,12 +570,12 @@ public final class NeverloseMenu extends GuiScreen {
         Row r = p.row(name);
         Draw.textCenteredY(fit(name, FONT_BODY, r.w - 100), r.x + 12, r.y, ROW_H, FONT_BODY,
                 c(enabled ? TEXT : ITEM_TEXT));
-        float iconX = r.x + r.w - 82;
-        float over = hover("row:settings:" + name, iconX, r.y + 6, 26, 28);
-        if (over > .01f) Draw.round(iconX, r.y + 8, 24, 24, ITEM_RADIUS, c(Draw.alpha(HOVER, over)));
-        MenuIcons.draw(MenuIcons.ELLIPSIS, iconX + 6, r.y + 15.5f, 12, c(Draw.mix(MUTED, TEXT, over)));
+        float buttonX = r.x + r.w - 84, buttonY = r.y + 10;
+        Draw.round(buttonX, buttonY, 32, 20, 5, c(ACTION));
+        Draw.outline(buttonX, buttonY, 32, 20, 5, .8f, c(SHEET_BORDER));
+        MenuIcons.draw(MenuIcons.ELLIPSIS, buttonX + 10, buttonY + 4, 12, c(ITEM_TEXT));
         switchAt(r, enabled, change);
-        click(iconX, r.y + 6, 26, 28, settings);
+        click(buttonX, buttonY - 2, 32, 24, settings);
         click(r.x + 5, r.y + 2, r.w - 84, 32, change);
     }
 
@@ -1187,10 +1187,9 @@ public final class NeverloseMenu extends GuiScreen {
         float w = r.w > 250 ? 126 : 104;
         r.title(w);
         float x = r.right(w), y = r.y + 7;
-        float hover = hover("button:" + r.name, x, y, w, 23);
-        control(x, y, w, 23, hover);
+        control(x, y, w, 23);
         Draw.textCenteredY(label, x + (w - Draw.width(label, FONT_CONTROL)) * .5f, y, 23, FONT_CONTROL,
-                c(Draw.mix(ITEM_TEXT, TEXT, hover)));
+                c(ITEM_TEXT));
         click(x, y - 4, w, 31, callback);
     }
 
@@ -1456,10 +1455,9 @@ public final class NeverloseMenu extends GuiScreen {
         glass(x, y, w, h, radius, SHEET, SHEET_BORDER);
     }
 
-    private void control(float x, float y, float w, float h, float hover) {
-        Draw.round(x, y, w, h, ITEM_RADIUS, c(Draw.mix(ACTION, ACTION_HOVERED, hover)));
-        Draw.outline(x, y, w, h, ITEM_RADIUS, .8f,
-                c(Draw.mix(SHEET_BORDER, Draw.alpha(accentHovered(), .40f), hover)));
+    private void control(float x, float y, float w, float h) {
+        Draw.round(x, y, w, h, ITEM_RADIUS, c(ACTION));
+        Draw.outline(x, y, w, h, ITEM_RADIUS, .8f, c(SHEET_BORDER));
     }
 
     private void glass(float x, float y, float w, float h, float r, int fill, int border) {

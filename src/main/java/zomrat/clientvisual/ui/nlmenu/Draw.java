@@ -9,7 +9,7 @@ import org.lwjgl.opengl.GL14;
 final class Draw {
     private static final float CORNER_SMOOTHING = .35f;
     static final float CORNER_EXPONENT = 2 + 3.6f * CORNER_SMOOTHING;
-    private static final float EDGE_FEATHER = .6f;
+    private static final float EDGE_FEATHER = 1.0f;
     private static final int POINTS_PER_CORNER = 13;
     private static final int POINTS = 4 * POINTS_PER_CORNER;
     private static final float[] UNIT_X = new float[POINTS];

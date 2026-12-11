@@ -101,7 +101,7 @@ final class BackdropBlur {
             }
             // Inset the coverage by the feather radius so the soft rim never spills
             // outside the sheet/window outline (that used to look like a white edge).
-            float inset = .75f;
+            float inset = 1.0f;
             Draw.round(x + inset, y + inset, width - inset * 2, height - inset * 2,
                     Math.max(0, radius - inset), 0xffffffff);
             GL11.glColorMask(true, true, true, true);
