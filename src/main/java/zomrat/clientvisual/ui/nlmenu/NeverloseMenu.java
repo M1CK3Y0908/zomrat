@@ -566,12 +566,16 @@ public final class NeverloseMenu extends GuiScreen {
         Row r = p.row(name);
         Draw.textCenteredY(fit(name, FONT_BODY, r.w - 100), r.x + 12, r.y, ROW_H, FONT_BODY,
                 c(enabled ? TEXT : ITEM_TEXT));
-        float buttonX = r.x + r.w - 84, buttonY = r.y + 10;
-        Draw.round(buttonX, buttonY, 32, 20, 5, c(ACTION));
-        Draw.outline(buttonX, buttonY, 32, 20, 5, .8f, c(SHEET_BORDER));
-        MenuIcons.draw(MenuIcons.ELLIPSIS, buttonX + 10, buttonY + 4, 12, c(ITEM_TEXT));
+        // Neverlose "more settings": transparent 20x20 square, square hover wash only.
+        float buttonSize = 20;
+        float buttonX = r.x + r.w - 72, buttonY = r.y + 10;
+        float over = hover("row:settings:" + name, buttonX, buttonY, buttonSize, buttonSize);
+        if (over > .01f) {
+            Draw.rect(buttonX, buttonY, buttonSize, buttonSize, c(Draw.alpha(0xFFFFFFFF, .06f * over)));
+        }
+        MenuIcons.draw(MenuIcons.ELLIPSIS, buttonX + 4, buttonY + 4, 12, c(Draw.mix(MUTED, TEXT, over)));
         switchAt(r, enabled, change);
-        click(buttonX, buttonY - 2, 32, 24, settings);
+        click(buttonX, buttonY, buttonSize, buttonSize, settings);
         click(r.x + 5, r.y + 2, r.w - 84, 32, change);
     }
 
