@@ -515,8 +515,9 @@ public final class NeverloseMenu extends GuiScreen {
                 float rowX = x + 5, rowY = y + 30 + i * 29, rowW = w - 10;
                 boolean active = preset == selected;
                 float over = hover("preset:" + preset.name, rowX, rowY, rowW, 28);
-                if (active) Draw.round(rowX, rowY, rowW, 28, ITEM_RADIUS, c(CARD));
-                else if (over > .01f) Draw.round(rowX, rowY, rowW, 28, ITEM_RADIUS, c(Draw.alpha(HOVER, .85f * over)));
+                float rowRadius = POPUP_RADIUS - 5;
+                if (active) Draw.round(rowX, rowY, rowW, 28, rowRadius, c(CARD));
+                else if (over > .01f) Draw.round(rowX, rowY, rowW, 28, rowRadius, c(Draw.alpha(HOVER, .85f * over)));
                 MenuIcons.draw(MenuIcons.CROSSHAIRS, rowX + 7, rowY + 9, 10, c(active ? accent() : ITEM_TEXT));
                 Draw.textCenteredY(fit(preset.name, FONT_CONTROL, rowW - 44), rowX + 23, rowY, 28, FONT_CONTROL,
                         c(active ? TEXT : Draw.mix(ITEM_TEXT, TEXT, over)));
@@ -1049,14 +1050,16 @@ public final class NeverloseMenu extends GuiScreen {
                 float top = y + 4 + i * rowHeight;
                 boolean on = selected[0] == i;
                 float hover = hover("combo:" + r.name + ':' + i, x + 4, top, controlWidth - 8, rowHeight);
-                float highlightTop = top + 2.5f, highlightHeight = rowHeight - 5;
+                // Keep the option corners concentric with the popup sheet: same 4px inset,
+                // inner radius = sheet radius - inset.
+                float inset = 4, highlightRadius = POPUP_RADIUS - inset;
                 if (on) {
-                    Draw.round(x + 4, highlightTop, controlWidth - 8, highlightHeight, 10,
-                            c(Draw.alpha(0xFFFFFFFF, .05f)));
+                    Draw.round(x + inset, top + inset, controlWidth - inset * 2, rowHeight - inset * 2,
+                            highlightRadius, c(Draw.alpha(0xFFFFFFFF, .05f)));
                 }
                 if (hover > .01f) {
-                    Draw.round(x + 4, highlightTop, controlWidth - 8, highlightHeight, 10,
-                            c(Draw.alpha(0xFFFFFFFF, .06f * hover)));
+                    Draw.round(x + inset, top + inset, controlWidth - inset * 2, rowHeight - inset * 2,
+                            highlightRadius, c(Draw.alpha(0xFFFFFFFF, .06f * hover)));
                 }
                 Draw.textCenteredY(fit(values[i], FONT_CONTROL, controlWidth - 24), x + 12, top, rowHeight,
                         FONT_CONTROL, c(on ? TEXT : Draw.mix(ITEM_TEXT, TEXT, hover)));
