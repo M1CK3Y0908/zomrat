@@ -124,6 +124,9 @@ public final class NeverloseMenu extends GuiScreen {
     private int selectedConfig = -1;
     private float hitOffsetY = 0;
     private boolean glassReady;
+    private float settingsAnchorX, settingsAnchorY;
+    private String activeSettingsButton;
+    private String pressedSlider;
     private List<String> configs = new ArrayList<>();
 
     public NeverloseMenu() {
@@ -566,46 +569,72 @@ public final class NeverloseMenu extends GuiScreen {
         Row r = p.row(name);
         Draw.textCenteredY(fit(name, FONT_BODY, r.w - 100), r.x + 12, r.y, ROW_H, FONT_BODY,
                 c(enabled ? TEXT : ITEM_TEXT));
-        // Neverlose "more settings": transparent 24x24 rounded control, hover wash only.
+        // Neverlose "more settings": transparent 24x24 squircle, brighter while expanded.
         float buttonSize = 24, buttonRadius = 5;
         float buttonX = r.x + r.w - 76, buttonY = r.y + 8;
+        boolean active = popup != null && name.equals(activeSettingsButton);
         float over = hover("row:settings:" + name, buttonX, buttonY, buttonSize, buttonSize);
-        if (over > .01f) {
+        if (active) {
+            Draw.round(buttonX, buttonY, buttonSize, buttonSize, buttonRadius,
+                    c(Draw.alpha(0xFFFFFFFF, .11f)));
+        } else if (over > .01f) {
             Draw.round(buttonX, buttonY, buttonSize, buttonSize, buttonRadius,
                     c(Draw.alpha(0xFFFFFFFF, .06f * over)));
         }
-        MenuIcons.draw(MenuIcons.ELLIPSIS, buttonX + 6, buttonY + 6, 12, c(Draw.mix(MUTED, TEXT, over)));
+        MenuIcons.draw(MenuIcons.ELLIPSIS, buttonX + 6, buttonY + 6, 12,
+                c(Draw.mix(MUTED, TEXT, Math.max(over, active ? 1 : 0))));
         switchAt(r, enabled, change);
-        click(buttonX, buttonY, buttonSize, buttonSize, settings);
+        click(buttonX, buttonY, buttonSize, buttonSize, () -> {
+            settingsAnchorX = buttonX + buttonSize;
+            settingsAnchorY = buttonY + buttonSize * .5f;
+            activeSettingsButton = name;
+            settings.run();
+        });
         click(r.x + 5, r.y + 2, r.w - 84, 32, change);
     }
 
     /** Neverlose-style "more options" popup: header, flat 34px rows, right-aligned line controls. */
     private void swapSettingsPopup() {
         Rage rage = (Rage) rageModule;
-        float w = 300, h = 76;
-        float x = 167 + (W - 24 - 167 - w) * .5f;
-        float y = 84 + (H - 84 - h) * .5f;
+        float w = 326, h = 84;
+        float anchorX = settingsAnchorX + 8;
+        if (anchorX + w > W - 12) anchorX = settingsAnchorX - 24 - 8 - w;
+        final float x = anchorX;
+        final float y = Math.max(60, Math.min(H - h - 10, settingsAnchorY - h * .5f));
         showPopup(x, y, w, h, () -> {
-            Draw.text("Auto Swap", x + 13, y + 8, FONT_BODY, c(TEXT));
+            Draw.text("Auto Swap", x + 13, y + 9, FONT_BODY, c(TEXT));
+            float frameX = x + 13, frameY = y + 30, frameW = w - 26, frameH = 42;
+            glass(frameX, frameY, frameW, frameH, PANEL_RADIUS, CARD, CARD_BORDER);
+            float rowX = frameX + 4, rowY = frameY + 4, rowW = frameW - 8;
+            float over = hover("popup:row:auto-swap", rowX, rowY, rowW, 34);
+            if (over > .01f) {
+                Draw.round(rowX, rowY, rowW, 34, ITEM_RADIUS, c(Draw.alpha(0xFFFFFFFF, .06f * over)));
+            }
             float minimum = rage.swapSpeed.getMinimum(), maximum = rage.swapSpeed.getMaximum();
-            popupSlider(x + 13, y + 34, w - 26, "Swap Delay", minimum, maximum,
+            popupSlider(rowX + 10, rowY, rowW - 20, "Swap Delay", minimum, maximum,
                     rage.swapSpeed.getValue(), n -> rage.swapSpeed.setValue(minimum + n * (maximum - minimum)));
         });
     }
 
+    /** Line slider without a knob; while held it prints the value at the end of the filled track. */
     private void popupSlider(float x, float y, float w, String label, float minimum, float maximum,
                              float value, Consumer<Float> change) {
         Draw.textCenteredY(label, x, y, 34, FONT_BODY, c(ITEM_TEXT));
         float track = 110, tx = x + w - track, ty = y + 15;
+        String id = "popup:slider:" + label + '@' + tx + '/' + ty;
         float amount = maximum > minimum ? clamp((value - minimum) / (maximum - minimum)) : 0;
-        float t = animate("popup:slider:" + label + '@' + tx + '/' + ty, amount, 90);
+        float t = animate(id, amount, 90);
         Draw.round(tx, ty, track, 4, 2, c(SLIDER_TRACK));
         if (t > .002f) {
             Draw.round(tx, ty, track * t, 4, 2, c(accent()));
         }
-        Draw.round(tx + track * t - 4, ty - 3, 8, 8, 4, c(TEXT));
+        if (id.equals(pressedSlider)) {
+            String text = Integer.toString(Math.round(value));
+            float valueX = Math.min(tx + track - Draw.width(text, FONT_SMALL), tx + track * t + 5);
+            Draw.textCenteredY(text, valueX, y, 34, FONT_SMALL, c(TEXT));
+        }
         register(tx - 6, y, track + 12, 34, (px, py) -> {
+            pressedSlider = id;
             change.accept(clamp((px - tx) / track));
             changed();
         }, true);
@@ -1554,7 +1583,10 @@ public final class NeverloseMenu extends GuiScreen {
     }
 
     @Override protected void mouseReleased(int x, int y, int button) {
-        if (button == 0) dragging = null;
+        if (button == 0) {
+            dragging = null;
+            pressedSlider = null;
+        }
     }
 
     @Override protected void keyTyped(char typed, int key) {
