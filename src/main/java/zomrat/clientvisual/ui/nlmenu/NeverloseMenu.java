@@ -431,8 +431,7 @@ public final class NeverloseMenu extends GuiScreen {
 
     private void popupLink(String label, float x, float y, float w, float h, boolean checked, Runnable callback) {
         float hover = hover("pop:" + label, x, y, w, h);
-        if (checked) MenuIcons.draw(MenuIcons.CHECK, x + 7, y + 8, 12, c(accent()));
-        Draw.textCenteredY(label, x + 24, y, h, FONT_CONTROL, c(checked ? TEXT : Draw.mix(ITEM_TEXT, TEXT, hover)));
+        Draw.textCenteredY(label, x + 10, y, h, FONT_CONTROL, c(checked ? TEXT : Draw.mix(ITEM_TEXT, TEXT, hover)));
         click(x, y, w, h, callback);
     }
 
@@ -680,7 +679,6 @@ public final class NeverloseMenu extends GuiScreen {
         boolean active = index == selectedConfig;
         r.title(58);
         Draw.textCenteredY(fit(name, FONT_CONTROL, r.w - 70), r.x + 12, r.y, ROW_H, FONT_CONTROL, c(active ? TEXT : ITEM_TEXT));
-        if (active) MenuIcons.draw(MenuIcons.CHECK, r.x + r.w - 30, r.y + 13, 11, c(accent()));
         click(r.x + 5, r.y + 2, r.w - 10, 32, () -> {
             selectedConfig = index;
             ConfigManager.loadConfig(name);
@@ -1051,12 +1049,15 @@ public final class NeverloseMenu extends GuiScreen {
                 float top = y + 4 + i * rowHeight;
                 boolean on = selected[0] == i;
                 float hover = hover("combo:" + r.name + ':' + i, x + 4, top, controlWidth - 8, rowHeight);
+                if (on) {
+                    Draw.round(x + 4, top, controlWidth - 8, rowHeight, 10,
+                            c(Draw.alpha(0xFFFFFFFF, .05f)));
+                }
                 if (hover > .01f) {
                     Draw.round(x + 4, top, controlWidth - 8, rowHeight, 10,
                             c(Draw.alpha(0xFFFFFFFF, .06f * hover)));
                 }
-                if (on) MenuIcons.draw(MenuIcons.CHECK, x + 12, top + 10, 11, c(TEXT));
-                Draw.textCenteredY(fit(values[i], FONT_CONTROL, controlWidth - 48), x + 30, top, rowHeight,
+                Draw.textCenteredY(fit(values[i], FONT_CONTROL, controlWidth - 24), x + 12, top, rowHeight,
                         FONT_CONTROL, c(on ? TEXT : Draw.mix(ITEM_TEXT, TEXT, hover)));
                 click(x + 4, top, controlWidth - 8, rowHeight, () -> {
                     selected[0] = index;
