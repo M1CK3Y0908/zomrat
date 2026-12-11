@@ -585,6 +585,32 @@ all code and textures together were ~1.1 MB.
 Verified: `gradlew clean build --offline` → `Zomrat-073026.jar` **23.8 MB**, refmap present, 1,267 entries,
 four CJK fonts; 18 suites / **612 assertions** passing.
 
+## Font pack: only the Neverlose ClickGUI typefaces remain (2026-12-12)
+
+The ClickGUI renders exclusively from `assets/zomrat/fonts/nl/`, so every other font was removed:
+
+| Kept | Used by |
+|---|---|
+| `nl/PrismDeckRounded-Text.ttf` | ClickGUI regular text (`Draw.REGULAR`) |
+| `nl/PrismDeckRounded-Strong.ttf` | ClickGUI strong text (`Draw.SEMIBOLD`) |
+| `nl/fa-solid-900.ttf` | ClickGUI icons (`MenuIcons`) |
+| `nl/*.txt` | Font licences (OFL Nunito, Font Awesome) |
+
+Removed: the four MiSans CJK weights and their Latin companions, the duplicate `fonts/prismdeck/`
+copies, and `fonts/fontawesome.ttf` (its only consumer, `FontManager.getIconFont`, had **zero callers** and
+was removed as dead API).
+
+- `ClientTheme.fontMode` now offers `Minecraft`, `PrismDeck Text`, `PrismDeck Strong`; the default is
+  `PrismDeck Text` and any profile naming a removed typeface keeps that default.
+- `FontManager` resolves by name inside `fonts/nl/` only, so no path can point at a deleted file.
+
+**Trade-off, stated explicitly:** the ClickGUI faces are Latin/icon fonts, so **CJK text no longer renders
+with a Chinese font**. Any Chinese string drawn through `FontManager` (HUD, module names in Chinese) will miss
+its glyphs. Adding one CJK face back costs roughly 8 MB; say the word if that is needed.
+
+Size: 23.8 MB → **2.43 MB** (1,253 entries, three `.ttf` files). Verified: clean build, refmap present,
+18 suites / **612 assertions** passing.
+
 ## Current state and what remains (2026-12-11)
 
 Phases 1–4 are complete and headlessly verified. Phases 5–8 are partially done by construction: the

@@ -11,11 +11,11 @@ public class ClientTheme extends Module {
             "Color Mode", 0, new String[]{"SINGLE", "RAINBOW", "CHROMA", "ASTOLFO", "CUSTOM1", "CUSTOM12", "CUSTOM123"}
     );
 
-    // Only the shipped CJK weights are offered: the distribution keeps four MiSans weights instead of ten,
-    // which removes ~33 MB of fonts from the jar. FontManager falls back to Semibold for any missing
-    // resource, so an old profile naming a removed weight still boots.
+    // Only the typefaces the Neverlose ClickGUI renders with are shipped (fonts/nl/): the four MiSans
+    // weights and the older Font Awesome file were removed to keep the jar small. Any profile that names a
+    // removed typeface keeps the default, which resolves to the regular face.
     public final ModeProperty fontMode = new ModeProperty(
-            "Font", 5, new String[]{"Minecraft", "MiSans-Regular", "MiSans-Medium", "MiSans-Semibold", "MiSans-Bold", "PrismDeck Text", "PrismDeck Strong"}
+            "Font", 1, new String[]{"Minecraft", "PrismDeck Text", "PrismDeck Strong"}
     );
     public final ModeProperty languageMode = new ModeProperty(
             "Language", 1, new String[]{"English", "Chinese"}

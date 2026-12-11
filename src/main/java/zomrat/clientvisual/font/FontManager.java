@@ -134,91 +134,38 @@ public class FontManager {
 
     
 
-    public UFontRenderer getIconFont(int size) {
+    private static final String NL_DIR = "/assets/zomrat/fonts/nl/";
 
-        String cacheKey = "/assets/zomrat/fonts/fontawesome.ttf";
+    private static final String NL_TEXT = NL_DIR + "PrismDeckRounded-Text.ttf";
 
-        Map<Integer, UFontRenderer> sizeMap = fontCache.computeIfAbsent(cacheKey, k -> new HashMap<>());
-
-        return sizeMap.computeIfAbsent(size, s -> new UFontRenderer(cacheKey, cacheKey, s));
-
-    }
-
-
-
-    private static final String FALLBACK_WEIGHT = "Semibold";
+    private static final String NL_STRONG = NL_DIR + "PrismDeckRounded-Strong.ttf";
 
     /**
      * Resolves the font files for the selected mode.
      *
-     * <p>Resolved <b>by name</b>, not by option index: the option list is a persisted mode property, so an
-     * index-based switch silently breaks whenever entries are added or removed (a saved profile keeps the
-     * old value and would render the wrong weight, or none).</p>
+     * <p>The distribution ships exactly the three typefaces the Neverlose ClickGUI renders with (regular,
+     * strong and the icon face), so every mode resolves inside {@code fonts/nl/}. Resolution is <b>by
+     * name</b>, not by option index: this is a persisted mode property, so an index-based switch silently
+     * breaks whenever the list changes.</p>
      *
-     * <p>The distribution only ships the four most-used CJK weights to keep the jar small; anything else
-     * falls back to {@link #FALLBACK_WEIGHT} instead of loading a missing resource (which would silently
-     * degrade to Arial inside {@link UFontRenderer}).</p>
+     * <p>Unknown names - which is what an old profile naming a removed typeface becomes - fall back to the
+     * regular face instead of loading a missing resource (that would silently degrade to Arial inside
+     * {@link UFontRenderer}).</p>
      */
     private String[] getPathsForCurrentMode() {
 
         ClientTheme theme = ClientTheme.getInstance();
 
-        if (theme == null) return weightPaths(FALLBACK_WEIGHT);
+        if (theme == null) return new String[]{NL_TEXT, NL_TEXT};
 
         String mode = theme.fontMode.getModeString();
 
         if ("Minecraft".equals(mode)) return new String[]{null, null};
 
-        if ("PrismDeck Text".equals(mode)) {
-            return new String[]{"/assets/zomrat/fonts/prismdeck/PrismDeckRounded-Text.ttf",
-                    cnPath("Regular")};
-        }
+        if ("PrismDeck Strong".equals(mode)) return new String[]{NL_STRONG, NL_STRONG};
 
-        if ("PrismDeck Strong".equals(mode)) {
-            return new String[]{"/assets/zomrat/fonts/prismdeck/PrismDeckRounded-Strong.ttf",
-                    cnPath(FALLBACK_WEIGHT)};
-        }
-
-        String weight = mode.startsWith("MiSans-") ? mode.substring("MiSans-".length()) : FALLBACK_WEIGHT;
-
-        return weightPaths(weight);
-
-    }
-
-    /** Weight pair with a per-file fallback so a trimmed font pack can never render the wrong glyph set. */
-    private String[] weightPaths(String weight) {
-
-        String latin = "/assets/zomrat/fonts/misans/MiSansLatin-" + weight + ".ttf";
-
-        String cjk = cnPath(weight);
-
-        if (!resourceExists(latin)) latin = "/assets/zomrat/fonts/misans/MiSansLatin-" + FALLBACK_WEIGHT + ".ttf";
-
-        return new String[]{latin, cjk};
-
-    }
-
-    private String cnPath(String weight) {
-
-        String path = "/assets/zomrat/fonts/misans_cn/MiSans-" + weight + ".ttf";
-
-        return resourceExists(path) ? path : "/assets/zomrat/fonts/misans_cn/MiSans-" + FALLBACK_WEIGHT + ".ttf";
-
-    }
-
-    private boolean resourceExists(String path) {
-
-        java.io.InputStream stream = FontManager.class.getResourceAsStream(path);
-
-        if (stream == null) return false;
-
-        try {
-            stream.close();
-        } catch (java.io.IOException ignored) {
-            // Closing a classpath stream cannot fail in a way that matters here.
-        }
-
-        return true;
+        // "PrismDeck Text" and every legacy/unknown value.
+        return new String[]{NL_TEXT, NL_TEXT};
 
     }
 
