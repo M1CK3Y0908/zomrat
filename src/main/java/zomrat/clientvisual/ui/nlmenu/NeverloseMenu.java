@@ -878,12 +878,17 @@ public final class NeverloseMenu extends GuiScreen {
     }
 
     private void switchAt(Row r, boolean enabled, Runnable change) {
-        float x = r.right(30), y = r.y + 10.5f;
+        // Neverlose switch: 29x18 track, radius 9, 14px knob travelling from x=2 to x=13.
+        float x = r.right(29), y = r.y + 11;
         float t = animate("switch:" + r.name + '@' + x + '/' + y, enabled ? 1 : 0, 180);
-        Draw.round(x, y, 30, 16, 8, c(Draw.mix(TOGGLE_OFF, accent(), t)));
-        Draw.outline(x, y, 30, 16, 8, .8f, c(Draw.mix(CARD_BORDER, Draw.alpha(accentHovered(), .65f), t)));
-        Draw.round(x + 2 + 14 * t, y + 2, 12, 12, 6, c(Draw.mix(CAPTION, TEXT, t)));
-        click(x - 2, r.y + 7, 34, 23, change);
+        float hover = hover("switch:hover:" + r.name + '@' + x + '/' + y, x - 5, y - 6, 39, 30);
+        if (hover > .01f) {
+            Draw.round(x - 1 - hover, y - 1 - hover, 31 + hover * 2, 20 + hover * 2, 10,
+                    c(Draw.alpha(accent(), .176f * hover)));
+        }
+        Draw.round(x, y, 29, 18, 9, c(Draw.mix(0xFF1D212B, accent(), t)));
+        Draw.round(x + 2 + 11 * t, y + 2, 14, 14, 7, c(Draw.mix(0xFF85909C, 0xFFF8F9FC, t)));
+        click(x - 5, y - 6, 39, 30, change);
     }
 
     private static final float SLIDER_VALUE_WIDTH = 45;
