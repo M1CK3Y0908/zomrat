@@ -602,10 +602,10 @@ public final class NeverloseMenu extends GuiScreen {
         final float x = anchorX;
         final float y = Math.max(60, Math.min(H - h - 10, settingsAnchorY - h * .5f));
         showPopup(x, y, w, h, () -> {
-            Draw.text("Auto Swap", x + 13, y + 9, FONT_BODY, c(TEXT));
             float frameX = x + 13, frameY = y + 30, frameW = w - 26, frameH = 42;
-            glass(frameX, frameY, frameW, frameH, PANEL_RADIUS, CARD, CARD_BORDER);
             float rowX = frameX + 4, rowY = frameY + 4, rowW = frameW - 8;
+            Draw.text(fit("Auto Swap", FONT_BODY, rowW - 20), rowX + 10, y + 9, FONT_BODY, c(TEXT));
+            glass(frameX, frameY, frameW, frameH, 12, CARD, CARD_BORDER);
             float over = hover("popup:row:auto-swap", rowX, rowY, rowW, 34);
             if (over > .01f) {
                 Draw.round(rowX, rowY, rowW, 34, ITEM_RADIUS, c(Draw.alpha(0xFFFFFFFF, .06f * over)));
