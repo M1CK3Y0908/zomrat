@@ -567,6 +567,24 @@ Eighteen suites: **612 assertions, exit 0**.
 - Added `docs/WORKFLOW.md`: every session builds, runs the 18 suites, commits, pushes and copies the jar to
   the Prism instance's `mods` folder.
 
+## Slim distribution: 55.6 MB → 23.8 MB (2026-12-12)
+
+The jar was almost entirely fonts: 10 Chinese MiSans weights at ~5.45 MB compressed each (54.5 MB), while
+all code and textures together were ~1.1 MB.
+
+- The distribution now ships **four** CJK weights — Regular, Medium, Semibold, Bold — and the six unused
+  ones (Thin, ExtraLight, Light, Normal, Demibold, Heavy) are removed from both the CJK and the Latin sets
+  (12 files, ~33 MB compressed).
+- `ClientTheme.fontMode` offers only the shipped weights; its default index was updated to the new position
+  of `PrismDeck Text`, so the default rendering is unchanged.
+- `FontManager` now resolves the weight **by name instead of by option index**, and falls back to Semibold
+  per file when a resource is missing. Index-based resolution was fragile: this option is persisted by name,
+  so any list change could point at the wrong weight (or a missing one, which silently degraded to Arial).
+  An old profile that names a removed weight simply keeps the default font.
+
+Verified: `gradlew clean build --offline` → `Zomrat-073026.jar` **23.8 MB**, refmap present, 1,267 entries,
+four CJK fonts; 18 suites / **612 assertions** passing.
+
 ## Current state and what remains (2026-12-11)
 
 Phases 1–4 are complete and headlessly verified. Phases 5–8 are partially done by construction: the

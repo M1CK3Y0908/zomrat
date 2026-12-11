@@ -146,55 +146,79 @@ public class FontManager {
 
 
 
+    private static final String FALLBACK_WEIGHT = "Semibold";
+
+    /**
+     * Resolves the font files for the selected mode.
+     *
+     * <p>Resolved <b>by name</b>, not by option index: the option list is a persisted mode property, so an
+     * index-based switch silently breaks whenever entries are added or removed (a saved profile keeps the
+     * old value and would render the wrong weight, or none).</p>
+     *
+     * <p>The distribution only ships the four most-used CJK weights to keep the jar small; anything else
+     * falls back to {@link #FALLBACK_WEIGHT} instead of loading a missing resource (which would silently
+     * degrade to Arial inside {@link UFontRenderer}).</p>
+     */
     private String[] getPathsForCurrentMode() {
 
         ClientTheme theme = ClientTheme.getInstance();
 
-        if (theme == null) return new String[]{"/assets/zomrat/fonts/misans/MiSansLatin-Semibold.ttf", "/assets/zomrat/fonts/misans_cn/MiSans-Semibold.ttf"};
+        if (theme == null) return weightPaths(FALLBACK_WEIGHT);
 
-        
+        String mode = theme.fontMode.getModeString();
 
-        int mode = theme.fontMode.getValue();
+        if ("Minecraft".equals(mode)) return new String[]{null, null};
 
-        String weight = "Semibold";
-
-        switch (mode) {
-
-            case 0: return new String[]{null, null}; // Minecraft
-
-            case 1: weight = "Regular"; break;
-
-            case 2: weight = "Normal"; break;
-
-            case 3: weight = "Medium"; break;
-
-            case 4: weight = "Semibold"; break;
-
-            case 5: weight = "Demibold"; break;
-
-            case 6: weight = "Bold"; break;
-
-            case 7: weight = "Heavy"; break;
-
-            case 8: weight = "Light"; break;
-
-            case 9: weight = "ExtraLight"; break;
-
-            case 10: weight = "Thin"; break;
-            case 11: return new String[]{"/assets/zomrat/fonts/prismdeck/PrismDeckRounded-Text.ttf", "/assets/zomrat/fonts/misans_cn/MiSans-Regular.ttf"};
-            case 12: return new String[]{"/assets/zomrat/fonts/prismdeck/PrismDeckRounded-Strong.ttf", "/assets/zomrat/fonts/misans_cn/MiSans-Semibold.ttf"};
-
+        if ("PrismDeck Text".equals(mode)) {
+            return new String[]{"/assets/zomrat/fonts/prismdeck/PrismDeckRounded-Text.ttf",
+                    cnPath("Regular")};
         }
 
-        
+        if ("PrismDeck Strong".equals(mode)) {
+            return new String[]{"/assets/zomrat/fonts/prismdeck/PrismDeckRounded-Strong.ttf",
+                    cnPath(FALLBACK_WEIGHT)};
+        }
 
-        return new String[]{
+        String weight = mode.startsWith("MiSans-") ? mode.substring("MiSans-".length()) : FALLBACK_WEIGHT;
 
-            "/assets/zomrat/fonts/misans/MiSansLatin-" + weight + ".ttf",
+        return weightPaths(weight);
 
-            "/assets/zomrat/fonts/misans_cn/MiSans-" + weight + ".ttf"
+    }
 
-        };
+    /** Weight pair with a per-file fallback so a trimmed font pack can never render the wrong glyph set. */
+    private String[] weightPaths(String weight) {
+
+        String latin = "/assets/zomrat/fonts/misans/MiSansLatin-" + weight + ".ttf";
+
+        String cjk = cnPath(weight);
+
+        if (!resourceExists(latin)) latin = "/assets/zomrat/fonts/misans/MiSansLatin-" + FALLBACK_WEIGHT + ".ttf";
+
+        return new String[]{latin, cjk};
+
+    }
+
+    private String cnPath(String weight) {
+
+        String path = "/assets/zomrat/fonts/misans_cn/MiSans-" + weight + ".ttf";
+
+        return resourceExists(path) ? path : "/assets/zomrat/fonts/misans_cn/MiSans-" + FALLBACK_WEIGHT + ".ttf";
+
+    }
+
+    private boolean resourceExists(String path) {
+
+        java.io.InputStream stream = FontManager.class.getResourceAsStream(path);
+
+        if (stream == null) return false;
+
+        try {
+            stream.close();
+        } catch (java.io.IOException ignored) {
+            // Closing a classpath stream cannot fail in a way that matters here.
+        }
+
+        return true;
 
     }
 
