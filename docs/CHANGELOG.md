@@ -567,26 +567,6 @@ Eighteen suites: **612 assertions, exit 0**.
 - Added `docs/WORKFLOW.md`: every session builds, runs the 18 suites, commits, pushes and copies the jar to
   the Prism instance's `mods` folder.
 
-## MCP source workspace (2026-12-11)
-
-The owner's target is a **Forge 1.8.9 mod written with MCP names**, so the project now carries the MCP
-sources it is written against:
-
-- `minecraft-src/` — **1,612 decompiled classes** of the Minecraft 1.8.9 client, produced from the vanilla
-  jar through `SpecialSource` (notch-mcp.srg) and CFR 0.152. Read them to see the exact 1.8.9 method before
-  writing a mixin; that is the practical difference from coding against obfuscated bytecode.
-- `docs/MCP-WORKSPACE.md` — the two legitimate uses (read + mixin is the supported path for a Forge mod;
-  patching MC classes is only valid for the standalone build in the sibling project), the regeneration
-  procedure, and the rules (generated files, never added to a Gradle source set).
-- `docs/tools/decompile_mcp.ps1` + `tools/` (SpecialSource, ASM 9.3, mappings) — reproducible offline.
-- `build.gradle.forge-legacy` / `settings.gradle.forge-legacy` — the pre-existing ForgeGradle 2.1 scripts
-  preserved for reference. They cannot run on Gradle 7.6.4: the `compile` configuration was removed in
-  Gradle 7 and ForgeGradle 2.1 does not support Gradle 5+. The verified loom build (`loom.platform=forge`,
-  Forge 1.8.9, MCP names) remains the build of record.
-
-Verified after the change: `gradlew build --offline` → `BUILD SUCCESSFUL`, `Zomrat-073026.jar` produced,
-18 suites / **612 assertions** passing.
-
 ## Current state and what remains (2026-12-11)
 
 Phases 1–4 are complete and headlessly verified. Phases 5–8 are partially done by construction: the
