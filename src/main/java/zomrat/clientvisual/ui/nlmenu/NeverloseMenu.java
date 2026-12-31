@@ -1483,13 +1483,21 @@ public final class NeverloseMenu extends GuiScreen {
         hoverPop = true;
         try {
             Draw.shadowOutside(p.x, p.y, p.w, p.h, p.radius, 12, c(0xba000000));
-            sheet(p.x, p.y, p.w, p.h, p.radius, reveal * progress);
+            submenuSheet(p.x, p.y, p.w, p.h, p.radius, reveal * progress);
             p.content.draw();
         } finally {
             hoverPop = false;
             pointerX = oldX;
             pointerY = oldY;
         }
+    }
+    /** Expanded submenu surface: blurred backdrop behind a 50%-opaque sheet and its hairline border. */
+    private void submenuSheet(float x, float y, float w, float h, float radius, float visibility) {
+        if (glassReady) {
+            BackdropBlur.surface(x, y, w, h, radius, visibility, true);
+            Draw.invalidateState();
+        }
+        glass(x, y, w, h, radius, SUBMENU_SHEET, SHEET_BORDER);
     }
     private void sheet(float x, float y, float w, float h, float radius, float visibility) {
         if (glassReady) {

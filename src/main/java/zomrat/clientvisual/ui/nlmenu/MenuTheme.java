@@ -5,6 +5,8 @@ final class MenuTheme {
     static final int FRAME = 0xDB05080F;
     static final int PANEL = 0x700F0F14;
     static final int SHEET = 0xD112121A;
+    /** Expanded submenu background: the sheet tint at 50% opacity so the blurred backdrop shows through. */
+    static final int SUBMENU_SHEET = 0x8012121A;
     static final int SHEET_BORDER = 0x3C3C3C3C;
     static final int CARD = 0xB415151D;
     static final int CARD_BORDER = 0x3C3C3C3C;
