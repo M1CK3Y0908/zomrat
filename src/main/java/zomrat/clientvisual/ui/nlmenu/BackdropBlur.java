@@ -17,7 +17,11 @@ import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.nio.charset.StandardCharsets;
 
-/** One scene capture per menu frame. Each glass surface samples the same reconstructed image. */
+/**
+ * Backdrop captures for one menu frame. The shell samples the game scene captured before the
+ * ClickGUI is drawn; an expanded submenu refreshes the capture after the ClickGUI is on screen so
+ * its glass blurs the content directly behind it.
+ */
 final class BackdropBlur {
     private static final int FBO_BINDING = 0x8ca6;
     private static final int FBO = OpenGlHelper.GL_FRAMEBUFFER;
@@ -31,7 +35,10 @@ final class BackdropBlur {
 
     private BackdropBlur() {}
 
-    /** Called in the untransformed GUI projection, before the menu, its shadows or its editable HUD. */
+    /**
+     * Captures and blurs the current framebuffer. Must run in the untransformed GUI projection:
+     * once before the menu/shadows/HUD, and again after the ClickGUI is drawn if a submenu is open.
+     */
     static boolean prepare(int width, int height, int guiScale, float menuScale) {
         // Backwards-compatible entry point: three levels, exactly the old behaviour.
         return prepare(width, height, guiScale, menuScale, PYRAMID.length);

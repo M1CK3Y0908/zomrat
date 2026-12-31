@@ -220,11 +220,7 @@ public final class NeverloseMenu extends GuiScreen {
 
         try {
         if (mc.theWorld == null) drawDefaultBackground();
-        glassReady = SETTINGS.blur && reveal > 0
-                && BackdropBlur.prepare(mc.displayWidth, mc.displayHeight, (int) guiDisplayScale(),
-                        pixelScale,
-                        dev.m1ckey.zombies.render.BlurQuality
-                                .fromStored(SETTINGS.blurQuality).pyramidLevels());
+        glassReady = prepareBackdrop();
         Draw.invalidateState();
         Draw.beginFrame();
         alpha = reveal * SETTINGS.opacity;
@@ -252,16 +248,38 @@ public final class NeverloseMenu extends GuiScreen {
             drawPage(now);
             alpha = steady;
             if (popup == null) drawPreviewToast(now);
-            if (popup != null) {
-                hits.clear();
-                drawPopup(now, popup);
-            }
         } finally {
             GL11.glPopMatrix();
+        }
+        if (popup != null) {
+            if (glassReady) {
+                // The first capture only contains the game scene. Refresh it now that the ClickGUI
+                // is rendered so the expanded submenu blurs the menu content behind it.
+                glassReady = prepareBackdrop();
+                Draw.invalidateState();
+            }
+            GL11.glPushMatrix();
+            try {
+                GL11.glTranslatef(pixelOriginX / guiDisplayScale(), pixelOriginY / guiDisplayScale(), 0);
+                GL11.glScalef(pixelScale / guiDisplayScale(), pixelScale / guiDisplayScale(), 1);
+                alpha = reveal * SETTINGS.opacity;
+                hits.clear();
+                drawPopup(now, popup);
+            } finally {
+                GL11.glPopMatrix();
+            }
         }
         } finally {
             Draw.endFrame();
         }
+    }
+
+    private boolean prepareBackdrop() {
+        return SETTINGS.blur && reveal > 0
+                && BackdropBlur.prepare(mc.displayWidth, mc.displayHeight, (int) guiDisplayScale(),
+                        pixelScale,
+                        dev.m1ckey.zombies.render.BlurQuality
+                                .fromStored(SETTINGS.blurQuality).pyramidLevels());
     }
 
     private float displayScaleValue;
